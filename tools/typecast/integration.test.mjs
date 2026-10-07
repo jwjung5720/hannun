@@ -12,7 +12,7 @@ test('SDK sends persistent api-page/codex attribution; Korean request and bytes 
     assert.match(received.options.headers['User-Agent'],/typecast-js\//);
     assert.match(received.options.headers['User-Agent'],/typecast-integration\/1 \(source=api-page; generated_by=codex\)/);
     assert.equal(received.options.headers['X-API-KEY'],'test-key-not-a-real-secret');
-    const body=JSON.parse(received.options.body);assert.equal(body.text,'김밥');assert.equal(body.language,'kor');assert.equal(body.model,'ssfm-v30');assert.equal(body.output.audio_format,'wav');assert.equal(body.output.audio_tempo,.85);
+    const body=JSON.parse(received.options.body);assert.equal(body.text,'화장실');assert.equal(body.language,'kor');assert.equal(body.model,'ssfm-v30');assert.equal(body.output.audio_format,'wav');assert.equal(body.output.audio_tempo,.85);
     assert.equal(validateWav(response.audioData).length,46);
   }finally{globalThis.fetch=original;}
 });
