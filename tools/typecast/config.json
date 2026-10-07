@@ -1,0 +1,8 @@
+{
+  "attribution": { "source": "api-page", "generatedBy": "codex" },
+  "model": "ssfm-v30",
+  "language": "kor",
+  "prompt": { "emotion_type": "smart" },
+  "output": { "audio_format": "wav", "audio_tempo": 0.85 },
+  "voiceQuery": "Clear, calm Korean pronunciation for adult beginner Korean learners visiting Korea. Natural educational narration, easy to understand, gender neutral preference."
+}

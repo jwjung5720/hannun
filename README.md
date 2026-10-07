@@ -19,6 +19,7 @@
 | [design/README.md](design/README.md) | 체험 방법·시안과 MVP의 차이·검증 |
 | [design-system/index.html](design-system/index.html) | 디자인 토큰·시작 컴포넌트·Dev Mode |
 | [design-system/concept.html](design-system/concept.html) | 홈·학습 해설 화면의 정적 콘셉트 |
+| [tools/typecast/README.md](tools/typecast/README.md) | Typecast API 키 설정·음성 추천·한국어 파일 생성 |
 
 현재는 기획·브랜드·디자인 프로토타입 단계다. 포함된 생성 사진 3장은 디자인용 가상 예시이며, 배포용 실제 간판 콘텐츠와 네이티브 모바일 앱은 후속 제작 범위다.
 

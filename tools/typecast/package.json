@@ -1,0 +1,17 @@
+{
+  "name": "hannun-typecast-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline Korean pronunciation asset generation for Hannun",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "voices": "node --env-file-if-exists=.env cli.mjs recommend",
+    "generate": "node --env-file-if-exists=.env cli.mjs generate",
+    "test": "node --test integration.test.mjs"
+  },
+  "dependencies": {
+    "@neosapience/typecast-js": "0.4.15"
+  }
+}
