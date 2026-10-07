@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.expo/
+.next/
+*.tsbuildinfo
+
+# Local secrets (templates may be committed)
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Local tools and temporary files
+.codex/
+.agents/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Python tooling
+__pycache__/
+*.pyc
+.venv/
