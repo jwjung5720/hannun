@@ -20,6 +20,7 @@ coverage/
 .agents/
 *.log
 *.tmp
+.tmp/
 .DS_Store
 Thumbs.db
 Desktop.ini
