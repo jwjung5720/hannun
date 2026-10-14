@@ -202,7 +202,19 @@ Phase 20만 2 MD(총 59 MD). 버퍼는 Phase 단위 초과를 **다음 Phase로 
 | CI 워크플로(`.github/workflows/android-ci.yml`, JVM 모듈) | ✅ 작성 (GitHub에서 미실행) |
 | 테스트 | **36개 통과** (`./gradlew build`) — 코드 리뷰 수정 포함 |
 | detekt, 하드코딩 문자열 Android Lint | ⏳ **이월**: detekt는 Kotlin 2.4 호환 버전을 Phase 1b에서 확인 후 도입(미검증), Lint는 Android SDK 필요 |
-| Android `:app` 셸, Hilt 골격, 의사 로케일 | ⏳ **Phase 1b(≈1 MD)로 이월**: 이 PC에 Android SDK가 없어 빌드 검증 불가. 검증 불가 코드를 커밋하지 않음 |
+| Android `:app` 셸(AGP 9.4.1·Compose), 수동 조립 루트 `AppContainer`, 의사 로케일(debug) | ✅ **Phase 1b 완료**(아래) |
+
+**Phase 1b 실행 결과 (2026-10-14)**
+
+| 항목 | 상태 |
+|---|---|
+| Android SDK 설치(cmdline-tools, platform-tools, platform 36·37.0, build-tools 36.0.0) | ✅ 공식 저장소, SHA-1 검증 |
+| `:app`: AGP 9.4.1 + Kotlin 2.4.21 + Compose(BOM 2026.09), minSdk 26, compileSdk 37 | ✅ `./gradlew clean build` 성공, debug APK 생성 |
+| 조립 루트 `AppContainer` + 어댑터 `UuidIdGenerator`, `DefaultAppDispatchers`, `DeviceClock` | ✅ 테스트 우선 |
+| 하드코딩 UI 문자열 금지 규칙(Konsist, 위반 픽스처로 검증) | ✅ (Android Lint 커스텀 규칙 대신) |
+| Hilt | ❌ **채택 안 함** — ADR-17 |
+| 테스트 | **51개 통과** |
+| 알려진 제약 | 프로젝트 경로에 한글이 있어 `android.overridePathCheck=true` 사용(현재까지 문제 없음). CI의 Linux 경로에서는 불필요 |
 
 ### Phase 2 — 복습·세션 계획 규칙 (3 MD)
 

@@ -81,6 +81,16 @@ class ArchitectureRulesTest {
         ArchitectureRules.noAmbientDependencies(fixture("clean")).shouldBeEmpty()
     }
 
+    @Test
+    fun `literal user facing text in compose calls is detected`() {
+        ArchitectureRules.noHardcodedUiText(fixture("hardcoded-text")).shouldHaveAtLeastSize(3)
+    }
+
+    @Test
+    fun `string resources empty text null descriptions and non literal values are allowed`() {
+        ArchitectureRules.noHardcodedUiText(fixture("localized-text")).shouldBeEmpty()
+    }
+
     // ---- The production code obeys the rules ----
 
     private val domain get() = scope("core/domain/src/main")
@@ -122,6 +132,11 @@ class ArchitectureRulesTest {
         ArchitectureRules
             .fakesMustImplementPorts(testingFakes, ArchitectureRules.portInterfaces(domain).map { it.name })
             .shouldBeEmpty()
+    }
+
+    @Test
+    fun `app shell has no hardcoded user facing text`() {
+        ArchitectureRules.noHardcodedUiText(scope("app/src/main")).shouldBeEmpty()
     }
 
     @Test

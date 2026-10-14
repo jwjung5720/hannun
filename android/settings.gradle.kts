@@ -2,6 +2,13 @@ rootProject.name = "hannun"
 
 pluginManagement {
     repositories {
+        google {
+            content {
+                includeGroupByRegex("com.android.*")
+                includeGroupByRegex("com.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
         gradlePluginPortal()
         mavenCentral()
     }
@@ -10,6 +17,13 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        google {
+            content {
+                includeGroupByRegex("com.android.*")
+                includeGroupByRegex("com.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
         mavenCentral()
     }
 }
@@ -18,5 +32,6 @@ dependencyResolutionManagement {
 //   :core:domain          pure Kotlin - model, rules, use cases, ports (interfaces)
 //   :core:testing         fakes and builders implementing the domain ports
 //   :architecture-tests   executable architecture rules (Konsist)
-// Android modules (:core:data, :core:designsystem, :feature:*, :app) are added by later phases.
-include(":core:domain", ":core:testing", ":architecture-tests")
+//   :app                  Android shell and composition root (adapters wired to ports)
+// :core:data, :core:designsystem, :feature:* are added by later phases.
+include(":core:domain", ":core:testing", ":architecture-tests", ":app")

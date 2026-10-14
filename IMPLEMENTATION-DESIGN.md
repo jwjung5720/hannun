@@ -57,6 +57,8 @@
 | ADR-13 | 앱은 `portrait` 고정을 선언하되 화면 크기 변경·분할 화면에서도 깨지지 않게 최대 폭 480dp 중앙 정렬 | Android 16+ 대화면에서 방향 고정이 무시될 수 있음 | — |
 | ADR-14 | 신규 카드 세션 순서는 `sessionId` 시드의 결정적 셔플. HTML의 비셔플 동작과 다르며 PRD 7장을 따른다 | PRD가 셔플 명시. 재현 가능해야 함 | 비셔플: 항상 같은 순서 |
 | ADR-15 | 테스트 더블은 **Fake 우선**, Mock은 외부 경계(네트워크)에만 | 상태 기반 테스트가 리팩터링에 강함 | MockK 중심: 구현 결합 |
+| ADR-17 | **DI 프레임워크(Hilt)를 쓰지 않고 `:app`의 수동 조립 루트(`AppContainer`)에서 생성자 주입을 한다.** Hilt는 후속에 필요해지면 `:app`에만 도입 | 어노테이션 프로세싱·AGP 9 호환 위험 제거, 포트-어댑터 구조에서는 조립 지점이 하나라 충분, 도메인은 어차피 프레임워크 무관 | Hilt: 도입 비용·빌드 시간, 현 규모에 이득 작음 |
+| ADR-18 | 시계 어댑터는 `Clock.systemDefaultZone()`이 아니라 호출마다 시간대를 조회하는 `DeviceClock` | `systemDefaultZone()`은 생성 시점 존을 고정해 여행 중 복습 날짜가 틀어짐 | — |
 | ADR-16 | 스킵(`Skip sign`)은 세션의 카드 목록을 변경하지 않고 `skippedCardIds`로 기록한다. HTML은 배열에서 제거 | 감사 가능, 불변 목록, 취소 불변식 단순화 | 배열 제거: 인덱스 보정 버그 위험 |
 
 ---
@@ -163,7 +165,7 @@ sequenceDiagram
 
 | 관심사 | 설계 |
 |---|---|
-| DI | Hilt. `domain`은 생성자 주입만(애노테이션 없는 POJO), 바인딩은 `:app`·`:core:data`의 `@Module`에서 |
+| DI | **수동 조립 루트** `AppContainer`(ADR-17). `domain`은 생성자 주입만(애노테이션 없는 클래스), 어댑터 선택은 `:app`에서만 |
 | 시간 | `Clock`(시스템 `ZoneId`), `Instant`는 이벤트 시각, `LocalDate`는 복습일 |
 | ID | `IdGenerator { fun newId(): String }` — 운영은 UUIDv4, 테스트는 순차 Fake |
 | 디스패처 | `AppDispatchers(io, default, main)` 주입. 테스트는 `StandardTestDispatcher` |

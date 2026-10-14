@@ -3,6 +3,9 @@ plugins {
 }
 
 dependencies {
+    // AGP and KGP must live on the same classpath (same classloader) or KGP cannot see AGP classes.
+    implementation(libs.android.gradle.plugin)
     implementation(libs.kotlin.gradle.plugin)
+    implementation(libs.kotlin.compose.gradle.plugin)
     implementation(libs.ktlint.gradle.plugin)
 }

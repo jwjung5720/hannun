@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher label and app bar title. Keep the Latin wordmark; do not translate. -->
+    <string name="app_name" translatable="false">hannun.</string>
+    <!-- Shell screen shown until the learning screens exist. Max ~40 characters. -->
+    <string name="shell_tagline">A little Korean for the road.</string>
+</resources>

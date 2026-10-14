@@ -135,6 +135,24 @@ object ArchitectureRules {
                 supertypes.none { it in portNames || it == "Clock" }
             }.map { "${it.path}: ${it.name} does not implement a domain port" }
 
+    /**
+     * User facing text must come from string resources so it can be localized (en/ja, IMPLEMENTATION-DESIGN.md 5.3).
+     * Flags `Text("literal")`, `text = "literal"` and `contentDescription = "literal"`; empty strings are allowed.
+     */
+    fun noHardcodedUiText(scope: KoScope): List<String> {
+        val patterns =
+            listOf(
+                Regex("""\bText\(\s*"[^"]"""),
+                Regex("""\b(text|contentDescription|label|title|placeholder)\s*=\s*"[^"]"""),
+            )
+        return scope.files.flatMap { file ->
+            val code = codeWithoutCommentsAndImports(file)
+            patterns.flatMap { pattern ->
+                pattern.findAll(code).map { "${file.path}: hard-coded UI text ${it.value.trim()}...; use stringResource" }.toList()
+            }
+        }
+    }
+
     private val fakePrefixes = listOf("Fake", "Sequential", "TestApp", "InMemory", "Recording")
 
     /** True for `...<segment>` and any sub package such as `...<segment>.out`. */
