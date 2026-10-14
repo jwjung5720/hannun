@@ -51,14 +51,17 @@ class SessionPlanner {
         return ids.take(request.limit)
     }
 
+    /** Ids come from the catalog card, never from the progress record, so a bad record cannot inject ids. */
     private fun dueIds(
         selected: List<Card>,
         request: PlanRequest,
     ): List<CardId> =
         selected
-            .mapNotNull { card -> request.progress[card.id]?.takeIf { it.dueDate <= request.today } }
-            .sortedWith(compareBy<Progress> { it.dueDate }.thenBy { it.cardId.value })
-            .map { it.cardId }
+            .mapNotNull { card ->
+                val progress = request.progress[card.id]
+                if (progress != null && progress.dueDate <= request.today) card.id to progress.dueDate else null
+            }.sortedWith(compareBy<Pair<CardId, LocalDate>> { it.second }.thenBy { it.first.value })
+            .map { it.first }
 
     private fun newIds(
         selected: List<Card>,

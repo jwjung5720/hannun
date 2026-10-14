@@ -228,6 +228,16 @@ Phase 20만 2 MD(총 59 MD). 버퍼는 Phase 단위 초과를 **다음 Phase로 
 | DoD | 도메인 줄 커버리지 ≥ 95%, HTML 호환 테스트 100% 통과, 시계·`Locale.getDefault()` 직접 호출 0 |
 | 위험 | HTML은 신규 카드를 셔플하지 않음(PRD는 셔플) → 설계서 ADR-14에 따라 시드 셔플로 구현, 차이를 테스트 이름에 명시 |
 
+**Phase 2 실행 결과 (2026-10-14) — ✅ 완료**
+
+| 항목 | 상태 |
+|---|---|
+| 모델(`CardId`·`Progress`·`Card`·`Rating`·`Category`·`CategoryFilter`·`SessionMode`), `ReviewScheduler`, `SessionPlanner` | ✅ |
+| DOM-01~14, SES-01~15, HTML 호환(`domain.test.cjs`), property 3종(I3·I5·I6, 계획 불변식) | ✅ 테스트 우선 |
+| 테스트 | **88개 통과**(`./gradlew build`) |
+| 리뷰 수정 R8 | 진도 레코드의 `cardId`가 키와 다르면 세션에 외부 ID가 섞이던 결함 → 카탈로그 카드 ID만 사용 |
+| **Phase 4로 이월** | 저장소 매퍼는 DB의 잘못된 값(음수 `consecutiveKnown`, 알 수 없는 enum, 깨진 날짜)을 **예외 없이** 처리해야 한다(`Progress`는 음수를 거부함). 손상 행은 건너뛰고 로그만 남기는 방침 + 테스트(REP) |
+
 ### Phase 3 — 세션 상태·평가·취소 로직 (3 MD)
 
 | 항목 | 내용 |

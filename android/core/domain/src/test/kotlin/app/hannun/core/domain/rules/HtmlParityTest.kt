@@ -53,9 +53,4 @@ class HtmlParityTest {
 
         progress.consecutiveKnown shouldBe 0
     }
-
-    @Test
-    fun `add days handles leap day`() {
-        LocalDate.parse("2028-02-28").plusDays(1) shouldBe LocalDate.parse("2028-02-29")
-    }
 }

@@ -162,6 +162,20 @@ class SessionPlannerTest {
     }
 
     @Test
+    fun `SES-15 a progress record whose card id differs from its key never leaks a foreign id`() {
+        val all = listOf(card("a"), card("b"))
+        val mismatched =
+            mapOf(
+                CardId("a") to
+                    Progress(CardId("not-in-catalog"), 1, LocalDate.parse("2026-10-01"), Rating.GOT_IT, Instant.EPOCH),
+            )
+
+        val result = plan(SessionMode.REVIEW, all, mismatched)
+
+        result shouldContainExactly ids("a")
+    }
+
+    @Test
     fun `progress for unknown cards is ignored`() {
         plan(SessionMode.REVIEW, cards(2), mapOf(due("ghost", "2026-10-01"))).shouldBeEmpty()
     }
