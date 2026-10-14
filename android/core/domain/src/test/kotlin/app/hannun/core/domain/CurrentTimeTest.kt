@@ -41,4 +41,24 @@ class CurrentTimeTest {
 
         time.today() shouldBe LocalDate.parse("2026-10-14")
     }
+
+    @Test
+    fun `stamp reads the clock once so the day always matches the instant`() {
+        val clock = FakeClock(Instant.parse("2026-10-14T14:59:59.999Z"), seoul)
+
+        val stamp = CurrentTime(clock).stamp()
+
+        stamp.now shouldBe Instant.parse("2026-10-14T14:59:59.999Z")
+        stamp.today shouldBe LocalDate.parse("2026-10-14")
+    }
+
+    @Test
+    fun `stamp day is the zone local date of its own instant at the midnight boundary`() {
+        val clock = FakeClock(Instant.parse("2026-10-14T15:00:00Z"), seoul)
+
+        val stamp = CurrentTime(clock).stamp()
+
+        stamp.today shouldBe LocalDate.ofInstant(stamp.now, seoul)
+        stamp.today shouldBe LocalDate.parse("2026-10-15")
+    }
 }

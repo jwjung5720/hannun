@@ -200,8 +200,8 @@ Phase 20만 2 MD(총 59 MD). 버퍼는 Phase 단위 초과를 **다음 Phase로 
 | 구조 규칙(Konsist) 6종 + **위반 픽스처로 규칙 자체를 검증** | ✅ |
 | ktlint(실패 시 빌드 차단), `allWarningsAsErrors` | ✅ |
 | CI 워크플로(`.github/workflows/android-ci.yml`, JVM 모듈) | ✅ 작성 (GitHub에서 미실행) |
-| 테스트 | **29개 통과** (`./gradlew build`) |
-| detekt, 하드코딩 문자열 Android Lint | ⏳ **이월**: detekt 1.23은 Kotlin 2.4와 호환되지 않아 2.x 안정판 대기, Lint는 Android SDK 필요 |
+| 테스트 | **36개 통과** (`./gradlew build`) — 코드 리뷰 수정 포함 |
+| detekt, 하드코딩 문자열 Android Lint | ⏳ **이월**: detekt는 Kotlin 2.4 호환 버전을 Phase 1b에서 확인 후 도입(미검증), Lint는 Android SDK 필요 |
 | Android `:app` 셸, Hilt 골격, 의사 로케일 | ⏳ **Phase 1b(≈1 MD)로 이월**: 이 PC에 Android SDK가 없어 빌드 검증 불가. 검증 불가 코드를 커밋하지 않음 |
 
 ### Phase 2 — 복습·세션 계획 규칙 (3 MD)

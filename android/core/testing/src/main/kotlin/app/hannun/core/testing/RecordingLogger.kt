@@ -1,6 +1,7 @@
 package app.hannun.core.testing
 
 import app.hannun.core.domain.port.Logger
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** [Logger] that evaluates and stores messages so tests can assert what would be logged. */
 class RecordingLogger : Logger {
@@ -11,20 +12,23 @@ class RecordingLogger : Logger {
         val cause: Throwable? = null,
     )
 
-    val entries = mutableListOf<Entry>()
+    private val recorded = CopyOnWriteArrayList<Entry>()
+
+    /** Snapshot of everything logged so far, in order. */
+    val entries: List<Entry> get() = recorded.toList()
 
     override fun debug(
         tag: String,
         message: () -> String,
     ) {
-        entries += Entry("debug", tag, message())
+        recorded += Entry("debug", tag, message())
     }
 
     override fun warn(
         tag: String,
         message: () -> String,
     ) {
-        entries += Entry("warn", tag, message())
+        recorded += Entry("warn", tag, message())
     }
 
     override fun error(
@@ -32,6 +36,6 @@ class RecordingLogger : Logger {
         cause: Throwable?,
         message: () -> String,
     ) {
-        entries += Entry("error", tag, message(), cause)
+        recorded += Entry("error", tag, message(), cause)
     }
 }

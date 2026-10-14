@@ -1,6 +1,7 @@
 package app.hannun.architecture
 
 import com.lemonappdev.konsist.api.container.KoScope
+import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.declaration.KoInterfaceDeclaration
 
 /**
@@ -10,6 +11,10 @@ import com.lemonappdev.konsist.api.declaration.KoInterfaceDeclaration
 object ArchitectureRules {
     private const val DOMAIN_PREFIX = "app.hannun.core.domain"
 
+    /** Matches `now(` calls whose argument is not a plain injected clock (`now(clock)`, `now(this.clock)`). */
+    private const val NOT_A_CLOCK = """(?!\s*(?:this\.)?\w*[cC]lock\s*\))"""
+
+    /** The domain may use Kotlin, coroutines and java.time only (IMPLEMENTATION-DESIGN.md 2.1). */
     private val frameworkPrefixes =
         listOf(
             "android.",
@@ -20,8 +25,14 @@ object ArchitectureRules {
             "jakarta.inject.",
             "okhttp3.",
             "retrofit2.",
-            "coil.",
+            "com.squareup.",
+            "io.ktor.",
             "io.coil.",
+            "coil.",
+            "coil3.",
+            "kotlinx.serialization.",
+            "com.google.gson.",
+            "org.json.",
         )
 
     private val outerLayerPrefixes =
@@ -36,39 +47,55 @@ object ArchitectureRules {
 
     private val ambientCalls =
         listOf(
-            Regex("""\bLocalDate\.now\(\s*\)""") to "LocalDate.now() without a Clock",
-            Regex("""\bLocalDateTime\.now\(\s*\)""") to "LocalDateTime.now() without a Clock",
-            Regex("""\bInstant\.now\(\s*\)""") to "Instant.now() without a Clock",
+            Regex("""\bLocalDate\.now\($NOT_A_CLOCK""") to "LocalDate.now(...) reads the system clock; use CurrentTime",
+            Regex("""\bLocalDateTime\.now\($NOT_A_CLOCK""") to "LocalDateTime.now(...) reads the system clock; use CurrentTime",
+            Regex("""\b(ZonedDateTime|OffsetDateTime|LocalTime|YearMonth|Year)\.now\($NOT_A_CLOCK""") to
+                "java.time now(...) reads the system clock",
+            Regex("""\bInstant\.now\($NOT_A_CLOCK""") to "Instant.now() reads the system clock",
+            Regex("""\bClock\.system\w*\(""") to "Clock.system*() inside the domain; inject a Clock",
+            Regex("""\bCalendar\.getInstance\(""") to "Calendar.getInstance() reads the system clock",
             Regex("""\bSystem\.currentTimeMillis\(""") to "System.currentTimeMillis()",
             Regex("""\bUUID\.randomUUID\(""") to "UUID.randomUUID() instead of IdGenerator",
             Regex("""\bDispatchers\.(IO|Default|Main|Unconfined)\b""") to "Dispatchers.* instead of AppDispatchers",
             Regex("""\bLocale\.getDefault\(""") to "Locale.getDefault() instead of the resolved app language",
             Regex("""\bThread\.sleep\(""") to "Thread.sleep()",
             Regex("""\bGlobalScope\b""") to "GlobalScope",
+            Regex("""\.shuffled\(\s*\)|\.shuffle\(\s*\)""") to "unseeded shuffle; pass a seeded Random (ADR-14)",
+            Regex("""\bRandom\.(Default|nextInt|nextLong|nextDouble|nextBoolean)\b""") to "ambient randomness; inject a seeded Random",
+            Regex("""\bMath\.random\(""") to "Math.random()",
         )
 
     /** `:core:domain` must compile without Android or any DI/adapter framework (ADR-02). */
     fun domainMustBeFrameworkFree(scope: KoScope): List<String> =
         scope.files.flatMap { file ->
-            file.imports
-                .filter { import -> frameworkPrefixes.any { import.name.startsWith(it) } }
-                .map { "${file.path}: framework import ${it.name}" }
+            val byImport =
+                file.imports
+                    .filter { import -> frameworkPrefixes.any { import.name.startsWith(it) } }
+                    .map { "${file.path}: framework import ${it.name}" }
+            val code = codeWithoutCommentsAndImports(file)
+            val byQualifiedName =
+                frameworkPrefixes
+                    .filter { prefix -> Regex("""(?<![\w.])${Regex.escape(prefix)}\w""").containsMatchIn(code) }
+                    .map { "${file.path}: fully qualified framework usage $it" }
+            byImport + byQualifiedName
         }
 
     /** Time, ids, locale, threads and dispatchers must be injected (ADR-04, ADR-12). */
     fun noAmbientDependencies(scope: KoScope): List<String> =
         scope.files.flatMap { file ->
-            val code = stripComments(file.text)
+            val code = codeWithoutCommentsAndImports(file)
             ambientCalls
                 .filter { (pattern, _) -> pattern.containsMatchIn(code) }
                 .map { (_, description) -> "${file.path}: $description" }
         }
 
-    /** Ports are the hexagon boundary: only interfaces (or a null object) may live in `..port`. */
+    /** Ports are the hexagon boundary: only interfaces (or a null object) may live in `..port` and below. */
     fun portsMustBeInterfaces(scope: KoScope): List<String> =
         scope.files
-            .filter { it.packagee?.name?.endsWith(".port") == true }
-            .flatMap { file -> file.classes().map { "${file.path}: class ${it.name} must be an interface in a port package" } }
+            .filter { inPackage(it, "port") }
+            .flatMap { file ->
+                file.classes().map { "${file.path}: class ${it.name} must be an interface in a port package" }
+            }
 
     /** Dependencies point inward: the domain never imports adapters, features or UI (ADR-02). */
     fun domainMustNotDependOnOuterLayers(scope: KoScope): List<String> =
@@ -78,11 +105,11 @@ object ArchitectureRules {
                 .map { "${file.path}: outer-layer import ${it.name}" }
         }
 
-    /** Use cases talk to ports and the model only, never to adapter libraries. */
+    /** Use cases talk to ports and the model only, never to adapter libraries (any `..usecase..` package). */
     fun useCasesMustDependOnPortsOnly(scope: KoScope): List<String> {
-        val allowed = listOf("kotlin.", "kotlinx.coroutines.", "java.time.", "java.util.", DOMAIN_PREFIX)
+        val allowed = listOf("kotlin.", "kotlinx.coroutines.", "java.time.", "java.util.", "$DOMAIN_PREFIX.")
         return scope.files
-            .filter { it.packagee?.name?.endsWith(".usecase") == true }
+            .filter { inPackage(it, "usecase") }
             .flatMap { file ->
                 file.imports
                     .filter { import -> allowed.none { import.name.startsWith(it) } }
@@ -92,7 +119,7 @@ object ArchitectureRules {
 
     fun portInterfaces(scope: KoScope): List<KoInterfaceDeclaration> =
         scope.files
-            .filter { it.packagee?.name?.endsWith(".port") == true }
+            .filter { inPackage(it, "port") }
             .flatMap { it.interfaces() }
 
     /** Fakes exist to replace ports; a fake that implements nothing is a new, untested abstraction. */
@@ -102,14 +129,27 @@ object ArchitectureRules {
     ): List<String> =
         scope.files
             .flatMap { it.classes() }
-            .filter { it.name.startsWith("Fake") || it.name.startsWith("Sequential") || it.name.startsWith("TestApp") }
+            .filter { declaration -> fakePrefixes.any { declaration.name.startsWith(it) } }
             .filter { declaration ->
                 val supertypes = declaration.parents().map { it.name }
                 supertypes.none { it in portNames || it == "Clock" }
             }.map { "${it.path}: ${it.name} does not implement a domain port" }
 
-    private fun stripComments(source: String): String =
-        source
+    private val fakePrefixes = listOf("Fake", "Sequential", "TestApp", "InMemory", "Recording")
+
+    /** True for `...<segment>` and any sub package such as `...<segment>.out`. */
+    private fun inPackage(
+        file: KoFileDeclaration,
+        segment: String,
+    ): Boolean {
+        val name = file.packagee?.name ?: return false
+        return name.endsWith(".$segment") || name.contains(".$segment.")
+    }
+
+    private fun codeWithoutCommentsAndImports(file: KoFileDeclaration): String =
+        file.text
             .replace(Regex("""/\*[\s\S]*?\*/"""), "")
-            .replace(Regex("""//.*"""), "")
+            .replace(Regex("""(?m)^\s*//.*$"""), "")
+            .replace(Regex("""(?m)^\s*(import|package)\s+.*$"""), "")
+            .replace(Regex("""(?<![:"])//.*"""), "")
 }

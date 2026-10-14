@@ -113,15 +113,17 @@ flowchart TB
 - `ViewModel`은 `Dao`·`Context`를 생성자로 받지 않는다.
 - 금지 API 문자열 검색(`System.currentTimeMillis`, `LocalDate.now()`, `Locale.getDefault()`, `Thread.sleep`, `GlobalScope`)은 `domain`·`feature`에서 0건.
 
-### 2.2 패키지 구조
+### 2.2 패키지 구조 (경량 헥사고날)
+
+안쪽 헥사곤은 `:core:domain`이다. **포트**(`..port`, 인터페이스만)를 통해서만 바깥과 통신하고, 어댑터(`:core:data` 등)가 포트를 구현한다. 의존 방향은 항상 안쪽을 향한다. 규칙은 `:architecture-tests`가 자동으로 강제한다.
 
 ```text
 app.hannun
 ├─ core.domain
 │  ├─ model        CardId, Card, Category, Progress, Session, RatingEvent, Rating…
 │  ├─ rules        ReviewScheduler, SessionPlanner, SessionReducer(순수 상태 전이)
-│  ├─ usecase      StartSession, RateCard, UndoRating, SkipCard, ResumeSession, ResetProgress…
-│  ├─ repo         LearningRepository, ContentRepository, SettingsRepository (interface)
+│  ├─ usecase      StartSession, RateCard, UndoRating, SkipCard, ResumeSession, ResetProgress… (인바운드)
+│  ├─ port         LearningRepository, ContentRepository, SettingsRepository, IdGenerator, AppDispatchers, Logger (아웃바운드 포트, interface만)
 │  └─ error        DomainError sealed hierarchy
 ├─ core.data
 │  ├─ db           HannunDatabase, entities, DAOs, migrations, converters

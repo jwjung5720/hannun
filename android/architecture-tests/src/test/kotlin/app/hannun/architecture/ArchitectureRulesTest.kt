@@ -56,6 +56,31 @@ class ArchitectureRulesTest {
         ArchitectureRules.useCasesMustDependOnPortsOnly(fixture("usecase")).shouldHaveAtLeastSize(1)
     }
 
+    @Test
+    fun `ports in sub packages such as port out are checked`() {
+        ArchitectureRules.portsMustBeInterfaces(fixture("subpackage-port")).shouldHaveAtLeastSize(1)
+    }
+
+    @Test
+    fun `use cases in sub packages are checked`() {
+        ArchitectureRules.useCasesMustDependOnPortsOnly(fixture("subpackage-usecase")).shouldHaveAtLeastSize(1)
+    }
+
+    @Test
+    fun `fully qualified framework usage without an import is detected`() {
+        ArchitectureRules.domainMustBeFrameworkFree(fixture("fqn")).shouldHaveAtLeastSize(2)
+    }
+
+    @Test
+    fun `system clock zone based now unseeded randomness and calendars are detected`() {
+        ArchitectureRules.noAmbientDependencies(fixture("ambient2")).size shouldBe 7
+    }
+
+    @Test
+    fun `seeded shuffling and clock injected dates are allowed`() {
+        ArchitectureRules.noAmbientDependencies(fixture("clean")).shouldBeEmpty()
+    }
+
     // ---- The production code obeys the rules ----
 
     private val domain get() = scope("core/domain/src/main")
