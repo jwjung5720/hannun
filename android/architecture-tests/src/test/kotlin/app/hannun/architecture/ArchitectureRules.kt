@@ -153,6 +153,18 @@ object ArchitectureRules {
         }
     }
 
+    /**
+     * JUnit 5 silently ignores `@Test` methods that return a value, e.g. `fun x() = runBlocking { ... }`.
+     * An expression-bodied test must therefore declare `: Unit`; block bodies are always fine.
+     */
+    fun testsMustNotReturnValues(scope: KoScope): List<String> =
+        scope
+            .functions()
+            .filter { it.hasAnnotationWithName("Test") }
+            // runTest returns TestResult, which is Unit on the JVM, so those tests really do run.
+            .filter { it.hasExpressionBody && it.returnType?.name != "Unit" && !it.text.contains("runTest") }
+            .map { "${it.path}: @Test ${it.name} returns a value and would be silently skipped; declare : Unit" }
+
     private val fakePrefixes = listOf("Fake", "Sequential", "TestApp", "InMemory", "Recording")
 
     /** True for `...<segment>` and any sub package such as `...<segment>.out`. */

@@ -26,7 +26,7 @@ class RulesPropertyTest {
     private val card = CardId("c")
 
     @Test
-    fun `I3 and I5 any rating sequence leaves the card due after today and AGAIN clears the streak`() =
+    fun `I3 and I5 any rating sequence leaves the card due after today and AGAIN clears the streak`(): Unit =
         runBlocking {
             checkAll(500, Arb.list(Arb.enum<Rating>(), 1..30)) { ratings ->
                 var progress: Progress? = null
@@ -40,7 +40,7 @@ class RulesPropertyTest {
         }
 
     @Test
-    fun `I6 consecutive GOT_IT never shortens the interval`() =
+    fun `I6 consecutive GOT_IT never shortens the interval`(): Unit =
         runBlocking {
             checkAll(200, Arb.int(1..20)) { count ->
                 var progress: Progress? = null
@@ -55,7 +55,7 @@ class RulesPropertyTest {
         }
 
     @Test
-    fun `plans never contain duplicates exceed the limit or leave the category`() =
+    fun `plans never contain duplicates exceed the limit or leave the category`(): Unit =
         runBlocking {
             val categories = Arb.list(Arb.enum<Category>(), 0..40)
             val offsets = Arb.list(Arb.int(-5..40), 0..40)

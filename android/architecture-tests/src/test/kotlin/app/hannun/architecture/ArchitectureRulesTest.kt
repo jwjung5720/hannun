@@ -91,6 +91,11 @@ class ArchitectureRulesTest {
         ArchitectureRules.noHardcodedUiText(fixture("localized-text")).shouldBeEmpty()
     }
 
+    @Test
+    fun `value returning test functions that junit would silently skip are detected`() {
+        ArchitectureRules.testsMustNotReturnValues(fixture("silent-test")).size shouldBe 1
+    }
+
     // ---- The production code obeys the rules ----
 
     private val domain get() = scope("core/domain/src/main")
@@ -132,6 +137,15 @@ class ArchitectureRulesTest {
         ArchitectureRules
             .fakesMustImplementPorts(testingFakes, ArchitectureRules.portInterfaces(domain).map { it.name })
             .shouldBeEmpty()
+    }
+
+    @Test
+    fun `no test in the repository would be silently skipped by junit`() {
+        val violations =
+            listOf("core/domain/src/test", "core/testing/src", "app/src/test", "architecture-tests/src/test/kotlin")
+                .flatMap { ArchitectureRules.testsMustNotReturnValues(scope(it)) }
+
+        violations.shouldBeEmpty()
     }
 
     @Test
