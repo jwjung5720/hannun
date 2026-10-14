@@ -14,6 +14,7 @@
 |---|---|
 | [RESEARCH-UX-CONTENT.md](RESEARCH-UX-CONTENT.md) | 앱 평판 비교·조작 근거·여행 간판 선정 |
 | [PRD-SRS.md](PRD-SRS.md) | 제품 목적·MVP·기능·시스템·출시 검증 |
+| [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) | **Android(Kotlin) 구현 설계서**: 아키텍처·인터랙션·TDD·다국어(en/ja)·테스트 케이스 카탈로그 |
 | [SCREEN-SPEC.md](SCREEN-SPEC.md) | 화면 배치·영어 문구·이동·상태·예외 |
 | [BRAND.md](BRAND.md) | 가칭 한눈·브랜드 표현·시각 토큰·사진 방향 |
 | [design/index.html](design/index.html) | 작동하는 모바일 디자인 |
