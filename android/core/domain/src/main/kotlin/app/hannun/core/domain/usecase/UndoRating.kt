@@ -38,7 +38,11 @@ class UndoRating(
                 if (!session.status.isOpen) return@transaction DomainResult.Err(UndoError.SessionNotActive)
                 val eventId = session.undoableEventId ?: return@transaction DomainResult.Err(UndoError.NothingToUndo)
                 val event = tx.event(eventId)
-                if (event == null || !event.isValid) return@transaction DomainResult.Err(UndoError.NothingToUndo)
+                // The pointer must name a live rating of *this* session; anything else is corrupt state
+                // and must not be allowed to rewrite another session's progress.
+                if (event == null || !event.isValid || event.sessionId != sessionId) {
+                    return@transaction DomainResult.Err(UndoError.NothingToUndo)
+                }
 
                 val previous = event.previous
                 if (previous == null) tx.deleteProgress(event.cardId) else tx.saveProgress(previous)

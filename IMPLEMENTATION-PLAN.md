@@ -250,6 +250,20 @@ Phase 20만 2 MD(총 59 MD). 버퍼는 Phase 단위 초과를 **다음 Phase로 
 | DoD | PROP-01·02(수천 시퀀스) 통과, 변이 테스트(PIT) 초기 점수 ≥ 70% |
 | 위험 | 취소 로직 복잡 → 이벤트에 `previous` 진도를 저장하는 설계를 변경하지 않는다 |
 
+**Phase 3 실행 결과 (2026-10-14) — ✅ 완료**
+
+| 항목 | 상태 |
+|---|---|
+| `Session`·`RatingEvent`·`SessionView`, 파생 규칙 `SessionRules`(커서·집계·상태), `DomainResult` | ✅ |
+| 포트 `LearningStore`(트랜잭션 저장) — 로직은 도메인, 어댑터는 저장만(ADR-19) | ✅ |
+| 유스케이스: `StartSession`, `RateCard`(기대 카드·멱등), `UndoRating`(단일 단계, ADR-20), `SkipCard`, `FinalizeSession`, `AbandonSession`, `ResumeSession`, `RecoverSessions`, `LoadSession` | ✅ |
+| `InMemoryLearningStore`, `FaultInjectingLearningStore`, **`LearningStoreContract`**(Room 어댑터가 Phase 4에서 재사용) | ✅ |
+| RAT-01~18, SES-15, PROP-01·02(불변식 I1·I2·I7·I8·I9, 평가→취소 항등) | ✅ |
+| 테스트 | **151개 통과** |
+| 리뷰 수정 | R9 `StartOutcome`(암묵 완료·중단 세션 보고 → 완료 이벤트 중복/누락 방지), R10 취소 포인터의 소속 세션 검증, R11 `LoadSession.open()` 예외 방어 |
+| **중대 발견** | 값을 반환하는 `@Test`(`fun x() = runBlocking {…}`)를 JUnit이 **조용히 건너뜀** → Phase 2 property 테스트가 한 번도 실행되지 않았음. 전부 `: Unit`으로 수정하고 `:architecture-tests`에 방지 규칙 추가. 수정 후 전부 실제 실행·통과 확인 |
+| **Phase 4로 이월** | Room 어댑터는 `LearningStoreContract`를 상속해 통과해야 함. 매퍼는 `Session`의 빈 카드 목록·`Progress`의 음수 등 도메인 생성자가 거부하는 DB 값을 예외 없이 처리(해당 행 건너뜀 + 로그) |
+
 ### Phase 4 — Room·DataStore·진도 초기화 (3 MD)
 
 | 항목 | 내용 |

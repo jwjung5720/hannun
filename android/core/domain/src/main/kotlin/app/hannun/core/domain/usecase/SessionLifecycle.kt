@@ -31,6 +31,17 @@ data class StartCommand(
     val replaceActive: Boolean,
 )
 
+/**
+ * @property completedPrevious a result-pending session this start completed implicitly; the caller must
+ * record its completion (analytics) because [FinalizeSession] will now report `newlyCompleted = false`.
+ * @property abandonedPrevious an unfinished session replaced by this one.
+ */
+data class StartOutcome(
+    val session: Session,
+    val completedPrevious: SessionId?,
+    val abandonedPrevious: SessionId?,
+)
+
 sealed interface StartError {
     data object NothingToStudy : StartError
 
@@ -48,7 +59,7 @@ class StartSession(
     private val ids: IdGenerator,
     private val time: CurrentTime,
 ) {
-    suspend operator fun invoke(command: StartCommand): DomainResult<Session, StartError> =
+    suspend operator fun invoke(command: StartCommand): DomainResult<StartOutcome, StartError> =
         guardStorage(StartError.StorageFailure) {
             store.transaction { tx ->
                 val stamp = time.stamp()
@@ -93,7 +104,13 @@ class StartSession(
                         completedAt = null,
                     )
                 tx.saveSession(session)
-                DomainResult.Ok(session)
+                DomainResult.Ok(
+                    StartOutcome(
+                        session = session,
+                        completedPrevious = open?.takeIf { it.status == SessionStatus.RESULT_PENDING }?.id,
+                        abandonedPrevious = open?.takeIf { it.status == SessionStatus.ACTIVE }?.id,
+                    ),
+                )
             }
         }
 }
@@ -221,9 +238,11 @@ class LoadSession(
         }
 
     /** The open session, if any, for the home screen's resume card. */
-    suspend fun open(): SessionView? =
-        store.transaction { tx ->
-            val session = tx.openSession() ?: return@transaction null
-            SessionRules.view(session, tx.events(session.id))
+    suspend fun open(): DomainResult<SessionView?, LoadError> =
+        guardStorage(LoadError.StorageFailure) {
+            store.transaction { tx ->
+                val session = tx.openSession() ?: return@transaction DomainResult.Ok(null)
+                DomainResult.Ok(SessionRules.view(session, tx.events(session.id)))
+            }
         }
 }

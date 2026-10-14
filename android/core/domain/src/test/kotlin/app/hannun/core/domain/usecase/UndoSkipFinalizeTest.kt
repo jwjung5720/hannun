@@ -1,8 +1,13 @@
 package app.hannun.core.domain.usecase
 
 import app.hannun.core.domain.model.Rating
+import app.hannun.core.domain.model.SessionId
 import app.hannun.core.domain.model.SessionStatus
 import app.hannun.core.domain.result.DomainResult
+import app.hannun.core.testing.InMemoryLearningStore
+import app.hannun.core.testing.aProgress
+import app.hannun.core.testing.aSession
+import app.hannun.core.testing.anEvent
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
@@ -256,5 +261,27 @@ class UndoSkipFinalizeTest {
                 .ok()
                 .session.status shouldBe SessionStatus.ABANDONED
             f.store.transaction { it.progress(card) }?.consecutiveKnown shouldBe 1
+        }
+
+    @Test
+    fun `R10 an undo pointer to another sessions event is ignored and nothing is touched`(): Unit =
+        runBlocking {
+            val store = InMemoryLearningStore()
+            val foreign = anEvent("foreign", SessionId("old"), "c1")
+            store.transaction {
+                it.saveSession(
+                    aSession("old", status = SessionStatus.COMPLETED),
+                )
+                it.saveEvent(foreign)
+                it.saveProgress(aProgress("c1"))
+                it.saveSession(aSession("live", undoableEventId = "foreign"))
+            }
+            val before = store.snapshot()
+            val f = LearningFixture(store = store)
+
+            val result = f.undoRating(SessionId("live"))
+
+            result.err() shouldBe UndoError.NothingToUndo
+            store.snapshot() shouldBe before
         }
 }

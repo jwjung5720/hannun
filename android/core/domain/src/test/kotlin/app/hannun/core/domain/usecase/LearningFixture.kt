@@ -11,6 +11,7 @@ import app.hannun.core.domain.model.Session
 import app.hannun.core.domain.model.SessionId
 import app.hannun.core.domain.model.SessionMode
 import app.hannun.core.domain.result.DomainResult
+import app.hannun.core.domain.result.map
 import app.hannun.core.domain.rules.SessionPlanner
 import app.hannun.core.testing.FakeClock
 import app.hannun.core.testing.InMemoryLearningStore
@@ -42,6 +43,14 @@ class LearningFixture(
     fun newEventId(): EventId = EventId("event-${++eventCounter}")
 
     suspend fun start(
+        mode: SessionMode = SessionMode.TODAY,
+        filter: CategoryFilter = CategoryFilter.All,
+        cards: List<Card> = this.cards,
+        requestedIds: List<CardId>? = null,
+        replaceActive: Boolean = false,
+    ) = startDetailed(mode, filter, cards, requestedIds, replaceActive).map { it.session }
+
+    suspend fun startDetailed(
         mode: SessionMode = SessionMode.TODAY,
         filter: CategoryFilter = CategoryFilter.All,
         cards: List<Card> = this.cards,

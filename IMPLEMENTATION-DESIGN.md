@@ -59,6 +59,8 @@
 | ADR-15 | 테스트 더블은 **Fake 우선**, Mock은 외부 경계(네트워크)에만 | 상태 기반 테스트가 리팩터링에 강함 | MockK 중심: 구현 결합 |
 | ADR-17 | **DI 프레임워크(Hilt)를 쓰지 않고 `:app`의 수동 조립 루트(`AppContainer`)에서 생성자 주입을 한다.** Hilt는 후속에 필요해지면 `:app`에만 도입 | 어노테이션 프로세싱·AGP 9 호환 위험 제거, 포트-어댑터 구조에서는 조립 지점이 하나라 충분, 도메인은 어차피 프레임워크 무관 | Hilt: 도입 비용·빌드 시간, 현 규모에 이득 작음 |
 | ADR-18 | 시계 어댑터는 `Clock.systemDefaultZone()`이 아니라 호출마다 시간대를 조회하는 `DeviceClock` | `systemDefaultZone()`은 생성 시점 존을 고정해 여행 중 복습 날짜가 틀어짐 | — |
+| ADR-19 | **비즈니스 로직은 도메인 유스케이스가 한 번만 구현하고, 저장소 포트(`LearningStore`)는 원자적 트랜잭션 저장만 제공한다.** 어댑터(Room·InMemory)는 `LearningStoreContract` 스위트를 통과해야 한다 | 평가·취소·스킵 규칙을 어댑터마다 복제하면 Fake와 Room이 어긋남. 규칙 테스트가 JVM에서 빠르게 돈다 | 설계서 초안의 `LearningRepository.applyRating(...)`처럼 어댑터에 규칙을 두는 방식: 중복·불일치 위험 |
+| ADR-20 | 단일 단계 취소: `Session.undoableEventId`(최근 평가 1건)로 표현하고, 이어하기·재시작 시 지운다. 시각 비교를 쓰지 않는다 | 같은 밀리초에 평가·취소가 일어나도 모호하지 않음 | `undoneAt` 시각 비교: 동률 오판 |
 | ADR-16 | 스킵(`Skip sign`)은 세션의 카드 목록을 변경하지 않고 `skippedCardIds`로 기록한다. HTML은 배열에서 제거 | 감사 가능, 불변 목록, 취소 불변식 단순화 | 배열 제거: 인덱스 보정 버그 위험 |
 
 ---
@@ -125,7 +127,7 @@ app.hannun
 │  ├─ model        CardId, Card, Category, Progress, Session, RatingEvent, Rating…
 │  ├─ rules        ReviewScheduler, SessionPlanner, SessionReducer(순수 상태 전이)
 │  ├─ usecase      StartSession, RateCard, UndoRating, SkipCard, ResumeSession, ResetProgress… (인바운드)
-│  ├─ port         LearningRepository, ContentRepository, SettingsRepository, IdGenerator, AppDispatchers, Logger (아웃바운드 포트, interface만)
+│  ├─ port         LearningStore(트랜잭션 저장), ContentRepository, SettingsRepository, IdGenerator, AppDispatchers, Logger (아웃바운드 포트, interface만)
 │  └─ error        DomainError sealed hierarchy
 ├─ core.data
 │  ├─ db           HannunDatabase, entities, DAOs, migrations, converters

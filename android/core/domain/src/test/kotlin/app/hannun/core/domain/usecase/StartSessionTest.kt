@@ -148,4 +148,39 @@ class StartSessionTest {
 
             next.orderedCardIds.first() shouldBe learned
         }
+
+    @Test
+    fun `R9 starting reports the result pending session it completed so completion is counted once`(): Unit =
+        runBlocking {
+            val f = LearningFixture(cardCount = 1)
+            val first = f.start().ok()
+            f.rateCurrent(first.id, Rating.GOT_IT)
+
+            val outcome = f.startDetailed(mode = SessionMode.PRACTICE).ok()
+
+            outcome.completedPrevious shouldBe first.id
+            outcome.abandonedPrevious shouldBe null
+            f.finalizeSession(first.id).ok().newlyCompleted shouldBe false
+        }
+
+    @Test
+    fun `R9 replacing an active session reports it as abandoned`(): Unit =
+        runBlocking {
+            val f = LearningFixture()
+            val first = f.start().ok()
+
+            val outcome = f.startDetailed(replaceActive = true).ok()
+
+            outcome.abandonedPrevious shouldBe first.id
+            outcome.completedPrevious shouldBe null
+        }
+
+    @Test
+    fun `R9 a fresh start reports no previous session`(): Unit =
+        runBlocking {
+            val outcome = LearningFixture().startDetailed().ok()
+
+            outcome.completedPrevious shouldBe null
+            outcome.abandonedPrevious shouldBe null
+        }
 }
