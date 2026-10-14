@@ -41,3 +41,47 @@
 @media(max-height:700px){.answer-face{padding:22px;gap:12px}.recall-meaning{font-size:38px}.answer-face .recall-korean{font-size:26px}.recall-context{font-size:15px}.answer-face .flip-hint{margin-top:8px;padding-top:10px}.question-copy{padding:12px 20px;gap:4px}.recall-korean{font-size:30px}.recall-photo{height:68%}}
 @media(max-width:600px){.studio-panel{display:none}.home-greeting h2{font-size:38px}}
 .field-cover h3{color:var(--on-surface)}.field-cover .button{background:var(--primary);color:var(--on-primary)}.field-cover .button:hover{background:var(--primary-dark)}.field-home .home-greeting{padding:0;margin:8px 0 24px}.field-home .hero-card{margin:0}.field-home .cover-photo{height:170px}.field-cover .cover-body{padding:16px}.field-cover h3{margin:10px 0 16px;font-size:25px}
+/* Full-bleed Immersive Sign Card & Modern Tactile Action Bar */
+.learn-progress{padding:6px 20px 8px;flex-shrink:0}
+.segment-track{display:flex;gap:3px;height:4px;width:100%;background:transparent}
+.segment{flex:1;height:100%;background:var(--border);border-radius:999px;transition:background .2s ease}
+.segment.done{background:var(--primary)}
+.segment.active{background:var(--primary);opacity:.85}
+.recall-workspace{display:flex;flex-direction:column;flex:1;min-height:0;padding:4px 18px 0;gap:8px;overflow:hidden}
+.recall-prompt{font-size:12px;color:var(--muted);text-align:center;padding:0}
+.recall-shell{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.card-stack-bg{position:absolute;inset:0;border-radius:18px;pointer-events:none}
+.card-stack-bg.stack-2{transform:translateY(8px) scale(.92);background:var(--border);opacity:.4;z-index:1}
+.card-stack-bg.stack-1{transform:translateY(4px) scale(.96);background:var(--surface-low);opacity:.75;z-index:2;border:1px solid var(--border)}
+.recall-card{position:relative;width:100%;height:100%;z-index:3;border-radius:18px;overflow:hidden;background:#151c18;border:1px solid rgba(0,0,0,0.12);box-shadow:0 12px 30px rgba(24,20,69,.1),0 2px 6px rgba(24,20,69,.06);touch-action:none;user-select:none;cursor:pointer;transition:transform .16s ease}
+.recall-card:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.card-photo-wrap{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.card-photo-wrap .recall-photo{width:100%;height:100%;object-fit:cover;object-position:center;display:block;pointer-events:none}
+.card-photo-wrap .focus-region{position:absolute;border:2.5px solid #ffd23f;border-radius:6px;box-shadow:0 0 14px rgba(255,210,63,.75),inset 0 0 8px rgba(255,210,63,.35);pointer-events:none}
+.photo-scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(15,22,18,.94) 0%,rgba(15,22,18,.62) 42%,rgba(15,22,18,.15) 75%,transparent 100%);pointer-events:none}
+.card-photo-wrap .question-copy{position:absolute;bottom:0;left:0;right:0;padding:22px 20px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.overlay-category{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#ffd23f}
+.question-copy .recall-korean{font-size:38px;font-weight:800;color:#ffffff;text-shadow:0 2px 10px rgba(0,0,0,.85);line-height:1.2;letter-spacing:-1px}
+.question-copy .flip-hint{font-size:12px;color:rgba(255,255,255,.8);margin-top:2px}
+.card-blurred-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(18px) brightness(.32);transform:scale(1.12)}
+.answer-overlay-content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding:26px 22px;color:#ffffff;text-align:left;gap:12px;background:rgba(15,22,18,.45)}
+.answer-overlay-content .face-label{font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#ffd23f}
+.answer-overlay-content .recall-meaning{font:normal 38px/1.12 var(--font-display);color:#ffffff;margin:0;letter-spacing:-.5px}
+.answer-overlay-content .recall-korean{font-size:26px;font-weight:700;color:#6cf8bb;margin:0}
+.answer-overlay-content .recall-context{font-size:14px;line-height:1.55;color:rgba(255,255,255,.88);margin:0}
+.answer-overlay-content .flip-hint{font-size:11px;color:rgba(255,255,255,.6);margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.15)}
+.recall-card .swipe-label{position:absolute;z-index:10;opacity:0;pointer-events:none;transition:opacity .1s ease}
+.recall-card .swipe-label.left{top:24px;left:20px;transform:rotate(-12deg)}
+.recall-card .swipe-label.right{top:24px;right:20px;transform:rotate(12deg)}
+.recall-card .swipe-label.left span{display:inline-block;padding:8px 16px;font-size:19px;font-weight:800;letter-spacing:2px;border-radius:10px;border:2.5px solid #ff6b4a;background:rgba(255,107,74,.95);color:#fff;box-shadow:0 4px 16px rgba(255,107,74,.35)}
+.recall-card .swipe-label.right span{display:inline-block;padding:8px 16px;font-size:19px;font-weight:800;letter-spacing:2px;border-radius:10px;border:2.5px solid #10b981;background:rgba(16,185,129,.95);color:#fff;box-shadow:0 4px 16px rgba(16,185,129,.35)}
+.recall-zoom{position:absolute;right:12px;top:12px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);border-radius:50%;width:40px;height:40px;z-index:4}
+.recall-zoom:hover{background:rgba(0,0,0,.65)}
+.recall-footer .rating-actions{display:flex;gap:10px}
+.recall-footer .rating-actions .action-again{flex:1;min-height:54px;border-radius:14px;background:#ff6b4a;color:#fff;border:0;font-weight:700;font-size:14px;box-shadow:0 3px 10px rgba(255,107,74,.25)}
+.recall-footer .rating-actions .action-again:hover{filter:brightness(.95)}
+.recall-footer .rating-actions .action-again:active{transform:scale(.96)}
+.recall-footer .rating-actions .action-gotit{flex:1;min-height:54px;border-radius:14px;background:#006c49;color:#fff;border:0;font-weight:700;font-size:14px;box-shadow:0 3px 10px rgba(0,108,73,.25)}
+.recall-footer .rating-actions .action-gotit:hover{filter:brightness(.95)}
+.recall-footer .rating-actions .action-gotit:active{transform:scale(.96)}
+@media(max-height:700px){.recall-workspace{gap:4px;padding-top:2px}.card-photo-wrap .question-copy{padding:14px 16px}.question-copy .recall-korean{font-size:30px}.answer-overlay-content{padding:18px 16px;gap:8px}.answer-overlay-content .recall-meaning{font-size:30px}.answer-overlay-content .recall-korean{font-size:22px}.answer-overlay-content .recall-context{font-size:13px}.recall-footer{min-height:100px;padding-top:6px}.recall-footer .rating-actions .button{min-height:48px}}
