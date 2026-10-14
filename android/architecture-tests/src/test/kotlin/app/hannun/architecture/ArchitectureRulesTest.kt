@@ -1,0 +1,108 @@
+package app.hannun.architecture
+
+import com.lemonappdev.konsist.api.Konsist
+import com.lemonappdev.konsist.api.container.KoScope
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldHaveAtLeastSize
+import io.kotest.matchers.collections.shouldNotBeEmpty
+import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Test
+import java.io.File
+
+class ArchitectureRulesTest {
+    private val androidRoot = File(requireNotNull(System.getProperty("hannun.androidRoot")) { "hannun.androidRoot not set" })
+
+    private fun scope(path: String): KoScope {
+        val dir = File(androidRoot, path)
+        require(dir.isDirectory) { "missing directory $dir" }
+        // Konsist resolves directory paths relative to the Gradle project root (the android/ folder).
+        return Konsist.scopeFromDirectory(path)
+    }
+
+    private fun fixture(name: String) = scope("architecture-tests/src/test/fixtures/$name")
+
+    // ---- The rules detect violations (guards against rules that silently pass) ----
+
+    @Test
+    fun `framework imports are detected in the domain`() {
+        ArchitectureRules.domainMustBeFrameworkFree(fixture("android-import")).shouldHaveAtLeastSize(3)
+    }
+
+    @Test
+    fun `ambient time id locale thread and dispatcher access is detected`() {
+        val violations = ArchitectureRules.noAmbientDependencies(fixture("ambient"))
+
+        violations.size shouldBe 8
+    }
+
+    @Test
+    fun `comments and clock injected calls are not violations`() {
+        ArchitectureRules.noAmbientDependencies(fixture("clean")).shouldBeEmpty()
+        ArchitectureRules.domainMustBeFrameworkFree(fixture("clean")).shouldBeEmpty()
+    }
+
+    @Test
+    fun `a concrete class inside the port package is detected`() {
+        ArchitectureRules.portsMustBeInterfaces(fixture("port-class")).shouldHaveAtLeastSize(1)
+    }
+
+    @Test
+    fun `domain importing outer layers is detected`() {
+        ArchitectureRules.domainMustNotDependOnOuterLayers(fixture("outer-layer")).shouldHaveAtLeastSize(2)
+    }
+
+    @Test
+    fun `use cases importing an adapter library are detected`() {
+        ArchitectureRules.useCasesMustDependOnPortsOnly(fixture("usecase")).shouldHaveAtLeastSize(1)
+    }
+
+    // ---- The production code obeys the rules ----
+
+    private val domain get() = scope("core/domain/src/main")
+    private val testingFakes get() = scope("core/testing/src/main")
+
+    @Test
+    fun `the domain scope is not empty so the rules are not vacuous`() {
+        domain.files.shouldNotBeEmpty()
+        ArchitectureRules.portInterfaces(domain).map { it.name }.shouldHaveAtLeastSize(3)
+    }
+
+    @Test
+    fun `domain is free of android and dependency injection framework imports`() {
+        ArchitectureRules.domainMustBeFrameworkFree(domain).shouldBeEmpty()
+    }
+
+    @Test
+    fun `domain has no ambient time id locale thread or dispatcher access`() {
+        ArchitectureRules.noAmbientDependencies(domain).shouldBeEmpty()
+    }
+
+    @Test
+    fun `the port package contains only interfaces`() {
+        ArchitectureRules.portsMustBeInterfaces(domain).shouldBeEmpty()
+    }
+
+    @Test
+    fun `domain does not depend on outer layers`() {
+        ArchitectureRules.domainMustNotDependOnOuterLayers(domain).shouldBeEmpty()
+    }
+
+    @Test
+    fun `use cases depend on ports and models only`() {
+        ArchitectureRules.useCasesMustDependOnPortsOnly(domain).shouldBeEmpty()
+    }
+
+    @Test
+    fun `test fakes implement a domain port so they cannot drift into new abstractions`() {
+        ArchitectureRules
+            .fakesMustImplementPorts(testingFakes, ArchitectureRules.portInterfaces(domain).map { it.name })
+            .shouldBeEmpty()
+    }
+
+    @Test
+    fun `the domain module build does not apply an android plugin`() {
+        val build = File(androidRoot, "core/domain/build.gradle.kts").readText()
+
+        Regex("""com\.android|android\s*\{""").containsMatchIn(build) shouldBe false
+    }
+}

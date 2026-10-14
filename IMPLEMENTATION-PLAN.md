@@ -177,7 +177,7 @@ Phase 20만 2 MD(총 59 MD). 버퍼는 Phase 단위 초과를 **다음 Phase로 
 
 각 Phase는 동일한 형식이다: **목표 · 선행 · Red 테스트(먼저 작성) · 작업(MD) · 산출물 · 완료 조건(DoD) · 시연 · 위험**. 테스트 ID는 [설계서 14장](IMPLEMENTATION-DESIGN.md#14-테스트-케이스-카탈로그)이다.
 
-### Phase 1 — 프로젝트 기반·CI·아키텍처 가드 (3 MD)
+### Phase 1 — 프로젝트 기반·CI·아키텍처 가드 (3 MD) — ✅ JVM 범위 완료 / Android 셸은 Phase 1b로 이월
 
 | 항목 | 내용 |
 |---|---|
@@ -189,6 +189,20 @@ Phase 20만 2 MD(총 59 MD). 버퍼는 Phase 단위 초과를 **다음 Phase로 
 | DoD | 위반 코드를 의도적으로 넣으면 CI가 실패한다(규칙 검증). 설계서 2장 모듈 표와 폴더 구조 일치 |
 | 시연 | CI 로그, 빈 앱 실행 |
 | 위험 | 모듈 과분할 → 설계서 모듈 목록 외 추가 금지 |
+
+**실행 결과 (2026-10-14)**
+
+| 항목 | 상태 |
+|---|---|
+| 멀티모듈(`:core:domain`, `:core:testing`, `:architecture-tests`)·Version Catalog·`buildSrc` 컨벤션 플러그인 | ✅ |
+| 포트: `IdGenerator`, `AppDispatchers`, `Logger`(+`NoopLogger`), `CurrentTime`(시계 주입) | ✅ |
+| 테스트용 어댑터: `FakeClock`, `SequentialIdGenerator`, `TestAppDispatchers`, `RecordingLogger` | ✅ |
+| 구조 규칙(Konsist) 6종 + **위반 픽스처로 규칙 자체를 검증** | ✅ |
+| ktlint(실패 시 빌드 차단), `allWarningsAsErrors` | ✅ |
+| CI 워크플로(`.github/workflows/android-ci.yml`, JVM 모듈) | ✅ 작성 (GitHub에서 미실행) |
+| 테스트 | **29개 통과** (`./gradlew build`) |
+| detekt, 하드코딩 문자열 Android Lint | ⏳ **이월**: detekt 1.23은 Kotlin 2.4와 호환되지 않아 2.x 안정판 대기, Lint는 Android SDK 필요 |
+| Android `:app` 셸, Hilt 골격, 의사 로케일 | ⏳ **Phase 1b(≈1 MD)로 이월**: 이 PC에 Android SDK가 없어 빌드 검증 불가. 검증 불가 코드를 커밋하지 않음 |
 
 ### Phase 2 — 복습·세션 계획 규칙 (3 MD)
 
