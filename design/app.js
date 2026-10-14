@@ -41,36 +41,30 @@
   function current(){return D.cards.find(c=>c.id===state.session?.ids[state.session.index]);}
   function flip(){const el=document.getElementById('recall-card');if(!el||busy)return;el.classList.remove('nudge');void el.offsetWidth;el.classList.add('nudge');notify('Swipe right if you know it, left if not — the meaning pops up either way.');}
   function stackCard(id,depth){const c=D.cards.find(x=>x.id===id);return `<div class="card-stack-bg stack-${depth}" aria-hidden="true">${c?`<div class="stack-photo" style="background-image:url('${c.image}')"></div>`:''}</div>`;}
-  function answerSheet(){
-    const c=D.cards.find(x=>x.id===answer.id),known=answer.direction==='right',last=state.session?.status==='result_pending';
-    return `<div class="answer-backdrop" data-action="next-card"></div><section class="answer-sheet ${known?'known':'again'}" role="dialog" aria-modal="true" aria-labelledby="answer-title" id="answer-sheet"><div class="sheet-grip" aria-hidden="true"></div>
-    <span class="answer-badge">${known?icon('check')+' Got it':icon('undo')+' Again tomorrow'}</span>
-    <div class="answer-sign"><img src="${c.image}" alt="" aria-hidden="true"><div><div class="recall-korean" lang="ko">${esc(c.text)}</div><h2 class="recall-meaning" id="answer-title">${esc(c.meaning)}</h2></div></div>
-    <p class="recall-context">${esc(c.context)}</p>
-    <div class="answer-tools"><button class="action-round listen-button" data-action="listen" aria-label="${playing?'Stop':'Listen'}">${icon(playing?'stop':'sound')}<span class="sr-only">${playing?'Stop':'Listen'}</span></button><button class="text-link" data-action="phrase">Useful phrase</button></div>
-    ${audioError?`<p class="audio-note" role="status">${esc(audioError)}</p>`:''}
-    <button class="button block" data-action="next-card" id="next-card">${last?'See results':'Next card'} ${icon('arrow')}</button></section>`;
+  function answerFlash(){
+    const c=D.cards.find(x=>x.id===answer.id),known=answer.direction==='right';
+    return `<div class="answer-flash ${known?'known':'again'}" id="answer-flash" role="status"><img src="${c.image}" alt="" aria-hidden="true"><button class="flash-text" data-action="phrase" aria-label="${esc(c.text)} means ${esc(c.meaning)}. Show a useful phrase."><span class="recall-korean" lang="ko">${esc(c.text)}</span><strong class="recall-meaning">${esc(c.meaning)}</strong></button><button class="flash-listen" data-action="listen-answer" aria-label="Listen to ${esc(c.text)}">${icon('sound')}</button></div>`;
   }
+  let flashTimer;
   function learn(){
-    if(state.session?.status==='result_pending'&&!answer){route='result';result();return;}
-    const session=state.session,done=session?.status==='result_pending',card=done?null:current();if(!card&&!answer){unavailable();return;}
+    if(state.session?.status==='result_pending'){route='result';result();return;}
+    const session=state.session,done=false,card=current();if(!card){unavailable();return;}
     const shown=done?session.ids.length:session.index;
     const segments=session.ids.map((id,i)=>`<span class="segment ${i<shown?'done':(i===shown?'active':'')}"></span>`).join('');
     const nextId=session.ids[session.index+1],afterId=session.ids[session.index+2];
-    app.innerHTML=`<header class="appbar learn-toolbar"><button class="icon-button" data-action="leave" aria-label="Save and leave session">${icon('close')}</button><div class="learn-title" id="learn-focus" tabindex="-1">${Math.min(shown+1,session.ids.length)} / ${session.ids.length}<small>${D.categories[(card||D.cards.find(c=>c.id===answer.id)).category]}</small></div><button class="icon-button" data-action="undo" aria-label="Undo last rating" ${!undoAllowed||busy?'disabled':''}>${icon('undo')}</button></header>
+    app.innerHTML=`<header class="appbar learn-toolbar"><button class="icon-button" data-action="leave" aria-label="Save and leave session">${icon('close')}</button><div class="learn-title" id="learn-focus" tabindex="-1">${Math.min(shown+1,session.ids.length)} / ${session.ids.length}<small>${D.categories[card.category]}</small></div><button class="icon-button" data-action="undo" aria-label="Undo last rating" ${!undoAllowed||busy?'disabled':''}>${icon('undo')}</button></header>
     <div class="learn-progress"><div class="progress-track segment-track" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="${session.ids.length}" aria-valuenow="${shown}">${segments}</div></div>
     <section class="recall-workspace">
     ${imageError&&card?`<div class="error-card" role="alert"><strong>This photo couldn’t load.</strong><button class="button block" data-action="retry-image">Retry image</button><button class="button outlined block" data-action="skip">Skip sign</button></div>`:
-    `<div class="recall-shell">${done?'':stackCard(afterId,2)+stackCard(nextId,1)}${card?`<div class="recall-card question-face${answer?' waiting':' enter'}" id="recall-card" role="button" tabindex="0" aria-label="Sign: ${esc(card.text)}. Swipe right if you know it, left if not." aria-describedby="swipe-help">
+    `<div class="recall-shell">${done?'':stackCard(afterId,2)+stackCard(nextId,1)}${card?`<div class="recall-card question-face${answer?' enter':''}" id="recall-card" role="button" tabindex="0" aria-label="Sign: ${esc(card.text)}. Swipe right if you know it, left if not." aria-describedby="swipe-help">
     <div class="card-top"><span class="card-tag">${esc(D.categories[card.category])}</span><button class="icon-button recall-zoom" data-action="zoom" aria-label="Enlarge sign photo">${icon('zoom')}</button></div>
     <div class="card-photo-wrap"><img class="recall-photo" src="${card.image}" alt="${esc(card.alt)}" draggable="false"><div class="focus-region" aria-hidden="true" style="left:${card.focus[0]*100}%;top:${card.focus[1]*100}%;width:${card.focus[2]*100}%;height:${card.focus[3]*100}%"></div></div><div class="question-copy"><div class="recall-korean" lang="ko">${esc(card.text)}</div><span class="flip-hint" id="swipe-help">What does it mean? Swipe to check</span></div>
     <div class="swipe-label left" aria-hidden="true"><span>AGAIN</span></div><div class="swipe-label right" aria-hidden="true"><span>GOT IT</span></div></div>`:''}</div>`}
-    <div class="swipe-chips" aria-hidden="true"><span class="chip-again">${icon('left')} Not sure</span><span class="chip-gotit">I know it ${icon('arrow')}</span></div></section>
-    <footer class="rating-bar recall-footer"><div class="rating-actions"><button class="action-round" data-action="report" aria-label="Report this sign">${icon('more')}</button><button class="button secondary action-again" data-rate="left" ${busy||imageError||!card?'disabled':''}>${icon('close')} Again</button><button class="action-round listen-button" data-action="listen" ${busy||imageError||!card||answer?'disabled':''} aria-label="${playing?'Stop':'Listen'}">${icon(playing&&!answer?'stop':'sound')}<span class="sr-only">${playing&&!answer?'Stop':'Listen'}</span></button><button class="button known action-gotit" data-rate="right" ${busy||imageError||!card?'disabled':''}>${icon('check')} Got it</button></div></footer>
-    ${answer?answerSheet():''}`;
-    app.querySelector('.recall-workspace').inert=!!answer;app.querySelector('.recall-footer').inert=!!answer;app.querySelector('.learn-toolbar [data-action=leave]').inert=!!answer;
-    const el=document.getElementById('recall-card');if(el){el.querySelector('img')?.addEventListener('error',()=>{imageError=true;render();},{once:true});if(!answer)bindSwipe(el);}
-    if(answer)bindSheet(document.getElementById('answer-sheet'));
+    ${answer?answerFlash():`<div class="swipe-chips" aria-hidden="true"><span class="chip-again">${icon('left')} Not sure</span><span class="chip-gotit">I know it ${icon('arrow')}</span></div>`}${audioError?`<p class="audio-note" role="status">${esc(audioError)}</p>`:''}</section>
+    <footer class="rating-bar recall-footer"><div class="rating-actions"><button class="action-round" data-action="report" aria-label="Report this sign">${icon('more')}</button><button class="button secondary action-again" data-rate="left" ${busy||imageError||!card?'disabled':''}>${icon('close')} Again</button><button class="action-round listen-button" data-action="listen" ${busy||imageError||!card?'disabled':''} aria-label="${playing?'Stop':'Listen'}">${icon(playing?'stop':'sound')}<span class="sr-only">${playing?'Stop':'Listen'}</span></button><button class="button known action-gotit" data-rate="right" ${busy||imageError||!card?'disabled':''}>${icon('check')} Got it</button></div></footer>
+`;
+    const el=document.getElementById('recall-card');if(el){el.querySelector('img')?.addEventListener('error',()=>{imageError=true;render();},{once:true});bindSwipe(el);}
+    clearTimeout(flashTimer);if(answer){const id=answer;flashTimer=setTimeout(()=>{if(answer!==id)return;const f=document.getElementById('answer-flash');if(f)f.classList.add('leaving');setTimeout(()=>{if(answer!==id||route!=='learn')return;answer=null;f?.replaceWith(Object.assign(document.createElement('div'),{className:'swipe-chips',ariaHidden:'true',innerHTML:`<span class="chip-again">${icon('left')} Not sure</span><span class="chip-gotit">I know it ${icon('arrow')}</span>`}));},250);},4000);}
   }
   function bindSwipe(card){
     let active=false,x=0,y=0,dx=0,dy=0,locked=false,moved=false;const next=card.parentElement.querySelector('.stack-1');
@@ -81,13 +75,6 @@
     card.addEventListener('pointercancel',reset);
     card.addEventListener('keydown',e=>{if(e.target!==card)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();rate(e.key==='ArrowLeft'?'left':'right');}});dragCleanup=reset;
   }
-  function bindSheet(sheet){
-    let y0=null,dy=0;sheet.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;sheet.style.transition='none';sheet.setPointerCapture(e.pointerId);});
-    sheet.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);sheet.style.transform=`translateY(${dy}px)`;});
-    sheet.addEventListener('pointerup',()=>{if(y0===null)return;y0=null;sheet.style.transition='';if(dy>70)advance();else sheet.style.transform='';});
-    sheet.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();advance();}});
-    document.getElementById('next-card')?.focus({preventScroll:true});
-  }
   const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function fling(direction){
     const card=document.getElementById('recall-card');if(!card||busy||reduced()){rate(direction);return;}
@@ -95,20 +82,16 @@
     if(next){next.style.transition='transform .24s ease';next.style.transform='';}
     setTimeout(()=>{busy=false;rate(direction);},230);
   }
-  function rate(direction){if(busy||imageError||route!=='learn'||answer)return;const card=current();if(!card)return;stopAudio();busy=true;if(mutate(s=>D.rate(s,direction,today()))){undoAllowed=true;revealed=false;audioError='';imageError=false;answer={id:card.id,direction};}busy=false;render();}
-  function advance(){if(!answer)return;stopAudio();answer=null;audioError='';const sheet=document.getElementById('answer-sheet');
-    const go=()=>{route=state.session?.status==='result_pending'?'result':'learn';render();document.getElementById('recall-card')?.focus({preventScroll:true});};
-    if(sheet&&!reduced()){sheet.classList.add('leaving');app.querySelector('.answer-backdrop')?.classList.add('leaving');setTimeout(go,200);}else go();
-  }
+  function rate(direction){if(busy||imageError||route!=='learn')return;const card=current();if(!card)return;stopAudio();busy=true;if(mutate(s=>D.rate(s,direction,today()))){undoAllowed=true;revealed=false;audioError='';imageError=false;answer={id:card.id,direction};if(state.session.status==='result_pending'){route='result';answer=null;notify(`${card.text} · ${card.meaning}`);}}busy=false;render();document.getElementById('recall-card')?.focus({preventScroll:true});}
   function undo(){if(!undoAllowed||busy||sampleResult)return;stopAudio();busy=true;
     if(mutate(s=>D.undo(s))){answer=null;undoAllowed=false;revealed=false;imageError=false;audioError='';route='learn';notify('Last rating undone.');}busy=false;render();document.getElementById('learn-focus')?.focus({preventScroll:true});
   }
   function skip(){stopAudio();if(mutate(s=>D.skip(s))){undoAllowed=false;imageError=false;revealed=false;if(state.session.status==='result_pending')route='result';render();}}
   function unavailable(){app.innerHTML=`<header class="appbar"><button class="icon-button" data-action="finish" aria-label="Back to Home">${icon('left')}</button></header><div class="scroll-content empty-content"><h3>No signs available.</h3><p>These signs couldn’t be displayed. Your saved ratings are safe.</p><button class="button block" data-action="finish">Back to Home</button></div>`;}
   function leave(){stopAudio();openDialog('Save and leave?','Your completed signs are saved. You can resume this session from Home.',[{text:'Save & leave',action:()=>{undoAllowed=false;navigate('home');}},{text:'Keep learning',variant:'outlined',action:()=>closeModal()}]);}
-  function listen(){
+  function listen(id){
     if(playing){stopAudio();render();return;}
-    const asset=window.HANNUN_AUDIO?.[answer?answer.id:current()?.id];
+    const asset=window.HANNUN_AUDIO?.[typeof id==='string'?id:current()?.id];
     if(asset){
       const audio=new Audio(asset.src);localAudio=audio;playing=true;audioError='';
       audio.onended=()=>{if(localAudio!==audio)return;localAudio=null;playing=false;if(route==='learn')render();};
@@ -162,7 +145,7 @@
   }
   const actions={
     settings:()=>navigate('settings'),home:()=>{undoAllowed=false;navigate('home');},all:()=>{if(mutate(s=>s.category='all'))render();},resume,
-    reveal:flip,'next-card':advance,zoom,listen,undo,leave,report,phrase:()=>{const c=answer?D.cards.find(x=>x.id===answer.id):current();openDialog('Use it out there',c.cue+' — '+c.cueMeaning,[{text:'Done',action:()=>closeModal()}]);},'retry-missed':()=>{const ids=state.session.ratings.filter(r=>r.direction==='left').map(r=>r.cardId);if(mutate(s=>D.start(s,'practice',today(),String(Date.now()),ids))){undoAllowed=false;revealed=false;navigate('learn');}},
+    reveal:flip,'listen-answer':()=>answer&&listen(answer.id),zoom,listen,undo,leave,report,phrase:()=>{const c=answer?D.cards.find(x=>x.id===answer.id):current();openDialog('Use it out there',c.cue+' — '+c.cueMeaning,[{text:'Done',action:()=>closeModal()}]);},'retry-missed':()=>{const ids=state.session.ratings.filter(r=>r.direction==='left').map(r=>r.cardId);if(mutate(s=>D.start(s,'practice',today(),String(Date.now()),ids))){undoAllowed=false;revealed=false;navigate('learn');}},
     'retry-image':()=>{imageError=false;render();},skip,
     finish:()=>{finalize();navigate('home');},'next-session':()=>{const mode=state.session.mode,category=state.session.category;finalize();mutate(s=>s.category=category);begin(mode);},
     intro:()=>{mutate(s=>s.onboardingStep=0);navigate('onboarding');},
