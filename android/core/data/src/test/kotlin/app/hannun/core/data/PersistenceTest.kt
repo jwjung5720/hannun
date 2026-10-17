@@ -123,4 +123,25 @@ class PersistenceTest {
                 it.events(SessionId("s1")) shouldBe emptyList()
             }
         }
+
+    @Test
+    fun `REP-03 reset failure rolls back events sessions and progress together`(): Unit =
+        runBlocking {
+            val db = open()
+            val store = RoomLearningStore(db)
+            store.transaction {
+                it.saveSession(aSession("s1"))
+                it.saveEvent(anEvent("e1", SessionId("s1")))
+                it.saveProgress(aProgress("c1"))
+            }
+            db.openHelper.writableDatabase.execSQL(
+                "CREATE TRIGGER fail_reset BEFORE DELETE ON card_progress BEGIN SELECT RAISE(ABORT, 'failure'); END",
+            )
+            runCatching { store.resetProgress() }.isFailure shouldBe true
+            store.transaction {
+                it.progress(CardId("c1")) shouldBe aProgress("c1")
+                it.session(SessionId("s1")) shouldBe aSession("s1")
+                it.events(SessionId("s1")).size shouldBe 1
+            }
+        }
 }

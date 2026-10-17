@@ -122,4 +122,38 @@ class MigrationTest {
             }
         }
     }
+
+    @Test
+    fun `production builder migrates legacy database and restores both partial indices`(): Unit =
+        runBlocking {
+            createLegacy(1)
+            LearningDatabase.open(context, name).use { db ->
+                val store = RoomLearningStore(db)
+                store.transaction {
+                    it.progress(CardId("c1"))?.consecutiveKnown shouldBe 2
+                    it.events(SessionId("s1")).size shouldBe 1
+                }
+                val sql = db.openHelper.writableDatabase
+                sql.version shouldBe 3
+                sql.query("SELECT name FROM sqlite_master WHERE type='index' AND name IN ('ux_rating_active','ux_session_open')").use {
+                    it.count shouldBe 2
+                }
+                runCatching {
+                    store.transaction {
+                        it.saveSession(
+                            app.hannun.core.testing
+                                .aSession("another"),
+                        )
+                    }
+                }.exceptionOrNull().let { it is IllegalStateException } shouldBe true
+                runCatching {
+                    store.transaction {
+                        it.saveEvent(
+                            app.hannun.core.testing
+                                .anEvent("another", SessionId("s1")),
+                        )
+                    }
+                }.exceptionOrNull().let { it is IllegalStateException } shouldBe true
+            }
+        }
 }

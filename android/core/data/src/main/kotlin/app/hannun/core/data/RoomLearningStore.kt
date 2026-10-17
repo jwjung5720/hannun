@@ -55,9 +55,7 @@ class RoomLearningStore(
         override suspend fun saveEvent(event: RatingEvent) =
             constraints {
                 val existing = dao.event(event.id.value)
-                if (existing ==
-                    null
-                ) {
+                if (existing == null) {
                     dao.insertEvent(event.toEntity(dao.nextEventOrder()))
                 } else {
                     dao.updateEvent(event.toEntity(existing.savedOrder))
