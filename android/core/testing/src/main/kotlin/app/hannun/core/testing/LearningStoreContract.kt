@@ -104,6 +104,8 @@ abstract class LearningStoreContract {
             val store = createStore()
             val s = SessionId("s1")
             store.transaction {
+                it.saveSession(aSession("s1", status = SessionStatus.COMPLETED))
+                it.saveSession(aSession("other", status = SessionStatus.COMPLETED))
                 it.saveEvent(anEvent("e1", s, "c1"))
                 it.saveEvent(anEvent("e2", s, "c2"))
                 it.saveEvent(anEvent("e3", SessionId("other"), "c1"))
@@ -121,6 +123,7 @@ abstract class LearningStoreContract {
         runBlocking {
             val store = createStore()
             val event = anEvent("e1", SessionId("s1"), "c1", rating = Rating.AGAIN)
+            store.transaction { it.saveSession(aSession("s1")) }
             store.transaction { it.saveEvent(event) }
 
             store.transaction { it.event(EventId("e1")) } shouldBe event
@@ -132,6 +135,7 @@ abstract class LearningStoreContract {
         runBlocking {
             val store = createStore()
             val s = SessionId("s1")
+            store.transaction { it.saveSession(aSession("s1")) }
             store.transaction { it.saveEvent(anEvent("e1", s, "c1")) }
 
             val failure = runCatching { store.transaction { it.saveEvent(anEvent("e2", s, "c1")) } }
@@ -145,6 +149,7 @@ abstract class LearningStoreContract {
         runBlocking {
             val store = createStore()
             val s = SessionId("s1")
+            store.transaction { it.saveSession(aSession("s1")) }
             store.transaction { it.saveEvent(anEvent("e1", s, "c1", undoneAt = Instant.parse("2026-10-14T01:00:00Z"))) }
 
             store.transaction { it.saveEvent(anEvent("e2", s, "c1")) }
@@ -156,6 +161,10 @@ abstract class LearningStoreContract {
     fun `the same card may be rated in different sessions`(): Unit =
         runBlocking {
             val store = createStore()
+            store.transaction {
+                it.saveSession(aSession("s1", status = SessionStatus.COMPLETED))
+                it.saveSession(aSession("s2", status = SessionStatus.COMPLETED))
+            }
             store.transaction { it.saveEvent(anEvent("e1", SessionId("s1"), "c1")) }
 
             store.transaction { it.saveEvent(anEvent("e2", SessionId("s2"), "c1")) }

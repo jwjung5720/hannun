@@ -8,4 +8,5 @@ dependencies {
     implementation(libs.kotlin.gradle.plugin)
     implementation(libs.kotlin.compose.gradle.plugin)
     implementation(libs.ktlint.gradle.plugin)
+    implementation("com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.12")
 }

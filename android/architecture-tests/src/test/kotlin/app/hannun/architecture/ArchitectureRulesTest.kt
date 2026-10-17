@@ -142,7 +142,7 @@ class ArchitectureRulesTest {
     @Test
     fun `no test in the repository would be silently skipped by junit`() {
         val violations =
-            listOf("core/domain/src/test", "core/testing/src", "app/src/test", "architecture-tests/src/test/kotlin")
+            listOf("core/domain/src/test", "core/testing/src", "core/data/src/test", "app/src/test", "architecture-tests/src/test/kotlin")
                 .flatMap { ArchitectureRules.testsMustNotReturnValues(scope(it)) }
 
         violations.shouldBeEmpty()
@@ -158,5 +158,12 @@ class ArchitectureRulesTest {
         val build = File(androidRoot, "core/domain/build.gradle.kts").readText()
 
         Regex("""com\.android|android\s*\{""").containsMatchIn(build) shouldBe false
+    }
+
+    @Test
+    fun `data never enables destructive migration fallback`() {
+        val sources = File(androidRoot, "core/data/src/main").walkTopDown().filter { it.extension == "kt" }.toList()
+        sources.shouldNotBeEmpty()
+        sources.any { it.readText().contains("fallbackToDestructiveMigration") } shouldBe false
     }
 }

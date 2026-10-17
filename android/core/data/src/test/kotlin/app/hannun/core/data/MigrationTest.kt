@@ -1,0 +1,125 @@
+package app.hannun.core.data
+
+import android.database.sqlite.SQLiteDatabase
+import androidx.room.testing.MigrationTestHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import androidx.test.platform.app.InstrumentationRegistry
+import app.hannun.core.domain.model.CardId
+import app.hannun.core.domain.model.SessionId
+import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(ContractRunner::class)
+@Config(sdk = [35])
+class MigrationTest {
+    private inline fun <T> LearningDatabase.use(block: (LearningDatabase) -> T): T =
+        try {
+            block(this)
+        } finally {
+            close()
+        }
+
+    private val context = RuntimeEnvironment.getApplication()
+
+    // The helper's support driver compares names literally; use one absolute path on Windows too.
+    private val name = context.getDatabasePath("migration.db").absolutePath
+
+    @get:Rule
+    val helper =
+        MigrationTestHelper(
+            InstrumentationRegistry.getInstrumentation(),
+            LearningDatabase::class.java,
+            emptyList(),
+            FrameworkSQLiteOpenHelperFactory(),
+        )
+
+    @After
+    fun clean() {
+        context.deleteDatabase(name)
+    }
+
+    private fun createLegacy(version: Int) {
+        helper.createDatabase(name, version).use { db ->
+            db.execSQL("INSERT INTO card_progress VALUES ('c1', 2, '2026-10-17', 'GOT_IT', 1792195200000)")
+            db.execSQL(
+                "INSERT INTO session(session_id,pack_version,mode,category_filter,ordered_card_ids," +
+                    "skipped_card_ids,status,started_at,completed_at) " +
+                    "VALUES ('s1','base','TODAY','ALL','[\"c1\"]','[]','ACTIVE',1792195200000,NULL)",
+            )
+            db.execSQL(
+                "INSERT INTO rating_event(event_id,session_id,card_id,rating,created_at) VALUES ('e1','s1','c1','GOT_IT',1792195200000)",
+            )
+            if (version < 3) db.execSQL("CREATE UNIQUE INDEX ux_rating_active ON rating_event(session_id, card_id) WHERE undone_at IS NULL")
+            db.version = version
+        }
+    }
+
+    @Test
+    fun `MIG-01 v1 to v2 preserves rows and validates exported schema`() {
+        createLegacy(1)
+        helper.runMigrationsAndValidate(name, 2, true, LearningDatabase.MIGRATION_1_2).use { db ->
+            db.query("SELECT undoable_event_id FROM session").use {
+                it.moveToFirst() shouldBe true
+                it.isNull(0) shouldBe true
+            }
+        }
+    }
+
+    @Test
+    fun `MIG-01 v2 to current preserves data and event order`(): Unit =
+        runBlocking {
+            createLegacy(2)
+            helper.runMigrationsAndValidate(name, 3, true, LearningDatabase.MIGRATION_2_3).close()
+            LearningDatabase.open(context, name).use { db ->
+                RoomLearningStore(db).transaction {
+                    it.progress(CardId("c1"))?.consecutiveKnown shouldBe 2
+                    it.events(SessionId("s1")).map { event -> event.id.value } shouldBe listOf("e1")
+                }
+            }
+        }
+
+    @Test
+    fun `MIG-02 chained v1 to current preserves session and progress`(): Unit =
+        runBlocking {
+            createLegacy(1)
+            helper.runMigrationsAndValidate(name, 3, true, LearningDatabase.MIGRATION_1_2, LearningDatabase.MIGRATION_2_3).close()
+            LearningDatabase.open(context, name).use { db ->
+                RoomLearningStore(db).transaction {
+                    it.session(SessionId("s1"))?.undoableEventId shouldBe null
+                    it.progress(CardId("c1"))?.consecutiveKnown shouldBe 2
+                    it.events(SessionId("s1")).size shouldBe 1
+                }
+            }
+        }
+
+    @Test
+    fun `MIG-03 exported current schema opens with Room validation`(): Unit =
+        runBlocking {
+            createLegacy(3)
+            LearningDatabase.open(context, name).use { db ->
+                RoomLearningStore(db).transaction { it.allProgress().size } shouldBe 1
+            }
+        }
+
+    @Test
+    fun `missing migration refuses to open and preserves original rows`() {
+        createLegacy(1)
+        val path = context.getDatabasePath(name)
+        SQLiteDatabase.openDatabase(path.path, null, SQLiteDatabase.OPEN_READWRITE).use { it.version = 99 }
+        LearningDatabase.open(context, name).use { db ->
+            runCatching { db.openHelper.writableDatabase }.isFailure shouldBe true
+        }
+        SQLiteDatabase.openDatabase(path.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT consecutive_known FROM card_progress", null).use {
+                it.moveToFirst() shouldBe true
+                it.getInt(0) shouldBe 2
+            }
+        }
+    }
+}

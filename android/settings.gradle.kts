@@ -35,3 +35,4 @@ dependencyResolutionManagement {
 //   :app                  Android shell and composition root (adapters wired to ports)
 // :core:data, :core:designsystem, :feature:* are added by later phases.
 include(":core:domain", ":core:testing", ":architecture-tests", ":app")
+include(":core:data")
