@@ -1,0 +1,62 @@
+<resources>
+    <!-- Japanese draft UI copy. Native review is a Phase 15 release gate. -->
+    <!-- Short home overline. -->
+    <string name="home_overline">韓国の街歩きガイド</string>
+    <!-- Home greeting and supporting sentence. -->
+    <string name="home_title">街の案内が、読める。</string>
+    <string name="home_subtitle">出かける前に、身近な看板をひとつ。</string>
+    <!-- Settings accessibility label. -->
+    <string name="home_settings">設定</string>
+    <!-- Static cover photo accessibility text. -->
+    <string name="home_photo_alt">韓国の駅にある出口の看板</string>
+    <!-- Two short lines in cover headline. -->
+    <string name="home_cover_start">出かける前に、\nちょっと練習。</string>
+    <string name="home_cover_practice">覚えた看板を、\nもう一度。</string>
+    <!-- Primary learning and practice actions. -->
+    <string name="home_start">学習を始める</string>
+    <string name="home_practice">もう一度練習する</string>
+    <!-- %1$d sign count. -->
+    <plurals name="home_sign_count"><item quantity="other">%1$d枚</item></plurals>
+    <!-- Collection heading and labels. -->
+    <string name="home_collections">ジャンルを選ぶ</string>
+    <string name="home_all">すべて</string>
+    <string name="home_daily">暮らし</string>
+    <string name="home_transport">交通</string>
+    <string name="home_shopping">買い物</string>
+    <string name="home_food">食事・カフェ</string>
+    <string name="home_sights">観光・文化</string>
+    <!-- No published cards in selected collection. -->
+    <string name="home_empty">このジャンルの看板は、まだありません。</string>
+    <string name="home_choose_another">ほかのジャンルを選んでみてください。</string>
+    <!-- %1$d total due review count. -->
+    <plurals name="home_review_count"><item quantity="other">復習する看板が%1$d枚あります</item></plurals>
+    <!-- Review card copy. -->
+    <string name="home_no_reviews">今日の復習はありません</string>
+    <string name="home_review_hint">覚えた看板を、もう一度確かめましょう。</string>
+    <string name="home_no_review_hint">次の復習はここに表示されます。</string>
+    <!-- Review button accessibility label, %1$d signs. -->
+    <string name="home_review_action">%1$d枚の看板を復習する</string>
+    <!-- Global progress, %1$d reviewed and %2$d total. -->
+    <string name="home_progress">学習した看板</string>
+    <string name="home_progress_count">%1$d / %2$d</string>
+    <string name="home_progress_accessibility">全%2$d枚のうち%1$d枚を学習済み</string>
+    <!-- Local availability note. -->
+    <string name="home_offline">写真と音声は、この端末に保存されています</string>
+    <!-- Resume heading and detail: collection, reviewed, planned. -->
+    <string name="home_resume_title">前の続きから始めましょう。</string>
+    <string name="home_resume_detail">%1$s · %3$d枚中%2$d枚を学習済み</string>
+    <string name="home_continue">続きを学習する</string>
+    <!-- Replacement confirmation. Existing ratings stay saved. -->
+    <string name="home_confirm_title">新しく始めますか？</string>
+    <string name="home_confirm_body">途中の学習を終了して、新しく始めます。これまでの評価は保存されます。</string>
+    <string name="home_resume_previous">前の続きから</string>
+    <string name="home_start_new">新しく始める</string>
+    <string name="home_cancel">キャンセル</string>
+    <!-- Loading and recoverable errors. -->
+    <string name="home_loading">看板を準備しています…</string>
+    <string name="home_storage_error">学習記録を読み込み、または保存できませんでした。もう一度お試しください。</string>
+    <string name="home_content_error">看板を読み込めませんでした。もう一度お試しください。</string>
+    <string name="home_unavailable">この学習には、現在利用できない看板が含まれています。新しく学習を始めてください。</string>
+    <string name="home_retry">もう一度試す</string>
+    <string name="home_dismiss">閉じる</string>
+</resources>

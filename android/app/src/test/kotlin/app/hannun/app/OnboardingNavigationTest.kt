@@ -3,6 +3,7 @@ package app.hannun.app
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.kotest.matchers.shouldBe
@@ -37,6 +38,8 @@ class OnboardingNavigationTest {
             compose.onNodeWithText("Continue").performClick()
             waitFor("Let’s start")
             compose.onNodeWithText("Let’s start").performClick()
+            waitFor("Find your way.")
+            compose.onNodeWithContentDescription("Settings").performClick()
             waitFor("View introduction")
             compose.onNodeWithText("View introduction").assertIsDisplayed()
             (compose.activity.application as HannunApplication)
@@ -46,7 +49,7 @@ class OnboardingNavigationTest {
             compose.onNodeWithText("View introduction").performClick()
             waitFor("A little Korean\nfor the road.")
             compose.onNodeWithText("Skip").performClick()
-            waitFor("View introduction")
+            waitFor("Find your way.")
             val activity = compose.activity
             compose.runOnUiThread { activity.onBackPressedDispatcher.onBackPressed() }
             compose.waitUntil(5000) { activity.isFinishing }

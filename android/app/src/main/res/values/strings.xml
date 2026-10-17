@@ -26,4 +26,12 @@
     <string name="privacy_title">A little learning, on your device.</string>
     <!-- privacy_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
     <string name="privacy_body">Your ratings, review dates and learning sessions are stored on this device. No account is needed and no usage analytics are collected. The included photographs are fictional examples for learning. Prepared pronunciation files play locally.</string>
+    <!-- Temporary learning destination heading; replaced by the card screen in Phase 9. -->
+    <string name="learning_ready">Ready for your signs.</string>
+    <!-- Return from learning to the home hub. -->
+    <string name="action_home">Back to Home</string>
+    <!-- Settings destination heading. -->
+    <string name="settings_title">Settings</string>
+    <!-- Link to privacy information. -->
+    <string name="privacy_link">Privacy information</string>
 </resources>

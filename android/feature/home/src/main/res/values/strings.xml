@@ -1,0 +1,68 @@
+<resources>
+    <!-- Home overline. Short, uppercase editorial label. -->
+    <string name="home_overline">YOUR KOREAN FIELD GUIDE</string>
+    <!-- Home greeting. Short headline. -->
+    <string name="home_title">Find your way.</string>
+    <!-- Greeting supporting copy. One short sentence. -->
+    <string name="home_subtitle">Signs for the places you need.</string>
+    <!-- Settings icon accessibility label. -->
+    <string name="home_settings">Settings</string>
+    <!-- Static cover photo accessibility text, no learning answer. -->
+    <string name="home_photo_alt">A Korean station exit sign</string>
+    <!-- Editorial cover caption. Brand identifier. -->
+    <string name="home_cover_index" translatable="false">HANNUN / FIELD NOTES 01</string>
+    <!-- Cover title, intentional line break, at most two short lines. -->
+    <string name="home_cover_start">A short practice\nbefore you head out.</string>
+    <!-- Caught up cover title, intentional line break. -->
+    <string name="home_cover_practice">Keep the signs\nfresh in your mind.</string>
+    <!-- Primary start action. -->
+    <string name="home_start">Start learning</string>
+    <!-- Primary practice action when no cards are due or new. -->
+    <string name="home_practice">Practice again</string>
+    <!-- Cover card count. %1$d is the number of signs. -->
+    <plurals name="home_sign_count"><item quantity="one">%1$d sign</item><item quantity="other">%1$d signs</item></plurals>
+    <!-- Collection section and group accessibility name. -->
+    <string name="home_collections">Choose a collection</string>
+    <!-- Collection chip labels. Keep each short. -->
+    <string name="home_all">Travel essentials</string>
+    <string name="home_daily">Everyday needs</string>
+    <string name="home_transport">Getting around</string>
+    <string name="home_shopping">Shopping</string>
+    <string name="home_food">Food &amp; orders</string>
+    <string name="home_sights">Sights &amp; culture</string>
+    <!-- Empty published category. No draft content should be shown. -->
+    <string name="home_empty">No signs in this collection yet.</string>
+    <!-- Empty collection guidance. -->
+    <string name="home_choose_another">Choose another collection to keep exploring.</string>
+    <!-- Review title. %1$d is all due cards, not session size. -->
+    <plurals name="home_review_count"><item quantity="one">%1$d review waiting</item><item quantity="other">%1$d reviews waiting</item></plurals>
+    <!-- Review card copy. -->
+    <string name="home_no_reviews">No reviews due today</string>
+    <string name="home_review_hint">Revisit the signs you’ve learned.</string>
+    <string name="home_no_review_hint">Your next review will appear here.</string>
+    <!-- Review icon button accessibility label. %1$d is due count. -->
+    <string name="home_review_action">Review %1$d signs</string>
+    <!-- Global progress label and count. %1$d explored, %2$d total. -->
+    <string name="home_progress">Signs reviewed</string>
+    <string name="home_progress_count">%1$d / %2$d</string>
+    <string name="home_progress_accessibility">%1$d of %2$d signs reviewed</string>
+    <!-- Nonblocking local availability note. -->
+    <string name="home_offline">Photos and audio saved on this device</string>
+    <!-- Resume card heading and detail. %1$s collection, %2$d completed, %3$d planned. -->
+    <string name="home_resume_title">Pick up where you left off.</string>
+    <string name="home_resume_detail">%1$s · %2$d of %3$d signs reviewed</string>
+    <string name="home_continue">Continue</string>
+    <!-- Replacement confirmation preserves ratings. -->
+    <string name="home_confirm_title">Start a new session?</string>
+    <string name="home_confirm_body">Your ratings will stay saved, but this unfinished session will be replaced.</string>
+    <string name="home_resume_previous">Resume previous</string>
+    <string name="home_start_new">Start new</string>
+    <string name="home_cancel">Cancel</string>
+    <!-- Loading and recoverable error copy. -->
+    <string name="home_loading">Getting your signs ready…</string>
+    <string name="home_storage_error">Your progress couldn’t be loaded or saved. Please try again.</string>
+    <string name="home_content_error">Your signs couldn’t be loaded. Please try again.</string>
+    <string name="home_unavailable">Some signs in this session are no longer available. Start a new session to keep learning.</string>
+    <string name="home_retry">Try again</string>
+    <string name="home_dismiss">Dismiss</string>
+</resources>

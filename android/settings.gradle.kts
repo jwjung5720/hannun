@@ -37,3 +37,4 @@ dependencyResolutionManagement {
 include(":core:domain", ":core:testing", ":architecture-tests", ":app")
 include(":core:data")
 include(":core:designsystem", ":feature:onboarding")
+include(":feature:home")

@@ -1,5 +1,6 @@
 package app.hannun.app
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +20,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -32,7 +36,14 @@ import app.hannun.core.designsystem.HannunButton
 import app.hannun.core.designsystem.HannunSpacing
 import app.hannun.core.designsystem.HannunTextButton
 import app.hannun.core.designsystem.LocalHannunPalette
+import app.hannun.core.domain.rules.SessionPlanner
+import app.hannun.core.domain.usecase.GetHomeSummary
 import app.hannun.core.domain.usecase.RecoverSessions
+import app.hannun.core.domain.usecase.ResumeSession
+import app.hannun.core.domain.usecase.StartSession
+import app.hannun.feature.home.HomeIntent
+import app.hannun.feature.home.HomeScreen
+import app.hannun.feature.home.HomeViewModel
 import app.hannun.feature.onboarding.OnboardingScreen
 import app.hannun.feature.onboarding.OnboardingViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -93,15 +104,57 @@ private fun AppNavigation(
         composable("onboarding") { OnboardingRoute(container, nav) }
         composable("introduction") { OnboardingRoute(container, nav, replay = true) }
         composable("home") {
+            HomeRoute(container, nav)
+        }
+        composable("settings") {
             CenteredContent {
-                Text(stringResource(R.string.shell_tagline), style = MaterialTheme.typography.headlineLarge)
+                Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineLarge)
                 HannunTextButton(stringResource(R.string.home_introduction), { nav.navigate("introduction") })
+                HannunTextButton(stringResource(R.string.privacy_link), { nav.navigate("privacy") })
+                HannunTextButton(stringResource(R.string.action_back), { nav.popBackStack() })
+            }
+        }
+        composable("learn/{sessionId}") {
+            CenteredContent {
+                Text(stringResource(R.string.learning_ready), style = MaterialTheme.typography.headlineLarge)
+                HannunButton(stringResource(R.string.action_home), { nav.popBackStack("home", false) })
             }
         }
         composable("privacy") {
             PrivacyInformation { nav.popBackStack() }
         }
     }
+}
+
+@Composable
+private fun HomeRoute(
+    container: AppContainer,
+    nav: NavHostController,
+) {
+    val language = LocalConfiguration.current.resolveAppLanguage()
+    val factory =
+        remember(container, language) {
+            viewModelFactory {
+                initializer {
+                    HomeViewModel(
+                        container.settings,
+                        container.content,
+                        language,
+                        GetHomeSummary(container.learningStore, SessionPlanner(), container.currentTime),
+                        StartSession(container.learningStore, SessionPlanner(), container.idGenerator, container.currentTime),
+                        ResumeSession(container.learningStore),
+                        CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                    )
+                }
+            }
+        }
+    val model: HomeViewModel = viewModel(key = "home-${language.tag}", factory = factory)
+    val state by model.state.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.accept(HomeIntent.Refresh) }
+    LaunchedEffect(model, nav) {
+        model.effects.collect { effect -> nav.navigate("learn/${Uri.encode(effect.sessionId.value)}") { launchSingleTop = true } }
+    }
+    HomeScreen(state, model::accept, { nav.navigate("settings") })
 }
 
 @Composable

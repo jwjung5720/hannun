@@ -23,7 +23,7 @@
 |---|---|---|
 | `HannunButton` | label, onClick, enabled, trailingArrow | 알약, 최소 52dp, disabled는 클릭 차단. 레이블은 호출 화면의 문자열 리소스 |
 | `HannunTextButton` | label, onClick, enabled | 최소 48dp, 링크 역할 색, 키보드/스크린 리더 동작은 Material 버튼 사용 |
-| `HannunChip` | label, selected, onClick | 최소 48dp, 선택 상태를 Material semantics로 전달 |
+| `HannunChip` | label, selected, onClick, enabled | 시각 높이 최소 40dp·터치 최소 48dp. 선택·비활성 semantics, 피치 선택색·중립 기본색 |
 | `HannunTag` | label | 비대화형 상태 태그. 클릭 의미를 추가하지 않음 |
 | `HannunProgress` | known, again, total, label | 단일 진행 semantics, 완료·다시 학습·남은 구간을 함께 표시 |
 | `HannunWordmark` | modifier | 앱 헤더용 한글 마크와 Latin wordmark. 브랜드 식별자는 번역하지 않음 |
