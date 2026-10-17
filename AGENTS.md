@@ -13,10 +13,11 @@
 | 4 | Room·DataStore·진도 초기화 (`:core:data`) | ✅ |
 | 5 | 콘텐츠 팩·로케일 해석 | ✅ 구현 완료(영·일 사람 검수·발행 대기) |
 | 6 | 디자인 시스템·내비게이션·시작·온보딩 | ✅ |
-| **7** | **홈** | **← 다음 작업** |
-| 8~20 | 학습 화면, 결과, 설정, 다국어(en/ja), 갱신, 접근성, 성능, 출시 | 계획 |
+| 7 | 홈 | ✅ |
+| **8** | **학습 상태·제스처 상태 기계** | **← 다음 작업** |
+| 9~20 | 카드 더미·학습 화면, 결과, 설정, 다국어(en/ja), 갱신, 접근성, 성능, 출시 | 계획 |
 
-- 최신 구현 커밋: `2c2bb11` (브랜치 `design/fullscreen-immersive-ui`). **Android 227개 + Python 2개 테스트 통과**(`./gradlew build`, 콘텐츠·폰트 도구 회귀 테스트). Phase 4~6 실행 결과는 IMPLEMENTATION-PLAN.md 참조.
+- 최신 구현 커밋: `e0c4cbf` (브랜치 `design/fullscreen-immersive-ui`). **Android 247개 + Python 2개 테스트 통과**(`./gradlew build`, 콘텐츠·폰트 도구 회귀 테스트). Phase 4~7 실행 결과는 IMPLEMENTATION-PLAN.md 참조.
 - 세부 계획: [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) (Phase별 Red 테스트·작업·완료 조건, Phase 1~3 실행 결과 포함).
 
 ## 2. 기준 문서와 우선순위
@@ -24,7 +25,7 @@
 충돌하면 위가 이긴다.
 1. **HTML 프로토타입의 동작** — `design/index.html`(단독본 `HANNUN.html`). 사용자가 "CP-002 HTML"이라 부르는 것이 이것.
 2. [PRD-SRS.md](PRD-SRS.md) (v1.0, Android 기준)
-3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~20).
+3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~22).
 4. [SCREEN-SPEC.md](SCREEN-SPEC.md), [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md)
 
 ## 3. 저장소 구조
@@ -36,6 +37,7 @@ android/                     ← 모든 Android 작업은 여기서 (Gradle 루�
   core/data/                 Room·DataStore·매퍼·스키마 v1~3·실제 저장소 계약 테스트
   core/designsystem/         Compose 토큰·공통 컴포넌트·검증한 번들 폰트·라이선스
   feature/onboarding/        저장 가능한 3단계 온보딩·재소개
+  feature/home/              홈 MVI·범주 저장·세션 확인·이어하기
   design-reference/          HTML 기준 캡처·위치 지표(네이티브 스냅샷은 app/src/test/snapshots)
   content/                   카드 스키마·편집 원본·검수 대기 문구·자산 출처
   app/src/main/assets/content/base/  WebP/Ogg 기본 10장 팩(초안은 학습 목록에서 제외)
@@ -84,9 +86,17 @@ cd android
 7. `ktlint`는 엄격하고 `ktlintFormat`을 `build`와 같은 호출에 섞으면 순서가 보장되지 않는다 → 따로 실행.
 8. 도메인 모델 생성자가 잘못된 값을 거부한다(`Progress`의 음수, 빈 `CardId`, 빈 카드 목록의 `Session` 등). **DB 매퍼는 예외로 앱이 죽지 않게 해당 행을 건너뛰고 로그만 남겨야 한다.**
 
-## 7. Phase 4·5 구현 완료 / 다음 작업: Phase 6 — 디자인 시스템·온보딩
+## 7. 다음 작업: Phase 8 — 학습 상태·제스처 상태 기계
 
-Phase 4는 `52ee772`·`94a172a`, Phase 5는 `b797478`·`e9ce832`에서 구현·리뷰·수정·전체 빌드를 마쳤다. 다음은 IMPLEMENTATION-PLAN.md Phase 6을 TDD로 진행한다. 영어도 사람 검수 기록이 없어 영·일 모두 `draft`로 보존하며, `ContentRepository`는 현재 학습 카드 0장을 반환한다(ADR-22). 실제 검수 서명·발행은 Phase 15 전에 해결해야 하며 문구를 임의 발행하지 않는다. 아래 Phase 4 세부 내용은 유지보수 참고다.
+Phase 4~7의 구현·리뷰·수정·전체 빌드와 커밋을 마쳤다. 다음은 설계서 7.1~7.3을 기준으로 `:feature:learn`의 제스처·Reducer·주입 스코프 ViewModel을 TDD로 구현한다. GES-01~15, 저장×비행 완료 배리어 4조합, 답 띠 4초·토큰 무효화·Undo·실패 복귀·백그라운드·코루틴 정리와 Reducer 분기 커버리지를 검증한다. 저장·평가 규칙은 기존 도메인 유스케이스를 재사용한다.
+
+홈은 실제 세션을 저장하고 `learn/{sessionId}` 자리표시 화면으로 이동한다. Phase 8~10에서 카드 조작을 완성한다. `ResumeSession`의 `availableCardIds`를 제공하면 철회 카드가 있는 세션의 재개를 도메인에서 거부한다.
+
+실제 영·일 콘텐츠는 사람 검수 기록이 없어 `draft`이며 학습 카드가 0장이다(ADR-22). 실제 검수자·날짜를 꾸며 발행하지 않고, 다른 구현은 Phase 15까지 계속 진행한다. 테스트용 검수 정보는 테스트 메모리에만 둔다.
+
+Compose UI 테스트는 경고가 없는 `androidx.compose.ui.test.junit4.v2` API를 사용한다. 스냅샷은 기본 빌드에서 갱신하지 않는다. PowerShell 속성은 `'-Phannun.updateSnapshots=true'`처럼 인용하고, 명시적 갱신 후 이미지를 확인한다. HTML 기준과 허용 오차는 디자인 시스템·홈 README를 따른다.
+
+### 완료한 Phase 4 유지보수 참고
 
 목표: NFR-04(강제 종료·실패에서 평가 손실·중복 0). 새 모듈 `:core:data`(Android library, Room·DataStore). 도메인은 건드리지 않는다(포트는 이미 있음).
 
