@@ -12,10 +12,11 @@
 | 3 | 세션 유스케이스(시작·평가·취소·스킵·종료·복구), `LearningStore` 포트, `InMemoryLearningStore`, `LearningStoreContract` | ✅ |
 | 4 | Room·DataStore·진도 초기화 (`:core:data`) | ✅ |
 | 5 | 콘텐츠 팩·로케일 해석 | ✅ 구현 완료(영·일 사람 검수·발행 대기) |
-| **6** | **디자인 시스템·내비게이션·시작·온보딩** | **← 다음 작업** |
-| 7~20 | 홈, 학습 화면, 결과, 설정, 다국어(en/ja), 갱신, 접근성, 성능, 출시 | 계획 |
+| 6 | 디자인 시스템·내비게이션·시작·온보딩 | ✅ |
+| **7** | **홈** | **← 다음 작업** |
+| 8~20 | 학습 화면, 결과, 설정, 다국어(en/ja), 갱신, 접근성, 성능, 출시 | 계획 |
 
-- 최신 구현 커밋: `e9ce832` (브랜치 `design/fullscreen-immersive-ui`). **Android 207개 + Python 1개 테스트 통과**(`./gradlew build`, 콘텐츠 도구 회귀 테스트). Phase 4·5 실행 결과는 IMPLEMENTATION-PLAN.md 참조.
+- 최신 구현 커밋: `2c2bb11` (브랜치 `design/fullscreen-immersive-ui`). **Android 227개 + Python 2개 테스트 통과**(`./gradlew build`, 콘텐츠·폰트 도구 회귀 테스트). Phase 4~6 실행 결과는 IMPLEMENTATION-PLAN.md 참조.
 - 세부 계획: [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) (Phase별 Red 테스트·작업·완료 조건, Phase 1~3 실행 결과 포함).
 
 ## 2. 기준 문서와 우선순위
@@ -33,6 +34,9 @@ android/                     ← 모든 Android 작업은 여기서 (Gradle 루�
   core/domain/               순수 Kotlin(안쪽 헥사곤): model, rules, usecase, port(인터페이스만), result
   core/testing/              포트의 테스트용 어댑터·빌더·LearningStoreContract (다른 모듈이 재사용)
   core/data/                 Room·DataStore·매퍼·스키마 v1~3·실제 저장소 계약 테스트
+  core/designsystem/         Compose 토큰·공통 컴포넌트·검증한 번들 폰트·라이선스
+  feature/onboarding/        저장 가능한 3단계 온보딩·재소개
+  design-reference/          HTML 기준 캡처·위치 지표(네이티브 스냅샷은 app/src/test/snapshots)
   content/                   카드 스키마·편집 원본·검수 대기 문구·자산 출처
   app/src/main/assets/content/base/  WebP/Ogg 기본 10장 팩(초안은 학습 목록에서 제외)
   architecture-tests/        Konsist 구조 규칙 + 위반 픽스처(src/test/fixtures)

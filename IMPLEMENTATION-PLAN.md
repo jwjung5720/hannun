@@ -327,6 +327,20 @@ Phase 20만 2 MD(총 59 MD). 버퍼는 Phase 단위 초과를 **다음 Phase로 
 | DoD | 온보딩 화면이 HTML과 시각 비교에서 허용 오차 내, 대비 4.5:1 |
 | 위험 | HTML 시각 값(예: `-0.03em` 자간)은 일본어에서 달라짐 → 토큰에 로케일별 재정의 자리를 둔다 |
 
+**Phase 6 실행 결과 (2026-10-17) — ✅ 완료**
+
+| 항목 | 결과 |
+|---|---|
+| 구현 | `:core:designsystem`·`:feature:onboarding`, Peach/Ink 토큰·공통 컴포넌트, 수동 조립한 Startup/Onboarding ViewModel과 내비게이션, en/ja 온보딩 3단계·단계 저장·재소개·개인정보 |
+| TDD | 중단 후 복구·저장 실패·중복 입력·재소개·큰 글씨 스크롤·대비·터치 영역·시작 실패 재시도, HTML/네이티브 스냅샷 기준 검증 |
+| 시각 검증 | HTML 360×800 3장·위치 지표와 네이티브 3장 커밋. 네이티브 픽셀 차이 ≤1%, HTML 평균 RGB 오차 ≤5%, 버튼 위치/높이 ≤2dp, 사진 위치 ≤8dp·크기 ≤1dp. 플랫폼 글꼴 메트릭 차이는 디자인 시스템 README에 명시 |
+| 폰트 | 공식 Git blob·도구 wheel 체크섬 검증, OFL 동봉. 수정한 Pretendard는 예약 이름을 피한 Hannun Korean으로 변경하고 출처·재현 도구 기록 |
+| 1차 커밋 | `8c5bf54` Build Compose design system and persistent onboarding flow |
+| 코드 리뷰·수정 | 초기 설정 읽기 실패 후 단계 덮어쓰기, 복수 시스템 로케일 해석, 수정 폰트의 잔존 PostScript 이름, 큰 글씨 개인정보 Back 접근을 재현 테스트 후 수정. 런타임 콘텐츠 검증은 영어 발행 카드의 일본어 fallback을 허용하고 CI 검수는 엄격하게 유지 |
+| 수정 커밋 | `2c2bb11` Harden onboarding recovery and locale handling |
+| 최종 검증 | `ktlintFormat` 별도 실행 후 `./gradlew build` 성공, Android 227개·Python 2개 테스트 통과. 스냅샷은 자동 갱신 없이 통과 |
+| 다음 범위 | Phase 7 홈으로 진행. 실제 콘텐츠·일본어 문구 사람 검수 게이트는 Phase 15에 유지 |
+
 ### Phase 7 — 홈 (3 MD)
 
 | 항목 | 내용 |
