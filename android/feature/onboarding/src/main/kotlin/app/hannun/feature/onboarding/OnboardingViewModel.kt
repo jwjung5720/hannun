@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import app.hannun.core.domain.port.SettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -15,6 +16,7 @@ data class OnboardingState(
     val saving: Boolean = false,
     val finished: Boolean = false,
     val saveFailed: Boolean = false,
+    val loadFailed: Boolean = false,
 )
 
 class OnboardingViewModel(
@@ -24,29 +26,32 @@ class OnboardingViewModel(
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow(OnboardingState())
     val state: StateFlow<OnboardingState> = mutableState
+    private var readWork: Job? = null
 
     init {
         load()
     }
 
     fun load() {
-        mutableState.value = mutableState.value.copy(loading = true, saveFailed = false)
-        scope.launch {
-            try {
-                val saved = settings.values.first()
-                mutableState.value =
-                    OnboardingState(
-                        step = if (replay) 0 else saved.onboardingStep.coerceIn(0, 2),
-                        loading = false,
-                        finished =
-                            saved.onboarded && !replay,
-                    )
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                mutableState.value = mutableState.value.copy(loading = false, saveFailed = true)
+        if (readWork?.isActive == true || state.value.saving) return
+        mutableState.value = mutableState.value.copy(loading = true, saveFailed = false, loadFailed = false)
+        readWork =
+            scope.launch {
+                try {
+                    val saved = settings.values.first()
+                    mutableState.value =
+                        OnboardingState(
+                            step = if (replay) 0 else saved.onboardingStep.coerceIn(0, 2),
+                            loading = false,
+                            finished =
+                                saved.onboarded && !replay,
+                        )
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    mutableState.value = mutableState.value.copy(loading = false, loadFailed = true)
+                }
             }
-        }
     }
 
     fun next() = move(if (state.value.step == 2) 2 else state.value.step + 1, state.value.step == 2)
@@ -62,7 +67,7 @@ class OnboardingViewModel(
         finish: Boolean,
     ) {
         val before = state.value
-        if (before.loading || before.saving || before.finished) return
+        if (before.loading || before.loadFailed || before.saving || before.finished) return
         mutableState.value = before.copy(saving = true, saveFailed = false)
         scope.launch {
             try {

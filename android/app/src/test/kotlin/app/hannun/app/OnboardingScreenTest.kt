@@ -6,10 +6,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -87,5 +89,36 @@ class OnboardingScreenTest {
         compose.onNodeWithText("Continue").performClick()
         compose.onNodeWithText("Know it?\nSwipe.\nUnsure? Tap.").assertIsDisplayed()
         (compose.onNodeWithText("Know it?\nSwipe.\nUnsure? Tap.").getUnclippedBoundsInRoot().top >= 60.dp) shouldBe true
+    }
+
+    @Test
+    fun `read failure exposes retry without advancing or skipping`() {
+        var retries = 0
+        compose.setContent {
+            HannunTheme {
+                OnboardingScreen(OnboardingState(loading = false, loadFailed = true), {}, {}, {}, {}, onRetry = { retries++ })
+            }
+        }
+        compose.onNodeWithText("Try again").assertIsDisplayed().performClick()
+        compose.onAllNodesWithText("Continue").assertCountEquals(0)
+        compose.onAllNodesWithText("Skip").assertCountEquals(0)
+        retries shouldBe 1
+    }
+
+    @Test
+    @Config(qualifiers = "en-w360dp-h640dp-mdpi")
+    fun `privacy back action remains reachable with large text`() {
+        var backs = 0
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                HannunTheme { PrivacyInformation { backs++ } }
+            }
+        }
+        compose
+            .onNodeWithText("Back")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+        backs shouldBe 1
     }
 }

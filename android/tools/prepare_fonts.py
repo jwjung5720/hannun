@@ -73,9 +73,15 @@ def main():
                                set(range(0x2000, 0x2070)) | set(range(0xFF00, 0xFFF0)) | {0x20A9})
             subsetter.subset(font)
             # A modified font uses a different family name; retain copyright and OFL name records.
+            postscript_ids = {instance.postscriptNameID for instance in font["fvar"].instances}
             for record in font["name"].names:
                 if record.nameID in (1, 4, 6, 16):
                     name = "HannunKorean" if record.nameID == 6 else "Hannun Korean"
+                    record.string = name.encode(record.getEncoding())
+                elif record.nameID == 25:
+                    record.string = "HannunKorean".encode(record.getEncoding())
+                elif record.nameID == 3 or record.nameID in postscript_ids:
+                    name = record.toUnicode().replace("PretendardVariable", "HannunKorean")
                     record.string = name.encode(record.getEncoding())
             font.save(output)
         else:

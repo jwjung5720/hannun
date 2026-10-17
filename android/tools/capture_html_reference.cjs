@@ -68,7 +68,9 @@ let child, socket;
   }
   const sources = Object.fromEntries(['design/index.html', 'design/styles.css', 'design/app.js', 'design/domain.js'].map(file =>
     [file, crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex')]));
-  fs.writeFileSync(path.join(output, 'metrics.json'), JSON.stringify({ viewport: [360, 800], fonts: 'Verified bundled fonts injected only in this isolated capture session; external font CSS removed.', sources, screens: metrics }, null, 2) + '\n');
+  const fontHashes = Object.fromEntries(['plus_jakarta_sans.ttf', 'hannun_korean.ttf'].map(file =>
+    [file, crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'android/core/designsystem/src/main/res/font', file))).digest('hex')]));
+  fs.writeFileSync(path.join(output, 'metrics.json'), JSON.stringify({ viewport: [360, 800], fonts: 'Verified bundled fonts injected only in this isolated capture session; external font CSS removed.', fontHashes, sources, screens: metrics }, null, 2) + '\n');
   console.log('Captured three HTML onboarding references at 360 x 800.');
   await call('Browser.close'); socket.close();
 })().catch(error => { console.error(error); process.exitCode = 1; socket?.close(); child?.kill(); });

@@ -1,8 +1,12 @@
 package app.hannun.feature.onboarding
 
 import app.hannun.core.domain.model.AppSettings
+import app.hannun.core.domain.port.SettingsRepository
 import app.hannun.core.testing.InMemorySettingsStore
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
@@ -97,5 +101,31 @@ class OnboardingViewModelTest {
             model.next()
             runCurrent()
             settings.values.value.onboarded shouldBe true
+        }
+
+    @Test
+    fun `failed initial read cannot overwrite a saved step and can retry`(): Unit =
+        runTest {
+            val stored = InMemorySettingsStore(AppSettings(onboardingStep = 2))
+            var failRead = true
+            val settings =
+                object : SettingsRepository {
+                    override val values: Flow<AppSettings> =
+                        flow {
+                            check(!failRead) { "injected read failure" }
+                            emitAll(stored.values)
+                        }
+
+                    override suspend fun update(transform: (AppSettings) -> AppSettings) = stored.update(transform)
+                }
+            val model = OnboardingViewModel(settings, this)
+            runCurrent()
+            model.next()
+            runCurrent()
+            stored.values.value.onboardingStep shouldBe 2
+            failRead = false
+            model.load()
+            runCurrent()
+            model.state.value.step shouldBe 2
         }
 }

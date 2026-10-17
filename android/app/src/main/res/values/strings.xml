@@ -1,19 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Launcher label and app bar title. Keep the Latin wordmark; do not translate. -->
+    <!-- app_name / visual identifier / preserve the same artwork or ordered marker / do not translate. -->
     <string name="app_name" translatable="false">hannun.</string>
     <!-- Shell screen shown until the learning screens exist. Max ~40 characters. -->
+    <!-- shell_tagline / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
     <string name="shell_tagline">A little Korean for the road.</string>
     <!-- S00 startup feedback / device data is checked before navigation. -->
+    <!-- startup_loading / S00 loading status / local preparation / up to 2 lines. -->
     <string name="startup_loading">Getting your signs ready…</string>
+    <!-- startup_storage_error / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
     <string name="startup_storage_error">Your learning record couldn’t be opened.</string>
+    <!-- startup_content_error / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
     <string name="startup_content_error">The saved signs couldn’t be loaded.</string>
     <!-- Recoverable failure action / never resets data. -->
+    <!-- action_retry / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
     <string name="action_retry">Try again</string>
     <!-- Navigation labels / concise, without implementation details. -->
+    <!-- action_back / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
     <string name="action_back">Back</string>
+    <!-- home_introduction / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
     <string name="home_introduction">View introduction</string>
     <!-- Privacy explanation / native storage, no analytics service is active. -->
+    <!-- privacy_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
     <string name="privacy_title">A little learning, on your device.</string>
+    <!-- privacy_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
     <string name="privacy_body">Your ratings, review dates and learning sessions are stored on this device. No account is needed and no usage analytics are collected. The included photographs are fictional examples for learning. Prepared pronunciation files play locally.</string>
 </resources>

@@ -1,34 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Introduction actions / short Japanese labels. -->
+    <!-- onboarding_skip / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
     <string name="onboarding_skip">スキップ</string>
+    <!-- onboarding_back / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
     <string name="onboarding_back">前のステップへ</string>
+    <!-- onboarding_continue / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
     <string name="onboarding_continue">次へ</string>
+    <!-- onboarding_start / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
     <string name="onboarding_start">はじめる</string>
     <!-- Screen reader page progress / current step, total / positional integers. -->
+    <!-- onboarding_step / S01–03 screen reader progress / preserve both numbered placeholders / no visual length budget. -->
     <string name="onboarding_step">%2$dステップ中%1$dステップ目</string>
     <!-- S01 welcome / Japanese localization draft; human review is a release gate. -->
+    <!-- onboarding_welcome_overline / screen eyebrow / short contextual heading / wrap only when required. -->
     <string name="onboarding_welcome_overline">HANNUNへようこそ</string>
+    <!-- onboarding_welcome_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
     <string name="onboarding_welcome_title">旅先で使える、ちょっとした韓国語。</string>
+    <!-- onboarding_welcome_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
     <string name="onboarding_welcome_body">ハングルが少し読める方へ。街で見かける看板の意味を覚えて、韓国の旅をもっと楽しみましょう。</string>
+    <!-- onboarding_photo_alt / screen reader image description / do not reveal the answer / up to 160 characters. -->
     <string name="onboarding_photo_alt">公共の通路にある、ハングルの文字が書かれた案内板。</string>
     <!-- S02 instructions / physical gesture directions remain fixed. -->
+    <!-- onboarding_how_overline / screen eyebrow / short contextual heading / wrap only when required. -->
     <string name="onboarding_how_overline">看板を一枚ずつ</string>
+    <!-- onboarding_how_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
     <string name="onboarding_how_title">わかったらスワイプ。迷ったらタップ。</string>
+    <!-- onboarding_read_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
     <string name="onboarding_read_title">まずは読んでみましょう。</string>
+    <!-- onboarding_meaning_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
     <string name="onboarding_meaning_title">意味を確かめましょう。</string>
+    <!-- onboarding_swipe_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
     <string name="onboarding_swipe_title">自分のペースで。</string>
+    <!-- onboarding_read_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
     <string name="onboarding_read_body">看板を見て、どんな意味か思い出してみましょう。</string>
+    <!-- onboarding_meaning_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
     <string name="onboarding_meaning_body">迷ったらカードをタップして、意味を確認しましょう。</string>
+    <!-- onboarding_swipe_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
     <string name="onboarding_swipe_body">わかったら右へ、もう一度見たいときは左へスワイプ。</string>
     <!-- S03 readiness and device storage / no analytics service is enabled. -->
+    <!-- onboarding_ready_overline / screen eyebrow / short contextual heading / wrap only when required. -->
     <string name="onboarding_ready_overline">次の街角の発見へ</string>
+    <!-- onboarding_ready_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
     <string name="onboarding_ready_title">旅先で、きっと役立つ。</string>
+    <!-- onboarding_ready_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
     <string name="onboarding_ready_body">アカウント登録は不要です。自分のペースで学べます。</string>
+    <!-- onboarding_storage_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
     <string name="onboarding_storage_title">学習記録はこの端末に。</string>
+    <!-- onboarding_storage_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
     <string name="onboarding_storage_body">学習記録はこの端末に保存されます。利用状況のデータは収集しません。</string>
+    <!-- onboarding_privacy / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
     <string name="onboarding_privacy">プライバシーについて</string>
     <!-- Recoverable loading and saving feedback. -->
+    <!-- onboarding_loading / S00 loading status / local preparation / up to 2 lines. -->
     <string name="onboarding_loading">はじめの案内を開いています…</string>
+    <!-- onboarding_save_error / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
     <string name="onboarding_save_error">保存できませんでした。もう一度お試しください。</string>
+    <!-- Blocking read error / do not imply that saved progress was erased. -->
+    <!-- onboarding_load_error / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
+    <string name="onboarding_load_error">はじめの案内を開けませんでした。</string>
+    <!-- Retry the preference read / short action. -->
+    <!-- onboarding_retry / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
+    <string name="onboarding_retry">もう一度試す</string>
 </resources>

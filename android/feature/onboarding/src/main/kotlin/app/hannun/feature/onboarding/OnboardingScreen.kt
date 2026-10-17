@@ -56,15 +56,24 @@ fun OnboardingScreen(
     onBack: () -> Unit,
     onSkip: () -> Unit,
     onPrivacy: () -> Unit,
+    onRetry: () -> Unit = {},
 ) {
     val colors = LocalHannunPalette.current
     val bodyScroll = key(state.step) { rememberScrollState() }
-    BackHandler(enabled = state.step > 0 && !state.saving, onBack = onBack)
+    BackHandler(enabled = state.step > 0 && !state.saving && !state.loading && !state.loadFailed, onBack = onBack)
     Box(Modifier.fillMaxSize().background(colors.background), contentAlignment = Alignment.TopCenter) {
         if (state.loading) {
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 CircularProgressIndicator()
                 Text(stringResource(R.string.onboarding_loading), Modifier.padding(HannunSpacing.Screen))
+            }
+        } else if (state.loadFailed) {
+            Column(
+                Modifier.align(Alignment.Center).padding(HannunSpacing.Screen),
+                verticalArrangement = Arrangement.spacedBy(HannunSpacing.Small),
+            ) {
+                Text(stringResource(R.string.onboarding_load_error), style = MaterialTheme.typography.bodyMedium)
+                HannunButton(stringResource(R.string.onboarding_retry), onRetry)
             }
         } else {
             Column(Modifier.widthIn(max = HannunSpacing.MaximumWidth).fillMaxSize()) {

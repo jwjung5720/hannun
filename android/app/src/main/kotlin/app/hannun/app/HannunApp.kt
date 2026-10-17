@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -97,12 +99,17 @@ private fun AppNavigation(
             }
         }
         composable("privacy") {
-            CenteredContent {
-                Text(stringResource(R.string.privacy_title), style = MaterialTheme.typography.headlineSmall)
-                Text(stringResource(R.string.privacy_body), style = MaterialTheme.typography.bodyMedium)
-                HannunTextButton(stringResource(R.string.action_back), { nav.popBackStack() })
-            }
+            PrivacyInformation { nav.popBackStack() }
         }
+    }
+}
+
+@Composable
+internal fun PrivacyInformation(onBack: () -> Unit) {
+    CenteredContent {
+        Text(stringResource(R.string.privacy_title), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.privacy_body), style = MaterialTheme.typography.bodyMedium)
+        HannunTextButton(stringResource(R.string.action_back), onBack)
     }
 }
 
@@ -134,14 +141,18 @@ private fun OnboardingRoute(
             }
         }
     }
-    OnboardingScreen(state, model::next, model::back, model::skip, { nav.navigate("privacy") })
+    OnboardingScreen(state, model::next, model::back, model::skip, { nav.navigate("privacy") }, onRetry = model::load)
 }
 
 @Composable
 private fun CenteredContent(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
-            Modifier.widthIn(max = HannunSpacing.MaximumWidth).fillMaxWidth().padding(HannunSpacing.Screen),
+            Modifier
+                .widthIn(max = HannunSpacing.MaximumWidth)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(HannunSpacing.Screen),
             verticalArrangement = Arrangement.spacedBy(HannunSpacing.Small),
             content = { content() },
         )

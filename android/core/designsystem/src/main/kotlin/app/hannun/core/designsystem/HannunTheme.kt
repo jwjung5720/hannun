@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -63,6 +64,7 @@ private fun typography(japanese: Boolean): Typography {
                 if (heading) LineHeightStyle.Trim.Both else LineHeightStyle.Trim.None,
             ),
         platformStyle = PlatformTextStyle(includeFontPadding = false),
+        localeList = LocaleList(if (japanese) "ja" else "en"),
     )
     return Typography(
         displayLarge = style(48, FontWeight.ExtraBold, true),

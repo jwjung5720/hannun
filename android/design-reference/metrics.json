@@ -4,6 +4,10 @@
     800
   ],
   "fonts": "Verified bundled fonts injected only in this isolated capture session; external font CSS removed.",
+  "fontHashes": {
+    "plus_jakarta_sans.ttf": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8",
+    "hannun_korean.ttf": "e8fa988e04a0e1a8ae0a7dc29154b442b67e6d98d1113877f334ddd980097e08"
+  },
   "sources": {
     "design/index.html": "c2da6eb709e3cc6301be472b3f4bdb40bb2c6c911eed79f88c8db595f022052c",
     "design/styles.css": "8c941e697c58f9dc4c9f0feac85fec76debe4e4e93640a4eb50e970730f94430",

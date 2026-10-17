@@ -9,6 +9,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import app.hannun.core.designsystem.HannunTheme
+import app.hannun.core.domain.model.AppLanguage
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,7 +22,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             HannunTheme(
                 ink = BuildConfig.DEBUG && BuildConfig.HANNUN_INK_THEME,
-                japanese = LocalConfiguration.current.locales[0].language == "ja",
+                japanese = LocalConfiguration.current.resolveAppLanguage() == AppLanguage.JA,
             ) {
                 HannunApp((application as HannunApplication).container)
             }
