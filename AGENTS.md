@@ -11,10 +11,11 @@
 | 2 | 복습 규칙 `ReviewScheduler`, 세션 계획 `SessionPlanner` | ✅ |
 | 3 | 세션 유스케이스(시작·평가·취소·스킵·종료·복구), `LearningStore` 포트, `InMemoryLearningStore`, `LearningStoreContract` | ✅ |
 | 4 | Room·DataStore·진도 초기화 (`:core:data`) | ✅ |
-| **5** | **콘텐츠 팩·로케일 해석** | **← 진행 중** |
-| 6~20 | 디자인 시스템, 홈, 학습 화면, 결과, 설정, 다국어(en/ja), 갱신, 접근성, 성능, 출시 | 계획 |
+| 5 | 콘텐츠 팩·로케일 해석 | ✅ 구현 완료(영·일 사람 검수·발행 대기) |
+| **6** | **디자인 시스템·내비게이션·시작·온보딩** | **← 다음 작업** |
+| 7~20 | 홈, 학습 화면, 결과, 설정, 다국어(en/ja), 갱신, 접근성, 성능, 출시 | 계획 |
 
-- 최신 구현 커밋: `94a172a` (브랜치 `design/fullscreen-immersive-ui`). **테스트 182개 전부 통과**(`./gradlew build`). Phase 4 실행 결과는 IMPLEMENTATION-PLAN.md 참조.
+- 최신 구현 커밋: `e9ce832` (브랜치 `design/fullscreen-immersive-ui`). **Android 207개 + Python 1개 테스트 통과**(`./gradlew build`, 콘텐츠 도구 회귀 테스트). Phase 4·5 실행 결과는 IMPLEMENTATION-PLAN.md 참조.
 - 세부 계획: [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) (Phase별 Red 테스트·작업·완료 조건, Phase 1~3 실행 결과 포함).
 
 ## 2. 기준 문서와 우선순위
@@ -32,6 +33,8 @@ android/                     ← 모든 Android 작업은 여기서 (Gradle 루�
   core/domain/               순수 Kotlin(안쪽 헥사곤): model, rules, usecase, port(인터페이스만), result
   core/testing/              포트의 테스트용 어댑터·빌더·LearningStoreContract (다른 모듈이 재사용)
   core/data/                 Room·DataStore·매퍼·스키마 v1~3·실제 저장소 계약 테스트
+  content/                   카드 스키마·편집 원본·검수 대기 문구·자산 출처
+  app/src/main/assets/content/base/  WebP/Ogg 기본 10장 팩(초안은 학습 목록에서 제외)
   architecture-tests/        Konsist 구조 규칙 + 위반 픽스처(src/test/fixtures)
   app/                       Android 셸 + AppContainer(수동 DI 조립 루트) + 어댑터(UuidIdGenerator, DeviceClock, …)
   buildSrc/                  컨벤션 플러그인 hannun.kotlin-jvm (+ AGP/KGP를 같은 클래스패스에 둠)
@@ -77,9 +80,9 @@ cd android
 7. `ktlint`는 엄격하고 `ktlintFormat`을 `build`와 같은 호출에 섞으면 순서가 보장되지 않는다 → 따로 실행.
 8. 도메인 모델 생성자가 잘못된 값을 거부한다(`Progress`의 음수, 빈 `CardId`, 빈 카드 목록의 `Session` 등). **DB 매퍼는 예외로 앱이 죽지 않게 해당 행을 건너뛰고 로그만 남겨야 한다.**
 
-## 7. Phase 4 완료 / 다음 작업: Phase 5 — 콘텐츠 팩·로케일 해석
+## 7. Phase 4·5 구현 완료 / 다음 작업: Phase 6 — 디자인 시스템·온보딩
 
-Phase 4는 `52ee772`·`94a172a`에서 구현·리뷰·보강·전체 빌드를 마쳤다. 다음은 IMPLEMENTATION-PLAN.md Phase 5의 `PackValidator`, 기본 10장 팩, `LocaleResolver`·`CardLocalizer`, `verifyContent`를 TDD로 진행한다. 일본어는 검수 전 `draft`로 유지하고 사용자에게 노출하지 않는다. 아래 Phase 4 세부 내용은 유지보수 참고다.
+Phase 4는 `52ee772`·`94a172a`, Phase 5는 `b797478`·`e9ce832`에서 구현·리뷰·수정·전체 빌드를 마쳤다. 다음은 IMPLEMENTATION-PLAN.md Phase 6을 TDD로 진행한다. 영어도 사람 검수 기록이 없어 영·일 모두 `draft`로 보존하며, `ContentRepository`는 현재 학습 카드 0장을 반환한다(ADR-22). 실제 검수 서명·발행은 Phase 15 전에 해결해야 하며 문구를 임의 발행하지 않는다. 아래 Phase 4 세부 내용은 유지보수 참고다.
 
 목표: NFR-04(강제 종료·실패에서 평가 손실·중복 0). 새 모듈 `:core:data`(Android library, Room·DataStore). 도메인은 건드리지 않는다(포트는 이미 있음).
 
@@ -108,3 +111,9 @@ Phase 4는 `52ee772`·`94a172a`에서 구현·리뷰·보강·전체 빌드를 �
 
 - 작업 단위로 커밋, 메시지는 영어 한 줄 요약 + 필요 시 본문. 에이전트 표기는 해당 도구의 관례를 따른다(기존 커밋의 `Co-Authored-By: Claude …` 줄은 이전 세션의 흔적이며 복사하지 않아도 된다).
 - 커밋 전 반드시 `./gradlew build` 통과.
+
+## 11. Phase 5에서 확인한 추가 함정
+
+- `Path.write_text()`는 Windows에서 CRLF를 만들 수 있다. 팩 JSON은 **`newline="\n"`로 생성한 바이트를 해시**한다. Git의 `*.json eol=lf` 정규화 후에도 manifest 체크섬이 같아야 한다. 도구 회귀 테스트와 Git blob 대조를 유지한다.
+- 구조 테스트는 Kotlin 소스를 동적으로 읽는다. `:architecture-tests:test`의 `architectureSources` 입력을 지우면 새 위반이 있어도 `UP-TO-DATE`로 건너뛸 수 있다.
+- `verifyContent`는 전체 `build`에서 실행된다. 콘텐츠 원본은 `android/content/source/cards.json`; 변환은 `android/tools/build_content_pack.py`. 사람 검수 기록이 없는 문구에 검수자·검수일을 꾸며 넣지 않는다.
