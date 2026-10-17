@@ -1,0 +1,76 @@
+{
+  "basis": "Existing HTML prototype; human publication review remains pending.",
+  "ffmpeg_sha256": "3256173f3f8bffd7df12227c68adf68025edb1832273a9530688a7bb1ed8edec",
+  "media": [
+    {
+      "id": "restroom",
+      "image_source_sha256": "2bd7f1e39228770c6c69e051f12f1031f8af1661fe69fccb96d9e7971981745e",
+      "audio_source_sha256": "f9574f4e86175e5f2a9a2a2576adb5ad8a834ba1154d27bf1b6f38b19f764b51",
+      "audio_provider": "Typecast",
+      "voice": "Jiseon"
+    },
+    {
+      "id": "exit",
+      "image_source_sha256": "70507b970b608bec52ff67bc44230eff00459d17999c0c36df8ffea9816c5b21",
+      "audio_source_sha256": "6551b78ff44296e97d1808b9d874daa5d65b4d28a85e93fa754f61c2acfb6d19",
+      "audio_provider": "Typecast",
+      "voice": "Jiseon"
+    },
+    {
+      "id": "convenience",
+      "image_source_sha256": "6302c07de0fa9909b0f9fa2af2993ee5d19437074c7421320c5b4de693212a4a",
+      "audio_source_sha256": "7ec09400eab169e836097fd3fd315f9a24211c82c8007c38d17b57b22a09db35",
+      "audio_provider": "Typecast",
+      "voice": "Jiseon"
+    },
+    {
+      "id": "pharmacy",
+      "image_source_sha256": "91e7ef3d5dd76ba06d374fad08056c0ff285fa6a9001160851a5138d3bfa74f4",
+      "audio_source_sha256": "ba5ff760b669dff00d9c2f94963668c4a1a60537ffda50b86e1722e6da58c9b5",
+      "audio_provider": "Typecast",
+      "voice": "Jiseon"
+    },
+    {
+      "id": "entrance",
+      "image_source_sha256": "60076f0aa9fbec5f25c4b53244c4f50fe4b7ce871d98b2fdcf719e2eab266443",
+      "audio_source_sha256": "67342dee78b2a634dc4b78b36129d47b9f092f29d9a193b342d7252ab1bd327a",
+      "audio_provider": "Typecast",
+      "voice": "Jiseon"
+    },
+    {
+      "id": "subway",
+      "image_source_sha256": "1aea931762172128d1bb6a709b551ce11fcfc819bdcf9013ed6b6e68b0567413",
+      "audio_source_sha256": "187f02ac764dbab523e5017335887ecd2be7cb9ff726141114ed04f35e151e39",
+      "audio_provider": "Typecast",
+      "voice": "Jiseon"
+    },
+    {
+      "id": "transfer",
+      "image_source_sha256": "79c7ad31f77290ced4be7075a6ee689d9565719028cae2b517e6e049f9dc5d7d",
+      "audio_source_sha256": "a903c55f2ed7ef4560b7a16f5667bcdde95f2a0eaceafab66d7767fab1642fcd",
+      "audio_provider": "Typecast",
+      "voice": "Jiseon"
+    },
+    {
+      "id": "checkout",
+      "image_source_sha256": "7e1ae5903e2a77d035aef55a14fd294a2b8fb33d6a93f2e664b477ff2151a508",
+      "audio_source_sha256": "9373b0ac835df84e2bf0042d8df6dd3752b934622e22df2b06392b6cbd0d1396",
+      "audio_provider": "Typecast",
+      "voice": "Jiseon"
+    },
+    {
+      "id": "takeout",
+      "image_source_sha256": "1be6540feeea807423f1df0cd3630378ff515d344c18c7fd3f858d81bdde5c90",
+      "audio_source_sha256": "deff109e4e2371b95411b4a53b90262defbfe8f53e443a5bd4acdfeeb577fe80",
+      "audio_provider": "Typecast",
+      "voice": "Jiseon"
+    },
+    {
+      "id": "busstop",
+      "image_source_sha256": "354d82cfbc8011aa4519ef34daf40e7b7d0b2f8656a4638a052a6055730b8a00",
+      "audio_source_sha256": "7dad4e0b490ce4c889de7060044422edfc62c1b4b8cef7cb8108bc93a42e2e2c",
+      "audio_provider": "Typecast",
+      "voice": "Jiseon"
+    }
+  ]
+}

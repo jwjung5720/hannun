@@ -1,0 +1,374 @@
+{
+  "cards": [
+    {
+      "id": "restroom",
+      "revision": 1,
+      "category": "DAILY",
+      "korean_text": "화장실",
+      "image": "images/restroom.webp",
+      "audio": "audio/restroom.ogg",
+      "focus": [
+        0.12,
+        0.34,
+        0.76,
+        0.3
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Restroom",
+          "context": "Follow this sign when you need a toilet.",
+          "phrase": {
+            "ko": "화장실 어디예요?",
+            "text": "Where is the restroom?"
+          },
+          "alt": "Korean lettering on a directional sign in a public corridor.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "トイレ",
+          "context": "駅・デパート・飲食店などで使われる案内です。",
+          "phrase": {
+            "ko": "화장실 어디예요?",
+            "text": "トイレはどこですか？"
+          },
+          "alt": "公共の通路にある案内板。",
+          "reading": "ファジャンシル",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "exit",
+      "revision": 1,
+      "category": "TRANSPORT",
+      "korean_text": "출구",
+      "image": "images/exit.webp",
+      "audio": "audio/exit.ogg",
+      "focus": [
+        0.32,
+        0.35,
+        0.3,
+        0.24
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Exit",
+          "context": "Follow this arrow to leave the station or building.",
+          "phrase": {
+            "ko": "출구가 어디예요?",
+            "text": "Where is the exit?"
+          },
+          "alt": "Korean lettering and a direction arrow on a station wall.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "出口",
+          "context": "駅や建物から出るときは、矢印の方向へ進みます。",
+          "phrase": {
+            "ko": "출구가 어디예요?",
+            "text": "出口はどこですか？"
+          },
+          "alt": "駅の壁にある文字と矢印。",
+          "reading": "チュルグ",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "convenience",
+      "revision": 1,
+      "category": "DAILY",
+      "korean_text": "편의점",
+      "image": "images/convenience.webp",
+      "audio": "audio/convenience.ogg",
+      "focus": [
+        0.12,
+        0.34,
+        0.76,
+        0.3
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Convenience store",
+          "context": "Look for snacks, drinks, or a place to top up a transport card.",
+          "phrase": {
+            "ko": "편의점 어디예요?",
+            "text": "Where is a convenience store?"
+          },
+          "alt": "Korean lettering above a neighborhood storefront.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "コンビニ",
+          "context": "飲み物やお菓子のほか、交通カードのチャージもできます。",
+          "phrase": {
+            "ko": "편의점 어디예요?",
+            "text": "コンビニはどこですか？"
+          },
+          "alt": "街角の店先にある看板。",
+          "reading": "ピョニジョム",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "pharmacy",
+      "revision": 1,
+      "category": "DAILY",
+      "korean_text": "약국",
+      "image": "images/pharmacy.webp",
+      "audio": "audio/pharmacy.ogg",
+      "focus": [
+        0.42,
+        0.13,
+        0.34,
+        0.22
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Pharmacy",
+          "context": "Look for this sign when you need a pharmacist.",
+          "phrase": {
+            "ko": "약국 어디예요?",
+            "text": "Where is a pharmacy?"
+          },
+          "alt": "Korean lettering beside a green cross on a storefront.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "薬局",
+          "context": "薬を買ったり、薬剤師に相談したりできるお店です。",
+          "phrase": {
+            "ko": "약국 어디예요?",
+            "text": "薬局はどこですか？"
+          },
+          "alt": "緑の十字のそばに文字がある店先。",
+          "reading": "ヤックク",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "entrance",
+      "revision": 1,
+      "category": "TRANSPORT",
+      "korean_text": "입구",
+      "image": "images/entrance.webp",
+      "audio": "audio/entrance.ogg",
+      "focus": [
+        0.12,
+        0.34,
+        0.76,
+        0.3
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Entrance",
+          "context": "This is the way into a building or venue.",
+          "phrase": {
+            "ko": "입구가 어디예요?",
+            "text": "Where is the entrance?"
+          },
+          "alt": "Korean lettering on a sign at a public building.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "入口",
+          "context": "建物や施設に入るときの案内です。「出口（출구）」の反対です。",
+          "phrase": {
+            "ko": "입구가 어디예요?",
+            "text": "入口はどこですか？"
+          },
+          "alt": "公共施設の前にある案内板。",
+          "reading": "イプク",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "subway",
+      "revision": 1,
+      "category": "TRANSPORT",
+      "korean_text": "지하철",
+      "image": "images/subway.webp",
+      "audio": "audio/subway.ogg",
+      "focus": [
+        0.12,
+        0.34,
+        0.76,
+        0.3
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Subway",
+          "context": "Find the metro entrance to travel around the city.",
+          "phrase": {
+            "ko": "지하철역 어디예요?",
+            "text": "Where is the subway station?"
+          },
+          "alt": "Korean lettering on a sign beside stairs at street level.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "地下鉄",
+          "context": "地下鉄に乗るときは、この表示を探してみましょう。",
+          "phrase": {
+            "ko": "지하철역 어디예요?",
+            "text": "地下鉄の駅はどこですか？"
+          },
+          "alt": "道路から下りる階段のそばにある看板。",
+          "reading": "チハチョル",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "transfer",
+      "revision": 1,
+      "category": "TRANSPORT",
+      "korean_text": "환승",
+      "image": "images/transfer.webp",
+      "audio": "audio/transfer.ogg",
+      "focus": [
+        0.12,
+        0.34,
+        0.76,
+        0.3
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Transfer",
+          "context": "Follow this sign to change to another subway line.",
+          "phrase": {
+            "ko": "여기서 환승해요?",
+            "text": "Do I transfer here?"
+          },
+          "alt": "Korean lettering and a route marker in a station corridor.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "乗り換え",
+          "context": "別の路線に乗り換えるときの案内です。矢印に従って進みます。",
+          "phrase": {
+            "ko": "여기서 환승해요?",
+            "text": "ここで乗り換えますか？"
+          },
+          "alt": "駅の通路にある文字と路線のマーク。",
+          "reading": "ファンスン",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "checkout",
+      "revision": 1,
+      "category": "SHOPPING",
+      "korean_text": "계산대",
+      "image": "images/checkout.webp",
+      "audio": "audio/checkout.ogg",
+      "focus": [
+        0.12,
+        0.34,
+        0.76,
+        0.3
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Checkout",
+          "context": "Go here to pay for your items.",
+          "phrase": {
+            "ko": "여기서 계산해요?",
+            "text": "Do I pay here?"
+          },
+          "alt": "Korean lettering above a shop counter.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "レジ（会計）",
+          "context": "買うものが決まったら、ここでお金を払います。",
+          "phrase": {
+            "ko": "여기서 계산해요?",
+            "text": "ここでお会計ですか？"
+          },
+          "alt": "店内のカウンターの上にある看板。",
+          "reading": "ケサンデ",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "takeout",
+      "revision": 1,
+      "category": "FOOD",
+      "korean_text": "포장",
+      "image": "images/takeout.webp",
+      "audio": "audio/takeout.ogg",
+      "focus": [
+        0.12,
+        0.34,
+        0.76,
+        0.3
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Takeout / to go",
+          "context": "On a food-order sign, this means taking your order away.",
+          "phrase": {
+            "ko": "포장해 주세요.",
+            "text": "To go, please."
+          },
+          "alt": "Korean lettering on a small counter sign in a cafe.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "持ち帰り（テイクアウト）",
+          "context": "飲食店で料理や飲み物を持ち帰るときに使います。",
+          "phrase": {
+            "ko": "포장해 주세요.",
+            "text": "持ち帰りでお願いします。"
+          },
+          "alt": "カフェのカウンターに置かれた小さな看板。",
+          "reading": "ポジャン",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "busstop",
+      "revision": 1,
+      "category": "TRANSPORT",
+      "korean_text": "버스정류장",
+      "image": "images/busstop.webp",
+      "audio": "audio/busstop.ogg",
+      "focus": [
+        0.12,
+        0.34,
+        0.76,
+        0.3
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Bus stop",
+          "context": "Wait here to catch a local bus.",
+          "phrase": {
+            "ko": "버스정류장 어디예요?",
+            "text": "Where is the bus stop?"
+          },
+          "alt": "Korean lettering on a roadside bus stop sign.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "バス停",
+          "context": "バスに乗るときは、この表示のある場所で待ちます。",
+          "phrase": {
+            "ko": "버스정류장 어디예요?",
+            "text": "バス停はどこですか？"
+          },
+          "alt": "道路沿いに立つ案内板。",
+          "reading": "ポスジョンニュジャン",
+          "status": "draft"
+        }
+      }
+    }
+  ]
+}

@@ -1,1 +1,7 @@
 // Root project intentionally has no build logic. Shared configuration lives in buildSrc convention plugins.
+
+tasks.register("verifyContent") {
+    group = "verification"
+    description = "Validate the bundled content pack. Also runs as part of :core:data:check."
+    dependsOn(":core:data:verifyContent")
+}

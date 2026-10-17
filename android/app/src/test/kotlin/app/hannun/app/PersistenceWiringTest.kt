@@ -1,5 +1,6 @@
 package app.hannun.app
 
+import app.hannun.core.domain.model.AppLanguage
 import app.hannun.core.testing.aProgress
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
@@ -12,6 +13,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
+@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 class PersistenceWiringTest {
     @Test
     fun `application root wires persistent learning and settings stores`(): Unit =
@@ -25,5 +27,7 @@ class PersistenceWiringTest {
             container.settings.values
                 .first()
                 .appLanguage shouldBe "ja"
+            container.content.version() shouldBe "base-1"
+            container.content.cards(AppLanguage.EN) shouldBe emptyList()
         }
 }

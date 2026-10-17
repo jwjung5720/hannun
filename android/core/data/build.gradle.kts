@@ -20,6 +20,8 @@ android {
             it.useJUnit()
             it.jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED", "--add-opens=java.base/java.io=ALL-UNNAMED")
             it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+            it.systemProperty("hannun.contentRoot", rootProject.file("app/src/main/assets/content/base").absolutePath)
+            it.inputs.dir(rootProject.file("app/src/main/assets/content/base")).withPropertyName("bundledContent")
         }
     }
 }
@@ -33,6 +35,7 @@ ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
 extensions.configure<com.android.build.api.dsl.LibraryExtension> {
     sourceSets.getByName("test").assets.srcDir("schemas")
+    sourceSets.getByName("test").assets.srcDir(rootProject.file("app/src/main/assets"))
 }
 dependencies {
     implementation(project(":core:domain"))
@@ -46,3 +49,10 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.17")
     testImplementation("androidx.room:room-testing:2.8.5")
 }
+
+val verifyContent by tasks.registering {
+    group = "verification"
+    description = "Validate bundled content with the runtime PackValidator and content regression suite."
+    dependsOn("testDebugUnitTest")
+}
+tasks.named("check") { dependsOn(verifyContent) }

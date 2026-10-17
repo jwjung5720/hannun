@@ -4,8 +4,13 @@ import android.content.Context
 import app.hannun.core.data.LearningDatabase
 import app.hannun.core.data.RoomLearningStore
 import app.hannun.core.data.SettingsStore
+import app.hannun.core.data.content.AssetPackSource
+import app.hannun.core.data.content.PackContentRepository
+import app.hannun.core.data.content.PackLoader
+import app.hannun.core.data.content.PackValidator
 import app.hannun.core.domain.CurrentTime
 import app.hannun.core.domain.port.AppDispatchers
+import app.hannun.core.domain.port.ContentRepository
 import app.hannun.core.domain.port.IdGenerator
 import app.hannun.core.domain.port.LearningStore
 import app.hannun.core.domain.port.Logger
@@ -35,6 +40,11 @@ class AppContainer(
     val learningStore: LearningStore get() = roomStore
     val settings: SettingsStore by lazy {
         SettingsStore.open(requireNotNull(context), CoroutineScope(SupervisorJob() + dispatchers.io))
+    }
+    val content: ContentRepository by lazy {
+        PackContentRepository(
+            PackLoader(AssetPackSource(requireNotNull(context).assets), PackValidator(appVersion = 1), dispatchers.io),
+        ) { _, language -> logger.warn("ContentRepository") { "l10n_fallback locale=${language.tag}" } }
     }
 
     suspend fun resetProgress() = roomStore.resetProgress()
