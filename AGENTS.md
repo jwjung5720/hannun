@@ -1,0 +1,106 @@
+# AGENTS.md — 한눈 HANNUN (Codex 등 코딩 에이전트용 인수인계)
+
+외국인(영어·일본어 사용자)이 한국 간판 사진을 보고 뜻을 익히는 **Android 학습 앱**. 현재는 HTML 프로토타입(완성)을 기준으로 Android(Kotlin) 구현을 Phase 단위로 진행 중이다.
+사용자와의 대화·문서는 **한국어**, 코드·커밋 메시지·식별자는 영어.
+
+## 1. 지금 어디까지 왔나
+
+| Phase | 내용 | 상태 |
+|---|---|---|
+| 1, 1b | 멀티모듈 골격, 포트·가짜 어댑터, 구조 규칙(Konsist), Android 셸(`:app`), 수동 조립 루트 | ✅ |
+| 2 | 복습 규칙 `ReviewScheduler`, 세션 계획 `SessionPlanner` | ✅ |
+| 3 | 세션 유스케이스(시작·평가·취소·스킵·종료·복구), `LearningStore` 포트, `InMemoryLearningStore`, `LearningStoreContract` | ✅ |
+| **4** | **Room·DataStore·진도 초기화 (`:core:data`)** | **← 다음 작업** |
+| 5~20 | 콘텐츠 팩, 디자인 시스템, 홈, 학습 화면, 결과, 설정, 다국어(en/ja), 갱신, 접근성, 성능, 출시 | 계획 |
+
+- 최신 커밋: `294b24b` (브랜치 `design/fullscreen-immersive-ui`). **테스트 151개 전부 통과**(`./gradlew build`).
+- 세부 계획: [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) (Phase별 Red 테스트·작업·완료 조건, Phase 1~3 실행 결과 포함).
+
+## 2. 기준 문서와 우선순위
+
+충돌하면 위가 이긴다.
+1. **HTML 프로토타입의 동작** — `design/index.html`(단독본 `HANNUN.html`). 사용자가 "CP-002 HTML"이라 부르는 것이 이것.
+2. [PRD-SRS.md](PRD-SRS.md) (v1.0, Android 기준)
+3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~20).
+4. [SCREEN-SPEC.md](SCREEN-SPEC.md), [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md)
+
+## 3. 저장소 구조
+
+```text
+android/                     ← 모든 Android 작업은 여기서 (Gradle 루트)
+  core/domain/               순수 Kotlin(안쪽 헥사곤): model, rules, usecase, port(인터페이스만), result
+  core/testing/              포트의 테스트용 어댑터·빌더·LearningStoreContract (다른 모듈이 재사용)
+  architecture-tests/        Konsist 구조 규칙 + 위반 픽스처(src/test/fixtures)
+  app/                       Android 셸 + AppContainer(수동 DI 조립 루트) + 어댑터(UuidIdGenerator, DeviceClock, …)
+  buildSrc/                  컨벤션 플러그인 hannun.kotlin-jvm (+ AGP/KGP를 같은 클래스패스에 둠)
+design/, HANNUN.html         HTML 프로토타입 (동작 기준)
+design-system/, tools/       디자인 시스템 문서, Typecast 음성 생성 도구
+```
+
+## 4. 빌드·테스트 (Windows)
+
+```bash
+cd android
+./gradlew ktlintFormat      # 스타일 자동 정리 (build 전에 먼저, 따로 실행)
+./gradlew build             # 컴파일 + ktlint + 단위 테스트 + 구조 규칙 + debug/release APK
+./gradlew :core:domain:test # 특정 모듈만
+```
+
+- 환경(이 PC 기준): JDK 25, **Gradle 9.8.1 wrapper**(JDK 25는 Gradle 8.x 불가), Android SDK `ANDROID_HOME=[redacted]`(platform 36·37.0, build-tools 36.0.0, **라이선스 수락 완료**).
+- 경로에 한글이 있어 `android/gradle.properties`에 `android.overridePathCheck=true`가 있다(지우지 말 것).
+- Kotlin 2.4.21, AGP 9.4.1, `compileSdk=37`, `minSdk=26`, `-Werror`(경고도 빌드 실패).
+- Git Bash에서 **큰 heredoc에 한글·백틱·따옴표가 섞이면 셸 파싱이 깨진다**. 파일은 편집기/Write 도구로 쓰고, 셸은 짧은 명령에만 쓴다.
+
+## 5. 반드시 지킬 개발 원칙
+
+**TDD**: 실패하는 테스트를 먼저 쓰고(Red → 실제로 실패하는지 확인), 최소 구현(Green), 정리(Refactor). 버그는 재현 테스트 먼저.
+**Phase 종료 의식**: ① 구현·테스트 → ② `./gradlew build` 통과 → ③ **커밋** → ④ **코드 리뷰**(명백한 버그/버그 유발 가능성 탐색) → ⑤ 수정(재현 테스트 먼저) → ⑥ **커밋** → ⑦ IMPLEMENTATION-PLAN.md에 Phase 실행 결과 기록.
+
+**경량 헥사고날 + 의존성 주입** (구조 테스트가 강제):
+- `:core:domain`은 `android.*`, DI·네트워크 라이브러리, `kotlinx.serialization`을 import하지 못한다. 어댑터가 포트를 **구현**하고 도메인은 어댑터를 모른다.
+- 시간·ID·스레드·로케일은 주입: `LocalDate.now()`, `Instant.now()`, `Clock.system*()`, `UUID.randomUUID()`, `Dispatchers.*`, `Locale.getDefault()`, `Thread.sleep`, `GlobalScope`, 시드 없는 `shuffled()`/`Random` 금지(도메인).
+- DI 프레임워크(Hilt) 미사용(ADR-17). 조립은 `:app`의 `AppContainer`에서 생성자 주입.
+- 비즈니스 규칙은 **도메인 유스케이스 한 곳**에만(ADR-19). 저장소 어댑터는 원자적 저장만 구현하고 `LearningStoreContract`를 통과해야 한다.
+- UI 문자열 하드코딩 금지(`Text("…")`, `contentDescription = "…"`): 구조 테스트가 잡는다. 모든 문구는 `strings.xml`(en/ja).
+- 사용자 표시 텍스트는 직역 금지·현지화(설계서 5장).
+
+## 6. 이미 겪은 함정 (다시 밟지 말 것)
+
+1. **JUnit 5는 값을 반환하는 `@Test`를 조용히 건너뛴다.** `fun x() = runBlocking { … }`는 반드시 `fun x(): Unit = runBlocking { … }` 또는 블록 본문으로. 구조 규칙이 저장소 전체를 검사한다(Phase 2 property 테스트가 한동안 실행되지 않았던 원인).
+2. 테스트 수 확인은 `**/build/test-results/**/*.xml`로 클래스별로 본다(`UP-TO-DATE`는 이전 결과).
+3. AGP와 KGP는 **같은 클래스로더**에 있어야 한다 → 둘 다 `buildSrc` 의존성. 앱 모듈은 버전 없이 `id("com.android.application")`.
+4. 최신 Compose BOM이 `compileSdk 37`을 요구한다.
+5. `Clock.systemDefaultZone()`은 생성 시점 시간대를 고정한다 → `DeviceClock`(호출마다 조회)을 쓴다.
+6. Konsist `scopeFromDirectory(path)`는 **Gradle 프로젝트 루트(`android/`) 기준 상대경로**.
+7. `ktlint`는 엄격하고 `ktlintFormat`을 `build`와 같은 호출에 섞으면 순서가 보장되지 않는다 → 따로 실행.
+8. 도메인 모델 생성자가 잘못된 값을 거부한다(`Progress`의 음수, 빈 `CardId`, 빈 카드 목록의 `Session` 등). **DB 매퍼는 예외로 앱이 죽지 않게 해당 행을 건너뛰고 로그만 남겨야 한다.**
+
+## 7. 다음 작업: Phase 4 — Room·DataStore·진도 초기화 (≤3 man-day)
+
+목표: NFR-04(강제 종료·실패에서 평가 손실·중복 0). 새 모듈 `:core:data`(Android library, Room·DataStore). 도메인은 건드리지 않는다(포트는 이미 있음).
+
+먼저 쓸 Red 테스트(설계서 ID): `LearningStoreContract`를 상속한 **Room 구현 테스트**(REP-01), REP-02(DB 재열기 후 마지막 커밋 상태), REP-03(진도 초기화: 진도·세션·이벤트 삭제, 설정 유지), REP-04(부분 유니크 인덱스), RAT-06/15(롤백·동시성), MIG-01~03, 매퍼의 손상 값 처리.
+
+구현 요점:
+- `LearningStore`/`LearningTransaction`(`core/domain/.../port/LearningStore.kt`)의 Room 어댑터. 트랜잭션은 `withTransaction`, 쓰기는 직렬화.
+- 스키마는 [IMPLEMENTATION-DESIGN.md 4.1](IMPLEMENTATION-DESIGN.md) — 날짜는 TEXT ISO-8601, `rating_event`의 `prev_*` 컬럼, `UNIQUE(session_id, card_id) WHERE undone_at IS NULL`(Room `@Index`는 WHERE 미지원 → `RoomDatabase.Callback`으로 SQL 생성), `exportSchema = true`(`schemas/` 커밋).
+- `fallbackToDestructiveMigration` **금지**. 마이그레이션 실패 시 진도를 지우지 않는다.
+- 같은 세션·카드의 유효 평가 2개와 열린 세션 2개는 어댑터가 `IllegalStateException`으로 거부해야 한다(계약 테스트 항목).
+- DataStore: `onboarding_step`, `onboarded`, `selected_category`, `app_language`, `analytics_consent`. 진도 초기화는 설정·콘텐츠를 지우지 않는다.
+- Room 테스트는 JVM(Robolectric) 또는 계측 중 하나로 `LearningStoreContract`를 실제 실행해야 한다. 가능하면 JVM 우선(빠름). 도입 시 새 의존성 버전을 확인할 것.
+- 완료 후 IMPLEMENTATION-PLAN.md의 "Phase 4" 항목에 실행 결과를 적는다.
+
+## 8. 건드리면 안 되는 것
+
+- 아래 **미커밋 변경은 이전 세션의 다른 작업(Gemini 음성 비교)**이라 사용자 결정 전까지 커밋·수정·삭제하지 않는다: `HANNUN.html`, `design/app.js`, `design/build-standalone.cjs`, `design/index.html`, `design/styles.css`, `design/audio-manifest-gemini.js`, `design/assets/audio/gemini-*`, `tools/gemini/`, `.claude/`, `skills-lock.json`, `stitch_swipe_hangul_learning_app.zip`. `git add -A`를 쓰지 말고 **경로를 지정해 스테이징**한다(`git add android …`).
+- `tools/typecast/.env` 등 비밀 파일은 `.gitignore` 대상. 커밋 금지, 내용 출력 금지.
+- 외부에서 내려받은 파일은 검증(체크섬) 후 사용하고, 사용자 동의 없이 라이선스·약관에 동의하지 않는다.
+
+## 9. 열린 결정 (사용자 확인 필요, 기본값으로 진행 가능)
+
+[IMPLEMENTATION-DESIGN.md 18장](IMPLEMENTATION-DESIGN.md) Q1~Q12. 요약: 일본어 가타카나 읽기 표시(기본 ON-ja), 일본어 앱 이름 표기, **일본어 원어민 검수자 확보(Phase 15 선행)**, Gemini 음성 채택 여부(기본 미채택, Typecast 지선 단일), 자동 백업 포함 범위, 패키지명(`app.hannun` 가칭).
+
+## 10. 커밋 규칙
+
+- 작업 단위로 커밋, 메시지는 영어 한 줄 요약 + 필요 시 본문. 에이전트 표기는 해당 도구의 관례를 따른다(기존 커밋의 `Co-Authored-By: Claude …` 줄은 이전 세션의 흔적이며 복사하지 않아도 된다).
+- 커밋 전 반드시 `./gradlew build` 통과.
