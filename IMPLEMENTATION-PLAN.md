@@ -276,6 +276,20 @@ Phase 20만 2 MD(총 59 MD). 버퍼는 Phase 단위 초과를 **다음 Phase로 
 | DoD | Fake와 Room이 **같은 계약 스위트**를 통과, 예외 주입 시 부분 쓰기 0 |
 | 위험 | Room이 부분 인덱스 미지원 → `Callback.onCreate/onOpen` SQL로 생성(설계서 4.1) |
 
+**Phase 4 실행 결과 (2026-10-17) — ✅ 완료**
+
+| 항목 | 상태 |
+|---|---|
+| `:core:data`, Room `LearningDatabase`·DAO·매퍼·`RoomLearningStore` | ✅ 도메인 변경 없이 포트 구현, DB 단위 Mutex + `withTransaction` |
+| REP-01~04, RAT-06·15, SES-15 | ✅ 공통 `LearningStoreContract` 14개를 Robolectric에서 실제 상속 실행. 재열기·Undo 스냅샷·동시 평가·초기화 롤백·SQL 부분 인덱스 검증 |
+| MIG-01~03·마이그레이션 누락 시 원본 보존 | ✅ 컴파일러가 생성한 v1·v2·v3 JSON 커밋, `MigrationTestHelper` 및 실제 production builder 경로 검증. ADR-21 |
+| 손상 행·설정 | ✅ 음수·깨진 날짜·알 수 없는 enum·빈 세션·부분 prev 값은 건너뛰고 로그. DataStore 5개 키·재열기·초기화 후 설정/콘텐츠 유지 |
+| 앱 연결·구조 검사 | ✅ `AppContainer`에서 Room·DataStore 조립. 파괴적 마이그레이션 금지 및 data 테스트 반환값 검사 추가 |
+| TDD | ✅ 구현 부재로 테스트 컴파일 실패(Red) 확인 후 구현. 계약이 검출한 `@Upsert`의 중복 거부 실패는 명시적 Insert/Update로 해결 |
+| 커밋 → 리뷰 → 보강 → 커밋 | ✅ `52ee772` → 자체 코드 리뷰 → 초기화 실패 원자성·실제 마이그레이션 인덱스 복원 회귀 검증 보강 → `94a172a`. 추가 명백한 동작 결함 없음 |
+| 최종 검증 | ✅ 별도 `ktlintFormat` 후 `./gradlew build` 성공. **182개 테스트 통과**, debug/release APK 생성, 의존성 SHA-256 검증 |
+| 환경 확인 | 실제 SDK는 `[redacted]`. 로컬 `sdk.dir` 설정, 기존 수락된 라이선스로 platform 37.0·build-tools 36.0.0 설치. `local.properties`는 미커밋 |
+
 ### Phase 5 — 콘텐츠 팩·로케일 해석 (3 MD)
 
 | 항목 | 내용 |

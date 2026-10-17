@@ -10,10 +10,11 @@
 | 1, 1b | 멀티모듈 골격, 포트·가짜 어댑터, 구조 규칙(Konsist), Android 셸(`:app`), 수동 조립 루트 | ✅ |
 | 2 | 복습 규칙 `ReviewScheduler`, 세션 계획 `SessionPlanner` | ✅ |
 | 3 | 세션 유스케이스(시작·평가·취소·스킵·종료·복구), `LearningStore` 포트, `InMemoryLearningStore`, `LearningStoreContract` | ✅ |
-| **4** | **Room·DataStore·진도 초기화 (`:core:data`)** | **← 다음 작업** |
-| 5~20 | 콘텐츠 팩, 디자인 시스템, 홈, 학습 화면, 결과, 설정, 다국어(en/ja), 갱신, 접근성, 성능, 출시 | 계획 |
+| 4 | Room·DataStore·진도 초기화 (`:core:data`) | ✅ |
+| **5** | **콘텐츠 팩·로케일 해석** | **← 진행 중** |
+| 6~20 | 디자인 시스템, 홈, 학습 화면, 결과, 설정, 다국어(en/ja), 갱신, 접근성, 성능, 출시 | 계획 |
 
-- 최신 커밋: `294b24b` (브랜치 `design/fullscreen-immersive-ui`). **테스트 151개 전부 통과**(`./gradlew build`).
+- 최신 구현 커밋: `94a172a` (브랜치 `design/fullscreen-immersive-ui`). **테스트 182개 전부 통과**(`./gradlew build`). Phase 4 실행 결과는 IMPLEMENTATION-PLAN.md 참조.
 - 세부 계획: [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) (Phase별 Red 테스트·작업·완료 조건, Phase 1~3 실행 결과 포함).
 
 ## 2. 기준 문서와 우선순위
@@ -30,6 +31,7 @@
 android/                     ← 모든 Android 작업은 여기서 (Gradle 루트)
   core/domain/               순수 Kotlin(안쪽 헥사곤): model, rules, usecase, port(인터페이스만), result
   core/testing/              포트의 테스트용 어댑터·빌더·LearningStoreContract (다른 모듈이 재사용)
+  core/data/                 Room·DataStore·매퍼·스키마 v1~3·실제 저장소 계약 테스트
   architecture-tests/        Konsist 구조 규칙 + 위반 픽스처(src/test/fixtures)
   app/                       Android 셸 + AppContainer(수동 DI 조립 루트) + 어댑터(UuidIdGenerator, DeviceClock, …)
   buildSrc/                  컨벤션 플러그인 hannun.kotlin-jvm (+ AGP/KGP를 같은 클래스패스에 둠)
@@ -46,7 +48,7 @@ cd android
 ./gradlew :core:domain:test # 특정 모듈만
 ```
 
-- 환경(이 PC 기준): JDK 25, **Gradle 9.8.1 wrapper**(JDK 25는 Gradle 8.x 불가), Android SDK `ANDROID_HOME=[redacted]`(platform 36·37.0, build-tools 36.0.0, **라이선스 수락 완료**).
+- 환경(이 PC 기준): JDK 25, **Gradle 9.8.1 wrapper**(JDK 25는 Gradle 8.x 불가), 실제 Android SDK `[redacted]`(platform 36·37.0, build-tools 36.0.0, **라이선스 수락 완료**). `ANDROID_HOME`은 이전 경로이므로 로컬 `local.properties`의 `sdk.dir`을 사용한다.
 - 경로에 한글이 있어 `android/gradle.properties`에 `android.overridePathCheck=true`가 있다(지우지 말 것).
 - Kotlin 2.4.21, AGP 9.4.1, `compileSdk=37`, `minSdk=26`, `-Werror`(경고도 빌드 실패).
 - Git Bash에서 **큰 heredoc에 한글·백틱·따옴표가 섞이면 셸 파싱이 깨진다**. 파일은 편집기/Write 도구로 쓰고, 셸은 짧은 명령에만 쓴다.
@@ -75,7 +77,9 @@ cd android
 7. `ktlint`는 엄격하고 `ktlintFormat`을 `build`와 같은 호출에 섞으면 순서가 보장되지 않는다 → 따로 실행.
 8. 도메인 모델 생성자가 잘못된 값을 거부한다(`Progress`의 음수, 빈 `CardId`, 빈 카드 목록의 `Session` 등). **DB 매퍼는 예외로 앱이 죽지 않게 해당 행을 건너뛰고 로그만 남겨야 한다.**
 
-## 7. 다음 작업: Phase 4 — Room·DataStore·진도 초기화 (≤3 man-day)
+## 7. Phase 4 완료 / 다음 작업: Phase 5 — 콘텐츠 팩·로케일 해석
+
+Phase 4는 `52ee772`·`94a172a`에서 구현·리뷰·보강·전체 빌드를 마쳤다. 다음은 IMPLEMENTATION-PLAN.md Phase 5의 `PackValidator`, 기본 10장 팩, `LocaleResolver`·`CardLocalizer`, `verifyContent`를 TDD로 진행한다. 일본어는 검수 전 `draft`로 유지하고 사용자에게 노출하지 않는다. 아래 Phase 4 세부 내용은 유지보수 참고다.
 
 목표: NFR-04(강제 종료·실패에서 평가 손실·중복 0). 새 모듈 `:core:data`(Android library, Room·DataStore). 도메인은 건드리지 않는다(포트는 이미 있음).
 
