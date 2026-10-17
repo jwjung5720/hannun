@@ -164,6 +164,8 @@ sealed interface SessionError {
 
     data object SessionNotActive : SessionError
 
+    data object CardsUnavailable : SessionError
+
     data object StorageFailure : SessionError
 }
 
@@ -186,11 +188,17 @@ class AbandonSession(
 class ResumeSession(
     private val store: LearningStore,
 ) {
-    suspend operator fun invoke(sessionId: SessionId): DomainResult<SessionView, SessionError> =
+    suspend operator fun invoke(
+        sessionId: SessionId,
+        availableCardIds: Set<CardId>? = null,
+    ): DomainResult<SessionView, SessionError> =
         guardStorage(SessionError.StorageFailure) {
             store.transaction { tx ->
                 val session = tx.session(sessionId) ?: return@transaction DomainResult.Err(SessionError.SessionNotFound)
                 if (!session.status.isOpen) return@transaction DomainResult.Err(SessionError.SessionNotActive)
+                if (availableCardIds != null && !availableCardIds.containsAll(session.orderedCardIds)) {
+                    return@transaction DomainResult.Err(SessionError.CardsUnavailable)
+                }
                 val resumed = session.copy(undoableEventId = null)
                 if (resumed != session) tx.saveSession(resumed)
                 DomainResult.Ok(SessionRules.view(resumed, tx.events(sessionId)))

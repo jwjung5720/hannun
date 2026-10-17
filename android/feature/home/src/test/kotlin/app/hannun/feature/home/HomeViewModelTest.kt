@@ -170,6 +170,36 @@ class HomeViewModelTest {
                 .reviewDue shouldBe 1
         }
 
+    @Test
+    fun `failed refresh after an external session starts never opens an unusable confirmation`(): Unit =
+        runTest {
+            val model = model(this)
+            runCurrent()
+            store.transaction { it.saveSession(aSession(cardIds = listOf("daily"))) }
+            contentFails = true
+            model.accept(HomeIntent.Start(SessionMode.TODAY))
+            runCurrent()
+            model.state.value.error shouldBe HomeError.CONTENT
+            model.state.value.pendingMode shouldBe null
+            store.snapshot().sessions.size shouldBe 1
+        }
+
+    @Test
+    fun `resuming a session abandoned externally refreshes the obsolete resume card`(): Unit =
+        runTest {
+            val session = aSession(cardIds = listOf("daily"))
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            store.transaction { it.saveSession(session.copy(status = SessionStatus.ABANDONED)) }
+            model.accept(HomeIntent.Resume)
+            runCurrent()
+            model.state.value.summary!!
+                .resume shouldBe null
+            model.state.value.error shouldBe HomeError.UNAVAILABLE
+            store.snapshot().sessions.size shouldBe 1
+        }
+
     private fun card(
         id: String,
         category: Category,

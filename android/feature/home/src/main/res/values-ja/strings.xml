@@ -56,7 +56,7 @@
     <string name="home_loading">看板を準備しています…</string>
     <string name="home_storage_error">学習記録を読み込み、または保存できませんでした。もう一度お試しください。</string>
     <string name="home_content_error">看板を読み込めませんでした。もう一度お試しください。</string>
-    <string name="home_unavailable">この学習には、現在利用できない看板が含まれています。新しく学習を始めてください。</string>
+    <string name="home_unavailable">この学習は現在利用できません。新しく学習を始めてください。</string>
     <string name="home_retry">もう一度試す</string>
     <string name="home_dismiss">閉じる</string>
 </resources>

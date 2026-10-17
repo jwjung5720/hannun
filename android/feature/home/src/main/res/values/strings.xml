@@ -62,7 +62,7 @@
     <string name="home_loading">Getting your signs ready…</string>
     <string name="home_storage_error">Your progress couldn’t be loaded or saved. Please try again.</string>
     <string name="home_content_error">Your signs couldn’t be loaded. Please try again.</string>
-    <string name="home_unavailable">Some signs in this session are no longer available. Start a new session to keep learning.</string>
+    <string name="home_unavailable">This session is no longer available. Start a new session to keep learning.</string>
     <string name="home_retry">Try again</string>
     <string name="home_dismiss">Dismiss</string>
 </resources>

@@ -13,6 +13,7 @@ import app.hannun.core.domain.result.DomainResult
 import app.hannun.core.domain.usecase.GetHomeSummary
 import app.hannun.core.domain.usecase.HomeSummary
 import app.hannun.core.domain.usecase.ResumeSession
+import app.hannun.core.domain.usecase.SessionError
 import app.hannun.core.domain.usecase.StartCommand
 import app.hannun.core.domain.usecase.StartError
 import app.hannun.core.domain.usecase.StartSession
@@ -106,14 +107,16 @@ class HomeViewModel(
             HomeIntent.ConfirmNew -> before.pendingMode?.let { mode -> work { begin(mode, true) } }
             HomeIntent.Resume -> {
                 val session = before.summary?.resume?.session ?: return
-                if (!cards.map { it.id }.containsAll(session.orderedCardIds)) {
-                    mutableState.value = before.copy(error = HomeError.UNAVAILABLE, pendingMode = null)
-                    return
-                }
                 work {
-                    when (val result = resume(session.id)) {
+                    when (val result = resume(session.id, availableCardIds = cards.mapTo(HashSet()) { it.id })) {
                         is DomainResult.Ok -> navigate(result.value.session.id)
-                        is DomainResult.Err -> mutableState.value = state.value.copy(error = HomeError.STORAGE)
+                        is DomainResult.Err -> {
+                            if (result.error == SessionError.StorageFailure) {
+                                mutableState.value = state.value.copy(error = HomeError.STORAGE)
+                            } else if (reload()) {
+                                mutableState.value = state.value.copy(error = HomeError.UNAVAILABLE)
+                            }
+                        }
                     }
                 }
             }
@@ -135,7 +138,7 @@ class HomeViewModel(
         }
     }
 
-    private suspend fun reload() {
+    private suspend fun reload(): Boolean {
         val saved = settings.values.first()
         val filter =
             Category.entries
@@ -148,11 +151,17 @@ class HomeViewModel(
             throw cancelled
         } catch (_: Exception) {
             mutableState.value = state.value.copy(error = HomeError.CONTENT)
-            return
+            return false
         }
-        when (val result = summary(cards, filter)) {
-            is DomainResult.Ok -> mutableState.value = HomeState(category = filter, summary = result.value, busy = true)
-            is DomainResult.Err -> mutableState.value = state.value.copy(error = HomeError.STORAGE)
+        return when (val result = summary(cards, filter)) {
+            is DomainResult.Ok -> {
+                mutableState.value = HomeState(category = filter, summary = result.value, busy = true)
+                true
+            }
+            is DomainResult.Err -> {
+                mutableState.value = state.value.copy(error = HomeError.STORAGE)
+                false
+            }
         }
     }
 
@@ -165,8 +174,14 @@ class HomeViewModel(
             is DomainResult.Err ->
                 when (result.error) {
                     is StartError.ActiveSessionExists -> {
-                        reload()
-                        mutableState.value = state.value.copy(pendingMode = mode)
+                        if (reload()) {
+                            mutableState.value =
+                                if (state.value.summary?.resume != null) {
+                                    state.value.copy(pendingMode = mode)
+                                } else {
+                                    state.value.copy(error = HomeError.UNAVAILABLE)
+                                }
+                        }
                     }
                     StartError.NothingToStudy -> mutableState.value = state.value.copy(error = HomeError.EMPTY, pendingMode = null)
                     StartError.StorageFailure -> mutableState.value = state.value.copy(error = HomeError.STORAGE)
