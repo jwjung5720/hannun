@@ -11,6 +11,8 @@
 *.jpeg binary
 *.mp3 binary
 *.wav binary
+*.webp binary
+*.ogg binary
 # Generated standalone HTML includes base64 photographs. Review design/ sources.
 HANNUN.html -diff
 

@@ -9,8 +9,8 @@
   "development_only": true,
   "files": {
     "cards.json": {
-      "size": 11252,
-      "sha256": "ae8bc5fd4fceb78a90aafe9c712dba4568ccc8e40e5bf46f7e5cd0445ddf2a71"
+      "size": 10878,
+      "sha256": "ff722a592137c439c2cea7273223fdc116c11d74aac2245c1180a77f7158d5ad"
     },
     "audio/busstop.ogg": {
       "size": 3477,
