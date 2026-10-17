@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- S01–03 top action / skip introduction / short label. -->
+    <string name="onboarding_skip">Skip</string>
+    <!-- S02–03 icon description / previous introduction step. -->
+    <string name="onboarding_back">Previous step</string>
+    <!-- S01–02 primary action / advance one saved step / max 14 chars. -->
+    <string name="onboarding_continue">Continue</string>
+    <!-- S03 primary action / complete introduction, then open Home. -->
+    <string name="onboarding_start">Let’s start</string>
+    <!-- Screen reader page progress / current step and total / positional integers. -->
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <!-- S01 small heading / brand welcome. -->
+    <string name="onboarding_welcome_overline">WELCOME TO HANNUN</string>
+    <!-- S01 heading / deliberate English line break matches the HTML / 2 lines. -->
+    <string name="onboarding_welcome_title">A little Korean\nfor the road.</string>
+    <!-- S01 audience description / assumes basic Hangul reading ability. -->
+    <string name="onboarding_welcome_body">For learners who can already read a little Hangul. Discover what everyday Korean signs mean.</string>
+    <!-- S01 sample photograph / avoid giving the sign meaning away. -->
+    <string name="onboarding_photo_alt">Korean lettering on an example sign in a public corridor.</string>
+    <!-- S02 small heading / one card at a time. -->
+    <string name="onboarding_how_overline">ONE SIGN AT A TIME</string>
+    <!-- S02 heading / same wording and line breaks as the HTML. -->
+    <string name="onboarding_how_title">Know it?\nSwipe.\nUnsure? Tap.</string>
+    <!-- S02 instruction titles / parallel short actions. -->
+    <string name="onboarding_read_title">Give it a little read.</string>
+    <string name="onboarding_meaning_title">A little meaning.</string>
+    <string name="onboarding_swipe_title">Your pace. Your choice.</string>
+    <!-- S02 instruction details / physical right means known, left means again. -->
+    <string name="onboarding_read_body">Look at the sign and recall its meaning.</string>
+    <string name="onboarding_meaning_body">Unsure? Tap the card to see the meaning.</string>
+    <string name="onboarding_swipe_body">Know it? Swipe right. Again? Swipe left.</string>
+    <!-- S02 ordered visual markers / numbers, not translatable words. -->
+    <string name="onboarding_number_one" translatable="false">01</string>
+    <string name="onboarding_number_two" translatable="false">02</string>
+    <string name="onboarding_number_three" translatable="false">03</string>
+    <!-- S03 small heading / next discovery. -->
+    <string name="onboarding_ready_overline">YOUR NEXT LITTLE DISCOVERY</string>
+    <!-- S03 heading / deliberate English line break matches the HTML. -->
+    <string name="onboarding_ready_title">Ready when\nyou need it.</string>
+    <!-- S03 account-free assurance. -->
+    <string name="onboarding_ready_body">No account needed. Learn at your own pace.</string>
+    <!-- S03 device storage explanation / native Android wording. -->
+    <string name="onboarding_storage_title">Your progress stays here.</string>
+    <string name="onboarding_storage_body">Your learning record stays on this device. No analytics are collected.</string>
+    <!-- S03 privacy action / opens information without finishing introduction. -->
+    <string name="onboarding_privacy">Privacy information</string>
+    <!-- Loading and save failure / persistent steps must not advance on failure. -->
+    <string name="onboarding_loading">Opening your introduction…</string>
+    <string name="onboarding_save_error">Your progress wasn’t saved. Please try again.</string>
+</resources>

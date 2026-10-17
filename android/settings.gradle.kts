@@ -36,3 +36,4 @@ dependencyResolutionManagement {
 // :core:data, :core:designsystem, :feature:* are added by later phases.
 include(":core:domain", ":core:testing", ":architecture-tests", ":app")
 include(":core:data")
+include(":core:designsystem", ":feature:onboarding")

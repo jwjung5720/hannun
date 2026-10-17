@@ -9,30 +9,26 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
+import app.hannun.core.domain.port.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-data class AppSettings(
-    val onboardingStep: Int = 0,
-    val onboarded: Boolean = false,
-    val selectedCategory: String = "ALL",
-    val appLanguage: String? = null,
-    val analyticsConsent: Boolean = false,
-)
+typealias AppSettings = app.hannun.core.domain.model.AppSettings
 
 class SettingsStore(
     private val dataStore: DataStore<Preferences>,
-) {
-    val values: Flow<AppSettings> = dataStore.data.map(::decode)
+) : SettingsRepository {
+    override val values: Flow<AppSettings> = dataStore.data.map(::decode)
 
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
+    override suspend fun update(transform: (AppSettings) -> AppSettings) {
         dataStore.edit { preferences ->
             val next = transform(decode(preferences))
             preferences[ONBOARDING_STEP] = next.onboardingStep
             preferences[ONBOARDED] = next.onboarded
             preferences[SELECTED_CATEGORY] = next.selectedCategory
-            if (next.appLanguage == null) preferences.remove(APP_LANGUAGE) else preferences[APP_LANGUAGE] = next.appLanguage
+            val language = next.appLanguage
+            if (language == null) preferences.remove(APP_LANGUAGE) else preferences[APP_LANGUAGE] = language
             preferences[ANALYTICS_CONSENT] = next.analyticsConsent
         }
     }

@@ -7,6 +7,7 @@ import app.hannun.core.data.SettingsStore
 import app.hannun.core.data.content.AssetPackSource
 import app.hannun.core.data.content.PackContentRepository
 import app.hannun.core.data.content.PackLoader
+import app.hannun.core.data.content.PackSource
 import app.hannun.core.data.content.PackValidator
 import app.hannun.core.domain.CurrentTime
 import app.hannun.core.domain.port.AppDispatchers
@@ -27,6 +28,7 @@ import java.time.Clock
  */
 class AppContainer(
     private val context: Context? = null,
+    private val contentSource: PackSource? = null,
     val clock: Clock = DeviceClock(),
     val idGenerator: IdGenerator = UuidIdGenerator(),
     val dispatchers: AppDispatchers = DefaultAppDispatchers(),
@@ -43,7 +45,11 @@ class AppContainer(
     }
     val content: ContentRepository by lazy {
         PackContentRepository(
-            PackLoader(AssetPackSource(requireNotNull(context).assets), PackValidator(appVersion = 1), dispatchers.io),
+            PackLoader(
+                contentSource ?: AssetPackSource(requireNotNull(context).assets),
+                PackValidator(appVersion = BuildConfig.VERSION_CODE, strictLocales = false),
+                dispatchers.io,
+            ),
         ) { _, language -> logger.warn("ContentRepository") { "l10n_fallback locale=${language.tag}" } }
     }
 

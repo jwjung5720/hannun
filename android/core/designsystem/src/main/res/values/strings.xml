@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand artwork. These are identifiers, not translated interface copy. -->
+    <string name="brand_korean_mark" translatable="false">한</string>
+    <string name="brand_wordmark" translatable="false">hannun.</string>
+</resources>

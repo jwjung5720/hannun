@@ -4,4 +4,16 @@
     <string name="app_name" translatable="false">hannun.</string>
     <!-- Shell screen shown until the learning screens exist. Max ~40 characters. -->
     <string name="shell_tagline">A little Korean for the road.</string>
+    <!-- S00 startup feedback / device data is checked before navigation. -->
+    <string name="startup_loading">Getting your signs ready…</string>
+    <string name="startup_storage_error">Your learning record couldn’t be opened.</string>
+    <string name="startup_content_error">The saved signs couldn’t be loaded.</string>
+    <!-- Recoverable failure action / never resets data. -->
+    <string name="action_retry">Try again</string>
+    <!-- Navigation labels / concise, without implementation details. -->
+    <string name="action_back">Back</string>
+    <string name="home_introduction">View introduction</string>
+    <!-- Privacy explanation / native storage, no analytics service is active. -->
+    <string name="privacy_title">A little learning, on your device.</string>
+    <string name="privacy_body">Your ratings, review dates and learning sessions are stored on this device. No account is needed and no usage analytics are collected. The included photographs are fictional examples for learning. Prepared pronunciation files play locally.</string>
 </resources>

@@ -1,0 +1,179 @@
+{
+  "viewport": [
+    360,
+    800
+  ],
+  "fonts": "Verified bundled fonts injected only in this isolated capture session; external font CSS removed.",
+  "sources": {
+    "design/index.html": "c2da6eb709e3cc6301be472b3f4bdb40bb2c6c911eed79f88c8db595f022052c",
+    "design/styles.css": "8c941e697c58f9dc4c9f0feac85fec76debe4e4e93640a4eb50e970730f94430",
+    "design/app.js": "3e74e830f9a78790f7d2760c177f6f87478ef38f6de7e2128581bb0d104c035d",
+    "design/domain.js": "9191a1cab678b74a032154ac18ccf18c8f7dfc85f555aea5e8f2f418cf818b2c"
+  },
+  "screens": [
+    {
+      "title": {
+        "x": 24,
+        "y": 111,
+        "width": 312,
+        "height": 85.78125,
+        "fontSize": "39px",
+        "fontWeight": "800",
+        "lineHeight": "42.9px",
+        "color": "rgb(46, 44, 56)",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "button": {
+        "x": 24,
+        "y": 695,
+        "width": 312,
+        "height": 52,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "lineHeight": "21px",
+        "color": "rgb(60, 7, 0)",
+        "background": "rgb(255, 142, 114)",
+        "borderRadius": "999px"
+      },
+      "photo": {
+        "x": 24,
+        "y": 308.171875,
+        "width": 312,
+        "height": 234,
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "color": "rgb(46, 44, 56)",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "24px"
+      },
+      "body": {
+        "x": 0,
+        "y": 60,
+        "width": 360,
+        "height": 740,
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "color": "rgb(46, 44, 56)",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 60,
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "color": "rgb(46, 44, 56)",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      }
+    },
+    {
+      "title": {
+        "x": 24,
+        "y": 111,
+        "width": 312,
+        "height": 128.671875,
+        "fontSize": "39px",
+        "fontWeight": "800",
+        "lineHeight": "42.9px",
+        "color": "rgb(46, 44, 56)",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "button": {
+        "x": 24,
+        "y": 695,
+        "width": 312,
+        "height": 52,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "lineHeight": "21px",
+        "color": "rgb(60, 7, 0)",
+        "background": "rgb(255, 142, 114)",
+        "borderRadius": "999px"
+      },
+      "photo": null,
+      "body": {
+        "x": 0,
+        "y": 60,
+        "width": 360,
+        "height": 740,
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "color": "rgb(46, 44, 56)",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 60,
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "color": "rgb(46, 44, 56)",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      }
+    },
+    {
+      "title": {
+        "x": 24,
+        "y": 111,
+        "width": 312,
+        "height": 85.78125,
+        "fontSize": "39px",
+        "fontWeight": "800",
+        "lineHeight": "42.9px",
+        "color": "rgb(46, 44, 56)",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "button": {
+        "x": 24,
+        "y": 695,
+        "width": 312,
+        "height": 52,
+        "fontSize": "14px",
+        "fontWeight": "700",
+        "lineHeight": "21px",
+        "color": "rgb(60, 7, 0)",
+        "background": "rgb(255, 142, 114)",
+        "borderRadius": "999px"
+      },
+      "photo": null,
+      "body": {
+        "x": 0,
+        "y": 60,
+        "width": 360,
+        "height": 740,
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "color": "rgb(46, 44, 56)",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 60,
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "color": "rgb(46, 44, 56)",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px"
+      }
+    }
+  ]
+}

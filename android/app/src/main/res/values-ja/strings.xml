@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Japanese UI localization draft / human review remains a release gate. -->
+    <string name="shell_tagline">旅先で使える、ちょっとした韓国語。</string>
+    <string name="startup_loading">看板を準備しています…</string>
+    <string name="startup_storage_error">学習記録を開けませんでした。</string>
+    <string name="startup_content_error">保存された看板を読み込めませんでした。</string>
+    <string name="action_retry">もう一度試す</string>
+    <string name="action_back">戻る</string>
+    <string name="home_introduction">はじめの案内を見る</string>
+    <string name="privacy_title">この端末で、少しずつ学ぶ。</string>
+    <string name="privacy_body">評価・復習日・学習の途中経過は、この端末に保存されます。アカウント登録は不要で、利用状況のデータも収集しません。写真は学習用に作られた架空の場面です。発音の音声は端末内のファイルを再生します。</string>
+</resources>

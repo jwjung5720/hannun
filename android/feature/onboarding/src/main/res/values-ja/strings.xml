@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Introduction actions / short Japanese labels. -->
+    <string name="onboarding_skip">スキップ</string>
+    <string name="onboarding_back">前のステップへ</string>
+    <string name="onboarding_continue">次へ</string>
+    <string name="onboarding_start">はじめる</string>
+    <!-- Screen reader page progress / current step, total / positional integers. -->
+    <string name="onboarding_step">%2$dステップ中%1$dステップ目</string>
+    <!-- S01 welcome / Japanese localization draft; human review is a release gate. -->
+    <string name="onboarding_welcome_overline">HANNUNへようこそ</string>
+    <string name="onboarding_welcome_title">旅先で使える、ちょっとした韓国語。</string>
+    <string name="onboarding_welcome_body">ハングルが少し読める方へ。街で見かける看板の意味を覚えて、韓国の旅をもっと楽しみましょう。</string>
+    <string name="onboarding_photo_alt">公共の通路にある、ハングルの文字が書かれた案内板。</string>
+    <!-- S02 instructions / physical gesture directions remain fixed. -->
+    <string name="onboarding_how_overline">看板を一枚ずつ</string>
+    <string name="onboarding_how_title">わかったらスワイプ。迷ったらタップ。</string>
+    <string name="onboarding_read_title">まずは読んでみましょう。</string>
+    <string name="onboarding_meaning_title">意味を確かめましょう。</string>
+    <string name="onboarding_swipe_title">自分のペースで。</string>
+    <string name="onboarding_read_body">看板を見て、どんな意味か思い出してみましょう。</string>
+    <string name="onboarding_meaning_body">迷ったらカードをタップして、意味を確認しましょう。</string>
+    <string name="onboarding_swipe_body">わかったら右へ、もう一度見たいときは左へスワイプ。</string>
+    <!-- S03 readiness and device storage / no analytics service is enabled. -->
+    <string name="onboarding_ready_overline">次の街角の発見へ</string>
+    <string name="onboarding_ready_title">旅先で、きっと役立つ。</string>
+    <string name="onboarding_ready_body">アカウント登録は不要です。自分のペースで学べます。</string>
+    <string name="onboarding_storage_title">学習記録はこの端末に。</string>
+    <string name="onboarding_storage_body">学習記録はこの端末に保存されます。利用状況のデータは収集しません。</string>
+    <string name="onboarding_privacy">プライバシーについて</string>
+    <!-- Recoverable loading and saving feedback. -->
+    <string name="onboarding_loading">はじめの案内を開いています…</string>
+    <string name="onboarding_save_error">保存できませんでした。もう一度お試しください。</string>
+</resources>

@@ -1,0 +1,149 @@
+package app.hannun.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import app.hannun.core.designsystem.HannunButton
+import app.hannun.core.designsystem.HannunSpacing
+import app.hannun.core.designsystem.HannunTextButton
+import app.hannun.core.designsystem.LocalHannunPalette
+import app.hannun.core.domain.usecase.RecoverSessions
+import app.hannun.feature.onboarding.OnboardingScreen
+import app.hannun.feature.onboarding.OnboardingViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+
+@Composable
+fun HannunApp(container: AppContainer) {
+    val factory =
+        remember(container) {
+            viewModelFactory {
+                initializer {
+                    StartupViewModel(
+                        container.settings,
+                        RecoverSessions(container.learningStore, container.currentTime),
+                        container.content,
+                        CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                    )
+                }
+            }
+        }
+    val startup: StartupViewModel = viewModel(factory = factory)
+    val state by startup.state.collectAsStateWithLifecycle()
+    Surface(Modifier.fillMaxSize(), color = LocalHannunPalette.current.background) {
+        when (val current = state) {
+            StartupState.Loading ->
+                CenteredContent {
+                    CircularProgressIndicator()
+                    Text(stringResource(R.string.startup_loading), style = MaterialTheme.typography.bodyMedium)
+                }
+            is StartupState.Failed ->
+                CenteredContent {
+                    Text(
+                        stringResource(
+                            if (current.reason ==
+                                StartupFailure.STORAGE
+                            ) {
+                                R.string.startup_storage_error
+                            } else {
+                                R.string.startup_content_error
+                            },
+                        ),
+                    )
+                    HannunButton(stringResource(R.string.action_retry), startup::retry)
+                }
+            else -> AppNavigation(container, state == StartupState.Home)
+        }
+    }
+}
+
+@Composable
+private fun AppNavigation(
+    container: AppContainer,
+    onboarded: Boolean,
+) {
+    val nav = rememberNavController()
+    val initialRoute = remember { if (onboarded) "home" else "onboarding" }
+    NavHost(navController = nav, startDestination = initialRoute) {
+        composable("onboarding") { OnboardingRoute(container, nav) }
+        composable("introduction") { OnboardingRoute(container, nav, replay = true) }
+        composable("home") {
+            CenteredContent {
+                Text(stringResource(R.string.shell_tagline), style = MaterialTheme.typography.headlineLarge)
+                HannunTextButton(stringResource(R.string.home_introduction), { nav.navigate("introduction") })
+            }
+        }
+        composable("privacy") {
+            CenteredContent {
+                Text(stringResource(R.string.privacy_title), style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.privacy_body), style = MaterialTheme.typography.bodyMedium)
+                HannunTextButton(stringResource(R.string.action_back), { nav.popBackStack() })
+            }
+        }
+    }
+}
+
+@Composable
+private fun OnboardingRoute(
+    container: AppContainer,
+    nav: NavHostController,
+    replay: Boolean = false,
+) {
+    val factory =
+        remember(container, replay) {
+            viewModelFactory {
+                initializer {
+                    OnboardingViewModel(
+                        container.settings,
+                        CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                        replay,
+                    )
+                }
+            }
+        }
+    val model: OnboardingViewModel = viewModel(factory = factory)
+    val state by model.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.finished) {
+        if (state.finished) {
+            nav.navigate("home") {
+                popUpTo(nav.graph.id) { inclusive = false }
+                launchSingleTop = true
+            }
+        }
+    }
+    OnboardingScreen(state, model::next, model::back, model::skip, { nav.navigate("privacy") })
+}
+
+@Composable
+private fun CenteredContent(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(
+            Modifier.widthIn(max = HannunSpacing.MaximumWidth).fillMaxWidth().padding(HannunSpacing.Screen),
+            verticalArrangement = Arrangement.spacedBy(HannunSpacing.Small),
+            content = { content() },
+        )
+    }
+}

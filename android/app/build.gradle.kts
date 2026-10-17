@@ -21,10 +21,12 @@ android {
 
     buildTypes {
         debug {
+            buildConfigField("boolean", "HANNUN_INK_THEME", providers.gradleProperty("hannun.inkTheme").orElse("false").get())
             // en-XA (accented, expanded) and ar-XB (RTL) expose truncation and direction bugs early.
             isPseudoLocalesEnabled = true
         }
         release {
+            buildConfigField("boolean", "HANNUN_INK_THEME", "false")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -37,6 +39,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {
@@ -44,6 +47,18 @@ android {
         unitTests.all {
             it.useJUnitPlatform()
             it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+            it.systemProperty("hannun.snapshotRoot", file("src/test/snapshots").absolutePath)
+            it.systemProperty(
+                "hannun.snapshotOutput",
+                layout.buildDirectory
+                    .dir("snapshots")
+                    .get()
+                    .asFile.absolutePath,
+            )
+            it.systemProperty("hannun.htmlReference", rootProject.file("design-reference").absolutePath)
+            it.systemProperty("hannun.updateSnapshots", providers.gradleProperty("hannun.updateSnapshots").orElse("false").get())
+            it.inputs.files(fileTree("src/test/snapshots") { include("**/*.png") }).withPropertyName("snapshotBaselines")
+            it.inputs.files(rootProject.fileTree("design-reference")).withPropertyName("htmlReference")
             it.jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED", "--add-opens=java.base/java.io=ALL-UNNAMED")
         }
     }
@@ -59,6 +74,11 @@ kotlin {
 dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:data"))
+    implementation(project(":core:designsystem"))
+    implementation(project(":feature:onboarding"))
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.navigation.compose)
     implementation(libs.coroutines.android)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -77,4 +97,6 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.17")
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine")
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }
