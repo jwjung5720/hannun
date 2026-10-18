@@ -507,6 +507,20 @@ Phase 20만 2 MD(총 59 MD). 버퍼는 Phase 단위 초과를 **다음 Phase로 
 | 산출물 | 설정·개인정보·디버그 도구 |
 | DoD | 릴리스 빌드에 디버그 메뉴 클래스 0(`R8`/빌드 변형 검사), Reset이 설정·팩을 유지 |
 
+**Phase 13 실행 결과 (2026-10-18) — ✅ 구현·자동 검증 완료**
+
+| 항목 | 결과 |
+|---|---|
+| 구현 | :feature:settings 설정 구독·언어 표시·소개·통계 선택·콘텐츠/앱 버전·문의·초기화 확인/잠금/성공/실패 재시도. PrivacyScreen 오프라인 안내·백업 설정·로컬 음성·초기화 범위·가상 사진 설명. 지원 주소 없는 문의는 정보 복사, 주소 설정 시 선택적 메일 초안(ADR-23) |
+| 초기화 | ProgressResetter 포트를 기존 Room 트랜잭션에 연결. 실제 UI→Room 테스트(REP-03)에서 진도·세션·이벤트 삭제와 설정·팩 버전 유지 확인 |
+| 분석 동의 | AnalyticsTracker·AnalyticsQueue 포트와 도메인 ConsentAnalyticsTracker. 동의 전 큐 0·철회 시 차단/삭제·쓰기 실패 시 비활성·동시성·선택적 오류/취소 분리. 실제 서비스 미정으로 NoopAnalyticsQueue 사용, 실제 이벤트 저장·전송 없음 |
+| 개발 도구 | src/debug 전용 주입 시계 +1일/복귀·사진 오류·테마·비저장 화면 미리보기. E2E-10에서 기기 시계를 바꾸지 않는 날짜 이동과 비저장 확인. :app:verifyReleaseTools가 실제 릴리스 컴파일 클래스/리소스에서 도구 제외를 검사하며 양성 대조군과 경로 유효성도 검증 |
+| 1차 커밋 | `c85168f` Add settings privacy consent gates and debug-only tools |
+| 코드 리뷰·수정 | 늦은 메타데이터 오류가 초기화 실패의 오류/재시도 의미를 덮는 문제, 글꼴 200% 개인정보 제목 잘림, 철회 큐 삭제 실패 후 재동의가 삭제를 건너뛰는 문제를 Red 재현 후 수정. 문의 복사 실패의 수동 선택·선택적 큐 오류/취소 전파 회귀 추가 |
+| 수정 커밋 | `7513caa` Preserve settings retry context and fail closed after withdrawal |
+| 최종 검증 | 별도 ktlintFormat 후 ./gradlew build 성공. Android 377개 실패 0, 기존 Python 2개 기준 유지, LearnReducer 184/184 분기 유지. debug/release APK·구조·린트·기존 스냅샷·릴리스 도구 제외 검사 통과. 글꼴 200% 개인정보 렌더 이미지 직접 확인 |
+| 다음 범위 | Phase 14 영어 문구·번역 검증 게이트·의사 로케일. 지원 주소 확정·실제 원어민 검수·실기기 게이트는 유지 |
+
 ### Phase 14 — UI 문자열 리소스화·영어 확정 (3 MD)
 
 | 항목 | 내용 |

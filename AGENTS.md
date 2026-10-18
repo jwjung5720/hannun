@@ -19,10 +19,11 @@
 | 10 | 답 띠·음성 | ✅ 구현·자동 검증(실기기 지연·통화 검증 대기) |
 | 11 | 학습 화면 완성 | ✅ |
 | 12 | 결과·세션 수명 | ✅ 구현·자동 검증(실기기 계측 대기) |
-| **13** | **설정·개인정보·디버그 도구** | **← 다음 작업** |
-| 14~20 | 다국어(en/ja), 갱신, 접근성, 성능, 출시 | 계획 |
+| 13 | 설정·개인정보·디버그 도구 | ✅ |
+| **14** | **문자열 검증·영어 확정** | **← 다음 작업** |
+| 15~20 | 일본어·언어 전환, 갱신, 접근성, 성능, 출시 | 계획 |
 
-- 최신 구현 커밋: `83f80b0` (브랜치 `design/fullscreen-immersive-ui`). **Android 357개 + 기존 Python 2개 회귀 기준 유지**, LearnReducer 실제 분기 184/184(`./gradlew build`에서 100% 강제). Phase 4~12 실행 결과는 IMPLEMENTATION-PLAN.md 참조. 실기기 프레임·음성 지연·통화·E2E 계측은 연결 기기 없어 Phase 18 검증 항목으로 유지.
+- 최신 구현 커밋: `7513caa` (브랜치 `design/fullscreen-immersive-ui`). **Android 377개 + 기존 Python 2개 회귀 기준 유지**, LearnReducer 실제 분기 184/184(`./gradlew build`에서 100% 강제). Phase 4~13 실행 결과는 IMPLEMENTATION-PLAN.md 참조. 실기기 프레임·음성 지연·통화·E2E 계측은 연결 기기 없어 Phase 18 검증 항목으로 유지.
 - 세부 계획: [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) (Phase별 Red 테스트·작업·완료 조건, Phase 1~3 실행 결과 포함).
 
 ## 2. 기준 문서와 우선순위
@@ -30,7 +31,7 @@
 충돌하면 위가 이긴다.
 1. **HTML 프로토타입의 동작** — `design/index.html`(단독본 `HANNUN.html`). 사용자가 "CP-002 HTML"이라 부르는 것이 이것.
 2. [PRD-SRS.md](PRD-SRS.md) (v1.0, Android 기준)
-3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~22).
+3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~23).
 4. [SCREEN-SPEC.md](SCREEN-SPEC.md), [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md)
 
 ## 3. 저장소 구조
@@ -92,9 +93,13 @@ cd android
 7. `ktlint`는 엄격하고 `ktlintFormat`을 `build`와 같은 호출에 섞으면 순서가 보장되지 않는다 → 따로 실행.
 8. 도메인 모델 생성자가 잘못된 값을 거부한다(`Progress`의 음수, 빈 `CardId`, 빈 카드 목록의 `Session` 등). **DB 매퍼는 예외로 앱이 죽지 않게 해당 행을 건너뛰고 로그만 남겨야 한다.**
 
-## 7. 다음 작업: Phase 13 — 설정·개인정보·디버그 도구
+## 7. 다음 작업: Phase 14 — 문자열 검증·영어 확정
 
-Phase 4~12의 구현·리뷰·수정·전체 빌드와 커밋을 마쳤다. 다음은 설정·진도 초기화 UI·오프라인 개인정보 안내·분석 동의 게이트·릴리스에서 제외되는 디버그 메뉴를 TDD로 구현한다. 실제 지원 주소와 분석 전송 서비스는 아직 없으므로 주소를 만들거나 실제 전송을 활성화하지 않는다.
+Phase 4~13의 구현·리뷰·수정·전체 빌드와 커밋을 마쳤다. 다음은 문자열 전수 점검·용어집·키/플레이스홀더/복수형/미번역/금지 패턴 검증·의사 로케일·정답 비노출 라벨을 TDD로 구현하고 `verifyLocalization`을 빌드 게이트로 연결한다. 5.6·5.9와 L10N-06~11/23/31을 따른다.
+
+`:feature:settings`는 진도 초기화를 확인 후 ProgressResetter로 요청한다. Room은 진도·세션·이벤트만 원자 삭제하며 설정·팩을 보존한다. 통계는 ConsentAnalyticsTracker의 직렬화된 동의 게이트를 거친다. 실제 서비스가 없어 NoopAnalyticsQueue로 동의한 이벤트도 보관·전송하지 않는다. 철회 큐 삭제 실패 후 재동의는 삭제 재시도가 먼저 성공해야 한다. 늦은 메타데이터 오류는 초기화 오류/재시도를 덮지 않는다. 실제 지원 주소는 아직 없다(ADR-23).
+
+개발 도구·리소스는 app/src/debug 전용이다. 날짜 이동·사진 오류·테마·미리보기를 제공하며 릴리스 훅은 빈 구현이다. :app:verifyReleaseTools는 실제 디버그 양성 대조군/릴리스 클래스와 R.txt에서 제외를 검사하고 전체 check에 연결되어 있다. 개인정보 제목은 글꼴 200%에서 헤더가 확장된다.
 
 `:feature:result`는 도메인 `GetSessionResult`로 집계·다음 가능 여부를 읽는다. 조회는 확정하지 않고 홈 이동의 FinalizeSession 또는 다음 학습의 StartSession이 원자적으로 확정한다. 결과 Undo는 기존 내비게이션 항목을 제거하고 학습 상태를 새로 읽는다. 저장 실패 재시도는 실패한 액션을 반복하며, 외부에서 취소된 결과는 새로 읽을 때 제거한다. E2E-01~03·UI-24와 놓친 카드→다음 날 복습을 Robolectric 네이티브/실제 Room으로 검증했다. 실제 연결 기기 계측은 별도 게이트다.
 
