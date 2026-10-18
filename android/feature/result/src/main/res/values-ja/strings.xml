@@ -1,0 +1,25 @@
+<resources>
+    <!-- 学習結果。スキップした看板は学習枚数に含めない。 -->
+    <string name="result_complete">学習おつかれさま</string>
+    <string name="result_today">今日の学習</string>
+    <string name="result_count">%1$02d</string>
+    <string name="result_stat_count">%1$d</string>
+    <string name="result_reviewed">学んだ看板</string>
+    <string name="result_title">次の街でも、\nきっと出会える。</string>
+    <string name="result_known">わかった</string>
+    <string name="result_again">もう一度</string>
+    <string name="result_scheduled">次の復習日が決まりました。</string>
+    <string name="result_familiar">覚えた看板も、あとでまた復習できます。</string>
+    <string name="result_missed">もう一度の看板を練習（%1$d枚）</string>
+    <string name="result_next">次の学習へ</string>
+    <string name="result_practice">もう一度練習</string>
+    <string name="result_home">ホームへ戻る</string>
+    <string name="result_undo">最後の評価を取り消す</string>
+    <string name="result_retry">再試行</string>
+    <string name="result_storage_error">結果を更新できませんでした。保存済みの評価は残っています。もう一度お試しください。</string>
+    <string name="result_content_error">看板の情報を開けませんでした。再試行するか、ホームへ戻ってください。</string>
+    <string name="result_unavailable">この結果は表示できなくなりました。ホームから続けてください。</string>
+    <plurals name="result_explored"><item quantity="other">%1$d枚の看板に出会いました。</item></plurals>
+    <plurals name="result_revisit"><item quantity="other">%1$d枚は明日また復習しましょう。</item></plurals>
+    <plurals name="result_skipped"><item quantity="other">スキップした%1$d枚は学習枚数に含めていません。</item></plurals>
+</resources>

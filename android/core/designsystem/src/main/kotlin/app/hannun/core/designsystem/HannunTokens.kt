@@ -35,6 +35,10 @@ data class HannunPalette(
     val zoomSurface: Color = Color(0xFF19221E),
     val onZoomSurface: Color = Color.White,
     val zoomOutline: Color = Color(0xFF819487),
+    val resultNote: Color = Color(0xFFFDF3DC),
+    val onResultNote: Color = Color(0xFF6B4A12),
+    val resultKnown: Color = Color(0xFF2D7A5C),
+    val resultAgain: Color = Color(0xFFB8513A),
 )
 
 object HannunPalettes {

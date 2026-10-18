@@ -46,7 +46,9 @@ import app.hannun.core.domain.model.AudioClip
 import app.hannun.core.domain.model.AudioStatus
 import app.hannun.core.domain.model.SessionId
 import app.hannun.core.domain.rules.SessionPlanner
+import app.hannun.core.domain.usecase.FinalizeSession
 import app.hannun.core.domain.usecase.GetHomeSummary
+import app.hannun.core.domain.usecase.GetSessionResult
 import app.hannun.core.domain.usecase.LoadSession
 import app.hannun.core.domain.usecase.RateCard
 import app.hannun.core.domain.usecase.RecoverSessions
@@ -64,6 +66,9 @@ import app.hannun.feature.learn.LearnViewModel
 import app.hannun.feature.learn.ReportContext
 import app.hannun.feature.onboarding.OnboardingScreen
 import app.hannun.feature.onboarding.OnboardingViewModel
+import app.hannun.feature.result.ResultEffect
+import app.hannun.feature.result.ResultScreen
+import app.hannun.feature.result.ResultViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
@@ -141,11 +146,8 @@ private fun AppNavigation(
                     scope.launch { snackbar.showSnackbar(message) }
                 }
             }
-            composable("result/{sessionId}") {
-                CenteredContent {
-                    Text(stringResource(R.string.learning_complete), style = MaterialTheme.typography.headlineLarge)
-                    HannunButton(stringResource(R.string.action_home), { nav.popBackStack("home", false) })
-                }
+            composable("result/{sessionId}") { entry ->
+                ResultRoute(container, nav, SessionId(requireNotNull(entry.arguments?.getString("sessionId"))))
             }
             composable("privacy") {
                 PrivacyInformation { nav.popBackStack() }
@@ -207,7 +209,12 @@ private fun LearningRoute(
         container.images,
         container::imageModel,
         model.effects,
-        onResult = { id -> nav.navigate("result/${Uri.encode(id.value)}") { launchSingleTop = true } },
+        onResult = { id ->
+            nav.navigate("result/${Uri.encode(id.value)}") {
+                popUpTo("learn/{sessionId}") { inclusive = true }
+                launchSingleTop = true
+            }
+        },
         onHome = { nav.popBackStack("home", false) },
         onRetry = model::load,
         onGlobalMessage = onGlobalMessage,
@@ -231,6 +238,47 @@ private fun LearningRoute(
             }
         },
     )
+}
+
+@Composable
+private fun ResultRoute(
+    container: AppContainer,
+    nav: NavHostController,
+    sessionId: SessionId,
+) {
+    val language = LocalConfiguration.current.resolveAppLanguage()
+    val factory =
+        remember(container, sessionId, language) {
+            viewModelFactory {
+                initializer {
+                    ResultViewModel(
+                        sessionId,
+                        container.content,
+                        language,
+                        GetSessionResult(container.learningStore, SessionPlanner(), container.currentTime),
+                        FinalizeSession(container.learningStore, container.currentTime),
+                        UndoRating(container.learningStore, container.currentTime),
+                        StartSession(container.learningStore, SessionPlanner(), container.idGenerator, container.currentTime),
+                        CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                    )
+                }
+            }
+        }
+    val model: ResultViewModel = viewModel(key = "result-${sessionId.value}-${language.tag}", factory = factory)
+    val state by model.state.collectAsStateWithLifecycle()
+    LaunchedEffect(model, nav) {
+        model.effects.collect { effect ->
+            when (effect) {
+                ResultEffect.Home -> nav.popBackStack("home", false)
+                is ResultEffect.Learn ->
+                    nav.navigate("learn/${Uri.encode(effect.id.value)}") {
+                        popUpTo("result/{sessionId}") { inclusive = true }
+                        launchSingleTop = true
+                    }
+            }
+        }
+    }
+    ResultScreen(state, model::accept)
 }
 
 @Composable

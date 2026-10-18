@@ -29,6 +29,9 @@ class DesignTokensTest {
             (contrast(colors.onStudyTag, colors.studyTag) >= 4.5) shouldBe true
             (contrast(colors.onZoomSurface, colors.zoomSurface) >= 4.5) shouldBe true
             (contrast(colors.zoomOutline, colors.zoomSurface) >= 3.0) shouldBe true
+            (contrast(colors.onResultNote, colors.resultNote) >= 4.5) shouldBe true
+            (contrast(colors.resultKnown, colors.surface) >= 3.0) shouldBe true
+            (contrast(colors.resultAgain, colors.surface) >= 3.0) shouldBe true
         }
     }
 
