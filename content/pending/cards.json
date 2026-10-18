@@ -1,0 +1,374 @@
+{
+  "cards": [
+    {
+      "id": "hanbok",
+      "revision": 1,
+      "category": "SIGHTS",
+      "korean_text": "한복 대여",
+      "image": "images/hanbok.webp",
+      "audio": "audio/hanbok.ogg",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Hanbok rental",
+          "context": "Traditional Korean clothes are available to rent here.",
+          "phrase": {
+            "ko": "한복 빌릴 수 있어요?",
+            "text": "Can I rent a hanbok?"
+          },
+          "alt": "Korean lettering on a shop sign.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "韓服レンタル",
+          "context": "韓国の伝統衣装を借りられるお店です。",
+          "phrase": {
+            "ko": "한복 빌릴 수 있어요?",
+            "text": "韓服を借りられますか？"
+          },
+          "alt": "店頭の看板に書かれた韓国語。",
+          "reading": "ハンボク テヨ",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "sauna",
+      "revision": 1,
+      "category": "DAILY",
+      "korean_text": "찜질방",
+      "image": "images/sauna.webp",
+      "audio": "audio/sauna.ogg",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Korean sauna",
+          "context": "A bathhouse with shared sauna and resting areas.",
+          "phrase": {
+            "ko": "찜질방 얼마예요?",
+            "text": "How much is the sauna?"
+          },
+          "alt": "Korean lettering on a shop sign.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "チムジルバン",
+          "context": "お風呂やサウナ、休憩スペースがある施設です。",
+          "phrase": {
+            "ko": "찜질방 얼마예요?",
+            "text": "チムジルバンはいくらですか？"
+          },
+          "alt": "店頭の看板に書かれた韓国語。",
+          "reading": "チムジルバン",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "karaoke",
+      "revision": 1,
+      "category": "SIGHTS",
+      "korean_text": "노래방",
+      "image": "images/karaoke.webp",
+      "audio": "audio/karaoke.ogg",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Karaoke rooms",
+          "context": "Sing with your group in a private room.",
+          "phrase": {
+            "ko": "한 시간 얼마예요?",
+            "text": "How much is one hour?"
+          },
+          "alt": "Korean lettering on a shop sign.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "カラオケ",
+          "context": "個室で歌を楽しめるカラオケ店です。",
+          "phrase": {
+            "ko": "한 시간 얼마예요?",
+            "text": "1時間いくらですか？"
+          },
+          "alt": "店頭の看板に書かれた韓国語。",
+          "reading": "ノレバン",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "chicken",
+      "revision": 1,
+      "category": "FOOD",
+      "korean_text": "치킨",
+      "image": "images/chicken.webp",
+      "audio": "audio/chicken.ogg",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Fried chicken",
+          "context": "A shop serving Korean-style fried chicken.",
+          "phrase": {
+            "ko": "치킨 포장해 주세요.",
+            "text": "Fried chicken to go, please."
+          },
+          "alt": "Korean lettering on a shop sign.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "フライドチキン",
+          "context": "韓国式フライドチキンを扱うお店です。",
+          "phrase": {
+            "ko": "치킨 포장해 주세요.",
+            "text": "チキンを持ち帰りでお願いします。"
+          },
+          "alt": "店頭の看板に書かれた韓国語。",
+          "reading": "チキン",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "market",
+      "revision": 1,
+      "category": "SHOPPING",
+      "korean_text": "시장",
+      "image": "images/market.webp",
+      "audio": "audio/market.ogg",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Market",
+          "context": "Find local food and small shops in this market.",
+          "phrase": {
+            "ko": "시장 어디예요?",
+            "text": "Where is the market?"
+          },
+          "alt": "Korean lettering on a shop sign.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "市場",
+          "context": "食べ物や日用品などのお店が集まる市場です。",
+          "phrase": {
+            "ko": "시장 어디예요?",
+            "text": "市場はどこですか？"
+          },
+          "alt": "店頭の看板に書かれた韓国語。",
+          "reading": "シジャン",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "cafe",
+      "revision": 1,
+      "category": "FOOD",
+      "korean_text": "카페",
+      "image": "images/cafe.webp",
+      "audio": "audio/cafe.ogg",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Café",
+          "context": "Stop here for coffee, drinks or a short break.",
+          "phrase": {
+            "ko": "아이스 아메리카노 주세요.",
+            "text": "An iced Americano, please."
+          },
+          "alt": "Korean lettering on a shop sign.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "カフェ",
+          "context": "コーヒーなどの飲み物を楽しめるカフェです。",
+          "phrase": {
+            "ko": "아이스 아메리카노 주세요.",
+            "text": "アイスアメリカーノをお願いします。"
+          },
+          "alt": "店頭の看板に書かれた韓国語。",
+          "reading": "カペ",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "ticket",
+      "revision": 1,
+      "category": "SIGHTS",
+      "korean_text": "매표소",
+      "image": "images/ticket.webp",
+      "audio": "audio/ticket.ogg",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Ticket office",
+          "context": "Buy admission or travel tickets at this counter.",
+          "phrase": {
+            "ko": "표 두 장 주세요.",
+            "text": "Two tickets, please."
+          },
+          "alt": "Korean lettering on a shop sign.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "チケット売り場",
+          "context": "入場券や乗車券などを買う窓口です。",
+          "phrase": {
+            "ko": "표 두 장 주세요.",
+            "text": "チケットを2枚お願いします。"
+          },
+          "alt": "店頭の看板に書かれた韓国語。",
+          "reading": "メピョソ",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "tourist-info",
+      "revision": 1,
+      "category": "SIGHTS",
+      "korean_text": "관광안내소",
+      "image": "images/tourist-info.webp",
+      "audio": "audio/tourist-info.ogg",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Tourist information",
+          "context": "Ask here for visitor information and directions.",
+          "phrase": {
+            "ko": "지도 있어요?",
+            "text": "Do you have a map?"
+          },
+          "alt": "Korean lettering on a shop sign.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "観光案内所",
+          "context": "観光情報や道案内を相談できる窓口です。",
+          "phrase": {
+            "ko": "지도 있어요?",
+            "text": "地図はありますか？"
+          },
+          "alt": "店頭の看板に書かれた韓国語。",
+          "reading": "クァングァン アンネソ",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "exchange",
+      "revision": 1,
+      "category": "DAILY",
+      "korean_text": "환전",
+      "image": "images/exchange.webp",
+      "audio": "audio/exchange.ogg",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Currency exchange",
+          "context": "This counter exchanges foreign currency for Korean won.",
+          "phrase": {
+            "ko": "환전하고 싶어요.",
+            "text": "I would like to exchange money."
+          },
+          "alt": "Korean lettering on a shop sign.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "両替",
+          "context": "外貨を韓国ウォンなどに両替する窓口です。",
+          "phrase": {
+            "ko": "환전하고 싶어요.",
+            "text": "両替したいです。"
+          },
+          "alt": "店頭の看板に書かれた韓国語。",
+          "reading": "ファンジョン",
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "cosmetics",
+      "revision": 1,
+      "category": "SHOPPING",
+      "korean_text": "화장품",
+      "image": "images/cosmetics.webp",
+      "audio": "audio/cosmetics.ogg",
+      "focus": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "l10n": {
+        "en": {
+          "meaning": "Cosmetics",
+          "context": "A shop or department selling skincare and makeup.",
+          "phrase": {
+            "ko": "이거 얼마예요?",
+            "text": "How much is this?"
+          },
+          "alt": "Korean lettering on a shop sign.",
+          "status": "draft"
+        },
+        "ja": {
+          "meaning": "化粧品",
+          "context": "スキンケア用品やメイク用品などを扱う売り場です。",
+          "phrase": {
+            "ko": "이거 얼마예요?",
+            "text": "これはいくらですか？"
+          },
+          "alt": "店頭の看板に書かれた韓国語。",
+          "reading": "ファジャンプム",
+          "status": "draft"
+        }
+      }
+    }
+  ]
+}

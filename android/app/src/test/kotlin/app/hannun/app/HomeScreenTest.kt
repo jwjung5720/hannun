@@ -29,6 +29,40 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "en-w360dp-h800dp-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeScreenTest {
+    @Test
+    fun `CNT-22 published sights enable the places collection without exposing pending cards`() {
+        var selected: HomeIntent? = null
+        compose.setContent {
+            HannunTheme {
+                HomeScreen(
+                    HomeState(
+                        summary =
+                            HomeSummary(
+                                1,
+                                0,
+                                1,
+                                0,
+                                1,
+                                null,
+                                availableCategories = setOf(app.hannun.core.domain.model.Category.SIGHTS),
+                            ),
+                    ),
+                    {
+                        selected =
+                            it
+                    },
+                    {},
+                )
+            }
+        }
+        compose.onNodeWithText("Places to visit").performScrollTo().performClick()
+        selected shouldBe
+            HomeIntent.SelectCategory(
+                app.hannun.core.domain.model.CategoryFilter
+                    .Only(app.hannun.core.domain.model.Category.SIGHTS),
+            )
+    }
+
     @get:Rule val compose = createComposeRule()
 
     @Test

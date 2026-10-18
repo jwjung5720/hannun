@@ -61,3 +61,25 @@ val verifyContent by tasks.registering {
     dependsOn("testDebugUnitTest")
 }
 tasks.named("check") { dependsOn(verifyContent) }
+
+// Explicit publishing check: ordinary builds never silently pass an absent external archive.
+tasks.withType<Test>().configureEach {
+    if (name != "verifyExternalPack") exclude("**/ExternalPackValidation.class")
+}
+tasks.register<Test>("verifyExternalPack") {
+    group = "verification"
+    description = "Validate a candidate ZIP with the production PackValidator and atomic installer."
+    val baseline = tasks.named<Test>("testDebugUnitTest").get()
+    dependsOn(baseline)
+    testClassesDirs = baseline.testClassesDirs
+    classpath = baseline.classpath
+    useJUnit()
+    include("**/ExternalPackValidation.class")
+    jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED", "--add-opens=java.base/java.io=ALL-UNNAMED")
+    val archive = providers.gradleProperty("hannun.packArchive").getOrElse("")
+    systemProperties(baseline.systemProperties)
+    systemProperty("hannun.packArchive", archive)
+    systemProperty("hannun.packAppVersion", providers.gradleProperty("hannun.packAppVersion").getOrElse("1"))
+    if (archive.isNotBlank()) inputs.file(archive)
+    doFirst { require(archive.isNotBlank() && file(archive).isFile) { "Provide -Phannun.packArchive=<absolute candidate ZIP>" } }
+}

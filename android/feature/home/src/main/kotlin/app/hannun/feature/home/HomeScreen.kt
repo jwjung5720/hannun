@@ -154,7 +154,12 @@ fun HomeScreen(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val filters =
                             listOf(CategoryFilter.All) +
-                                listOf(Category.DAILY, Category.TRANSPORT, Category.SHOPPING, Category.FOOD).map { CategoryFilter.Only(it) }
+                                Category.entries.filter { it != Category.SIGHTS || it in summary.availableCategories }.map {
+                                    CategoryFilter
+                                        .Only(
+                                            it,
+                                        )
+                                }
                         filters.forEach { filter ->
                             HannunChip(categoryLabel(filter), state.category == filter, {
                                 onIntent(HomeIntent.SelectCategory(filter))

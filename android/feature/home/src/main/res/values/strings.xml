@@ -29,7 +29,7 @@
     <string name="home_transport">Getting around</string>
     <string name="home_shopping">Shopping</string>
     <string name="home_food">Food &amp; orders</string>
-    <string name="home_sights">Sights &amp; culture</string>
+    <string name="home_sights">Places to visit</string>
     <!-- Empty published category. No draft content should be shown. -->
     <string name="home_empty">No signs in this collection yet.</string>
     <!-- Empty collection guidance. -->

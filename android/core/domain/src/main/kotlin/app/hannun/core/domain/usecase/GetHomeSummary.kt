@@ -2,6 +2,7 @@ package app.hannun.core.domain.usecase
 
 import app.hannun.core.domain.CurrentTime
 import app.hannun.core.domain.model.Card
+import app.hannun.core.domain.model.Category
 import app.hannun.core.domain.model.CategoryFilter
 import app.hannun.core.domain.model.SessionMode
 import app.hannun.core.domain.model.SessionStatus
@@ -19,6 +20,7 @@ data class HomeSummary(
     val explored: Int,
     val total: Int,
     val resume: SessionView?,
+    val availableCategories: Set<Category> = emptySet(),
 ) {
     val coverMode: SessionMode get() = if (todayCount > 0) SessionMode.TODAY else SessionMode.PRACTICE
 }
@@ -47,6 +49,7 @@ class GetHomeSummary(
                         explored = catalog.count { it.id in progress },
                         total = catalog.size,
                         resume = open?.let { SessionRules.view(it, tx.events(it.id)) },
+                        availableCategories = catalog.mapTo(HashSet()) { it.category },
                     ),
                 )
             }
