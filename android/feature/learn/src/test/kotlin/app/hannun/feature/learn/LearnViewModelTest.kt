@@ -82,6 +82,19 @@ class LearnViewModelTest {
         )
 
     @Test
+    fun `leaving after an initial load failure navigates home exactly once`(): Unit =
+        runTest {
+            val effects = mutableListOf<LearnEffect>()
+            val model = model(this)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.effects.collect { effects += it } }
+            runCurrent()
+            model.state.value.error shouldBe LearnError.UNAVAILABLE
+            repeat(2) { model.accept(LearnIntent.LeaveClicked) }
+            runCurrent()
+            effects shouldBe listOf(LearnEffect.NavigateHome)
+        }
+
+    @Test
     fun `UI-09 duplicate input saves once and UI-11 strip expires at exactly four seconds`(): Unit =
         runTest {
             store.transaction { it.saveSession(session) }

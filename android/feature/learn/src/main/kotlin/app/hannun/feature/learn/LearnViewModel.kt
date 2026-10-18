@@ -89,6 +89,11 @@ class LearnViewModel(
         val current = reducer
         if (current == null) {
             if (intent is LearnIntent.MotionChanged) mutableState.value = state.value.copy(motion = intent.mode)
+            if (intent == LearnIntent.LeaveClicked && !state.value.exitRequested) {
+                loadJob?.cancel()
+                mutableState.value = state.value.copy(exitRequested = true)
+                uiEffects.trySend(LearnEffect.NavigateHome)
+            }
             return
         }
         apply(current.reduce(state.value, intent))

@@ -1,6 +1,7 @@
 package app.hannun.app
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -28,6 +29,19 @@ import java.security.MessageDigest
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun `UI-07 the last answer toast survives navigation to the result screen`() {
+        val root = AppContainer(compose.activity, testPublishedSource())
+        runBlocking { root.settings.update { it.copy(onboarded = true, selectedCategory = "FOOD") } }
+        compose.setContent { HannunTheme { HannunApp(root) } }
+        waitFor("Start learning")
+        compose.onNodeWithText("Start learning").performScrollTo().performClick()
+        waitFor("1 / 1")
+        compose.onNodeWithText("Got it").performClick()
+        waitFor("Practice complete")
+        compose.onNodeWithText("포장 · Takeout / to go").assertIsDisplayed()
+    }
 
     @Test
     fun `home starts a persisted session and returns through resume confirmation`() {

@@ -87,6 +87,7 @@ fun LearnScreen(
     onRetry: () -> Unit = {},
     onEffect: (LearnEffect) -> Unit = {},
     onCardComposition: () -> Unit = {},
+    onGlobalMessage: ((String) -> Unit)? = null,
 ) {
     val palette = LocalHannunPalette.current
     val interactive = state.phase == LearnPhase.Idle && state.operation == null && !state.loading && !state.exitRequested
@@ -101,7 +102,9 @@ fun LearnScreen(
     val latestHome by rememberUpdatedState(onHome)
     val latestResult by rememberUpdatedState(onResult)
     val latestEffect by rememberUpdatedState(onEffect)
-    BackHandler { if (interactive) latestIntent(LearnIntent.LeaveClicked) }
+    val latestMessage by rememberUpdatedState(onGlobalMessage)
+    val canLeave = state.phase == LearnPhase.Idle && state.operation == null && !state.exitRequested
+    BackHandler { if (canLeave) latestIntent(LearnIntent.LeaveClicked) }
     LaunchedEffect(focus) { focus.requestFocus() }
     LaunchedEffect(effects, snackbar) {
         effects.collect { effect ->
@@ -110,10 +113,13 @@ fun LearnScreen(
                 is LearnEffect.ReloadImage -> reload++
                 LearnEffect.ShowHint -> scope.launch { snackbar.showSnackbar(resources.getString(R.string.learn_nudge)) }
                 is LearnEffect.LastAnswer ->
-                    scope.launch {
-                        snackbar.showSnackbar(resources.getString(R.string.learn_answer_toast, effect.card.korean, effect.card.meaning))
+                    resources.getString(R.string.learn_answer_toast, effect.card.korean, effect.card.meaning).let { message ->
+                        latestMessage?.invoke(message) ?: scope.launch { snackbar.showSnackbar(message) }
                     }
-                LearnEffect.NoCards -> scope.launch { snackbar.showSnackbar(resources.getString(R.string.learn_no_cards)) }
+                LearnEffect.NoCards ->
+                    resources.getString(R.string.learn_no_cards).let { message ->
+                        latestMessage?.invoke(message) ?: scope.launch { snackbar.showSnackbar(message) }
+                    }
                 LearnEffect.ConfirmLeave -> leaveConfirmation = true
                 LearnEffect.NavigateHome -> latestHome()
                 is LearnEffect.NavigateToResult -> latestResult(effect.sessionId)
@@ -153,7 +159,7 @@ fun LearnScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LearningIconButton(R.string.learn_close, LearnSymbol.CLOSE, interactive) { onIntent(LearnIntent.LeaveClicked) }
+                LearningIconButton(R.string.learn_close, LearnSymbol.CLOSE, canLeave) { onIntent(LearnIntent.LeaveClicked) }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     val view = state.view
                     val shown = if (view == null) 0 else minOf(view.completedCount + 1, view.plannedCount)

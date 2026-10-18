@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,10 +20,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,6 +39,7 @@ import androidx.navigation.compose.rememberNavController
 import app.hannun.core.designsystem.HannunButton
 import app.hannun.core.designsystem.HannunSpacing
 import app.hannun.core.designsystem.HannunTextButton
+import app.hannun.core.designsystem.HannunToastHost
 import app.hannun.core.designsystem.LocalHannunPalette
 import app.hannun.core.domain.model.SessionId
 import app.hannun.core.domain.rules.SessionPlanner
@@ -57,6 +61,7 @@ import app.hannun.feature.onboarding.OnboardingScreen
 import app.hannun.feature.onboarding.OnboardingViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 @Composable
 fun HannunApp(container: AppContainer) {
@@ -109,32 +114,39 @@ private fun AppNavigation(
 ) {
     val nav = rememberNavController()
     val initialRoute = remember { if (onboarded) "home" else "onboarding" }
-    NavHost(navController = nav, startDestination = initialRoute) {
-        composable("onboarding") { OnboardingRoute(container, nav) }
-        composable("introduction") { OnboardingRoute(container, nav, replay = true) }
-        composable("home") {
-            HomeRoute(container, nav)
-        }
-        composable("settings") {
-            CenteredContent {
-                Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineLarge)
-                HannunTextButton(stringResource(R.string.home_introduction), { nav.navigate("introduction") })
-                HannunTextButton(stringResource(R.string.privacy_link), { nav.navigate("privacy") })
-                HannunTextButton(stringResource(R.string.action_back), { nav.popBackStack() })
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    Box(Modifier.fillMaxSize()) {
+        NavHost(navController = nav, startDestination = initialRoute) {
+            composable("onboarding") { OnboardingRoute(container, nav) }
+            composable("introduction") { OnboardingRoute(container, nav, replay = true) }
+            composable("home") {
+                HomeRoute(container, nav)
+            }
+            composable("settings") {
+                CenteredContent {
+                    Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineLarge)
+                    HannunTextButton(stringResource(R.string.home_introduction), { nav.navigate("introduction") })
+                    HannunTextButton(stringResource(R.string.privacy_link), { nav.navigate("privacy") })
+                    HannunTextButton(stringResource(R.string.action_back), { nav.popBackStack() })
+                }
+            }
+            composable("learn/{sessionId}") { entry ->
+                LearningRoute(container, nav, SessionId(requireNotNull(entry.arguments?.getString("sessionId")))) { message ->
+                    scope.launch { snackbar.showSnackbar(message) }
+                }
+            }
+            composable("result/{sessionId}") {
+                CenteredContent {
+                    Text(stringResource(R.string.learning_complete), style = MaterialTheme.typography.headlineLarge)
+                    HannunButton(stringResource(R.string.action_home), { nav.popBackStack("home", false) })
+                }
+            }
+            composable("privacy") {
+                PrivacyInformation { nav.popBackStack() }
             }
         }
-        composable("learn/{sessionId}") { entry ->
-            LearningRoute(container, nav, SessionId(requireNotNull(entry.arguments?.getString("sessionId"))))
-        }
-        composable("result/{sessionId}") {
-            CenteredContent {
-                Text(stringResource(R.string.learning_complete), style = MaterialTheme.typography.headlineLarge)
-                HannunButton(stringResource(R.string.action_home), { nav.popBackStack("home", false) })
-            }
-        }
-        composable("privacy") {
-            PrivacyInformation { nav.popBackStack() }
-        }
+        HannunToastHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
     }
 }
 
@@ -143,6 +155,7 @@ private fun LearningRoute(
     container: AppContainer,
     nav: NavHostController,
     sessionId: SessionId,
+    onGlobalMessage: (String) -> Unit,
 ) {
     val language = LocalConfiguration.current.resolveAppLanguage()
     val factory =
@@ -179,6 +192,7 @@ private fun LearningRoute(
         onResult = { id -> nav.navigate("result/${Uri.encode(id.value)}") { launchSingleTop = true } },
         onHome = { nav.popBackStack("home", false) },
         onRetry = model::load,
+        onGlobalMessage = onGlobalMessage,
     )
 }
 

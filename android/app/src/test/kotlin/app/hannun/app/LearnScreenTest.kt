@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
@@ -37,6 +38,8 @@ import app.hannun.feature.learn.LearnPhase
 import app.hannun.feature.learn.LearnReducer
 import app.hannun.feature.learn.LearnScreen
 import app.hannun.feature.learn.MotionMode
+import app.hannun.feature.learn.OperationKind
+import app.hannun.feature.learn.PendingOperation
 import coil3.ImageLoader
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
@@ -58,6 +61,22 @@ class LearnScreenTest {
             "c",
         ).map { CardUi(CardId(it), Category.DAILY, "표지$it", "secret meaning $it", "$it.webp", "$it.ogg") }
     private val initial = LearnReducer(cards).initial(SessionRules.view(aSession(cardIds = listOf("a", "b", "c")), emptyList())).state
+
+    @Test
+    fun `image recovery controls are disabled while a skip is being saved`() {
+        compose.setContent {
+            HannunTheme {
+                LearnScreen(
+                    initial.copy(imageError = true, operation = PendingOperation(OperationKind.SKIP, 1)),
+                    {},
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                )
+            }
+        }
+        compose.onNodeWithText("Retry image").assertIsNotEnabled()
+        compose.onNodeWithText("Skip sign").assertIsNotEnabled()
+    }
 
     @Test
     fun `UI-01 and 02 front and accessibility tree never contain the answer and tap only nudges`() {

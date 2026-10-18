@@ -82,7 +82,8 @@ internal fun LearningCardStack(
     val front = state.front ?: return
     val palette = LocalHannunPalette.current
     val density = LocalDensity.current.density
-    val interactive = state.phase == LearnPhase.Idle && state.operation == null && !state.exitRequested && !state.imageError
+    val canRecover = state.phase == LearnPhase.Idle && state.operation == null && !state.exitRequested
+    val interactive = canRecover && !state.imageError
     val latestIntent by rememberUpdatedState(onIntent)
     val offset = remember { Animatable(0f) }
     val rotation = remember { Animatable(0f) }
@@ -314,8 +315,16 @@ internal fun LearningCardStack(
                                     verticalArrangement = Arrangement.Center,
                                 ) {
                                     Text(stringResource(R.string.learn_image_error))
-                                    HannunButton(stringResource(R.string.learn_retry_image), { onIntent(LearnIntent.RetryImage) })
-                                    HannunButton(stringResource(R.string.learn_skip), { onIntent(LearnIntent.SkipCard) })
+                                    HannunButton(
+                                        stringResource(R.string.learn_retry_image),
+                                        { onIntent(LearnIntent.RetryImage) },
+                                        enabled = canRecover,
+                                    )
+                                    HannunButton(
+                                        stringResource(R.string.learn_skip),
+                                        { onIntent(LearnIntent.SkipCard) },
+                                        enabled = canRecover,
+                                    )
                                 }
                             }
                         }
