@@ -149,6 +149,7 @@ class ArchitectureRulesTest {
                 "core/designsystem/src/test",
                 "feature/onboarding/src/test",
                 "feature[redacted]test",
+                "feature/learn/src/test",
                 "app/src/test",
                 "architecture-tests/src/test/kotlin",
             ).flatMap { ArchitectureRules.testsMustNotReturnValues(scope(it)) }
@@ -162,6 +163,7 @@ class ArchitectureRulesTest {
         ArchitectureRules.noHardcodedUiText(scope("core/designsystem/src/main")).shouldBeEmpty()
         ArchitectureRules.noHardcodedUiText(scope("feature/onboarding/src/main")).shouldBeEmpty()
         ArchitectureRules.noHardcodedUiText(scope("feature[redacted]main")).shouldBeEmpty()
+        ArchitectureRules.noHardcodedUiText(scope("feature/learn/src/main")).shouldBeEmpty()
     }
 
     @Test

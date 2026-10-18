@@ -1,0 +1,249 @@
+package app.hannun.feature.learn
+
+import androidx.lifecycle.ViewModelStore
+import app.hannun.core.domain.CurrentTime
+import app.hannun.core.domain.model.AppLanguage
+import app.hannun.core.domain.model.CardId
+import app.hannun.core.domain.model.CardTranslation
+import app.hannun.core.domain.model.Category
+import app.hannun.core.domain.model.ContentCard
+import app.hannun.core.domain.model.FocusRegion
+import app.hannun.core.domain.model.LocalizedCard
+import app.hannun.core.domain.model.LocalizedContent
+import app.hannun.core.domain.model.PublicationStatus
+import app.hannun.core.domain.model.Rating
+import app.hannun.core.domain.port.ContentRepository
+import app.hannun.core.domain.usecase.LoadSession
+import app.hannun.core.domain.usecase.RateCard
+import app.hannun.core.domain.usecase.SkipCard
+import app.hannun.core.domain.usecase.UndoRating
+import app.hannun.core.testing.FakeClock
+import app.hannun.core.testing.FaultInjectingLearningStore
+import app.hannun.core.testing.InMemoryLearningStore
+import app.hannun.core.testing.SequentialIdGenerator
+import app.hannun.core.testing.aSession
+import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Test
+
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+class LearnViewModelTest {
+    private val store = InMemoryLearningStore()
+    private val faulty = FaultInjectingLearningStore(store)
+    private val time = CurrentTime(FakeClock())
+    private val session = aSession(cardIds = listOf("a", "b", "c"))
+    private var contentFails = false
+    private val content =
+        object : ContentRepository {
+            override suspend fun version() = "pack-1"
+
+            override suspend fun cards(language: AppLanguage): List<LocalizedCard> {
+                check(!contentFails)
+                return session.orderedCardIds.map { id ->
+                    val text =
+                        CardTranslation("meaning ${id.value}", "context", "문장", "phrase", "sign", null, null, PublicationStatus.PUBLISHED)
+                    LocalizedCard(
+                        ContentCard(
+                            id,
+                            1,
+                            Category.DAILY,
+                            "표지${id.value}",
+                            "${id.value}.webp",
+                            "${id.value}.ogg",
+                            FocusRegion(0.0, 0.0, 1.0, 1.0),
+                            mapOf("en" to text),
+                        ),
+                        LocalizedContent(text, AppLanguage.EN, false),
+                    )
+                }
+            }
+        }
+
+    private fun model(scope: CoroutineScope) =
+        LearnViewModel(
+            session.id,
+            content,
+            AppLanguage.EN,
+            LoadSession(faulty),
+            RateCard(faulty, time),
+            UndoRating(faulty, time),
+            SkipCard(faulty),
+            SequentialIdGenerator("rating"),
+            scope,
+        )
+
+    @Test
+    fun `UI-09 duplicate input saves once and UI-11 strip expires at exactly four seconds`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("a")
+            model.state.value.stack
+                .map { it.id } shouldBe listOf(CardId("b"), CardId("c"))
+            repeat(3) { model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON)) }
+            runCurrent()
+            store.snapshot().events.size shouldBe 1
+            model.state.value.front!!
+                .id shouldBe CardId("a")
+            model.accept(LearnIntent.FlightFinished(1))
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("b")
+            advanceTimeBy(3999)
+            runCurrent()
+            model.state.value.strip!!
+                .card.id shouldBe CardId("a")
+            advanceTimeBy(1)
+            runCurrent()
+            model.state.value.strip shouldBe null
+        }
+
+    @Test
+    fun `UI-17 replacement strip survives the previous deadline including background time`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            model.accept(LearnIntent.Commit(Rating.AGAIN, CommitSource.SWIPE))
+            model.accept(LearnIntent.FlightFinished(1))
+            runCurrent()
+            advanceTimeBy(3000)
+            model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.KEY))
+            model.accept(LearnIntent.FlightFinished(2))
+            runCurrent()
+            model.accept(LearnIntent.Backgrounded)
+            advanceTimeBy(1000)
+            runCurrent()
+            model.state.value.strip!!
+                .card.id shouldBe CardId("b")
+            advanceTimeBy(3000)
+            runCurrent()
+            model.state.value.strip shouldBe null
+            store.snapshot().events.size shouldBe 2
+        }
+
+    @Test
+    fun `UI-14 rollback returns the card and retry uses a fresh id without duplicate progress`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            faulty.failOn = FaultInjectingLearningStore.Operation.SAVE_PROGRESS
+            model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+            model.accept(LearnIntent.FlightFinished(1))
+            runCurrent()
+            model.state.value.phase shouldBe LearnPhase.Returning(1)
+            store.snapshot().events.size shouldBe 0
+            store.snapshot().progress.size shouldBe 0
+            model.state.value.strip shouldBe null
+            model.accept(LearnIntent.ReturnFinished(1))
+            runCurrent()
+            faulty.failOn = null
+            model.accept(LearnIntent.Commit(Rating.AGAIN, CommitSource.BUTTON))
+            model.accept(LearnIntent.FlightFinished(2))
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("b")
+            store
+                .snapshot()
+                .events
+                .single()
+                .id.value shouldBe "rating-2"
+            store.snapshot().progress.size shouldBe 1
+        }
+
+    @Test
+    fun `UI-19 undo restores front progress and cancels the strip job`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+            model.accept(LearnIntent.FlightFinished(1))
+            runCurrent()
+            model.accept(LearnIntent.UndoClicked)
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("a")
+            model.state.value.strip shouldBe null
+            model.state.value.undoAvailable shouldBe false
+            store.snapshot().progress.size shouldBe 0
+            store
+                .snapshot()
+                .events
+                .single()
+                .isValid shouldBe false
+            advanceTimeBy(4000)
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("a")
+        }
+
+    @Test
+    fun `skipping every unavailable image navigates home without any rating`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session.copy(orderedCardIds = listOf(CardId("a")))) }
+            val model = model(this)
+            val effects = mutableListOf<LearnEffect>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.effects.collect { effects += it } }
+            runCurrent()
+            model.accept(LearnIntent.ImageFailed(CardId("a")))
+            model.accept(LearnIntent.SkipCard)
+            runCurrent()
+            effects.shouldContain(LearnEffect.NavigateHome)
+            effects.shouldContain(LearnEffect.NoCards)
+            store.snapshot().events.size shouldBe 0
+            store.snapshot().progress.size shouldBe 0
+            model.state.value.view!!
+                .plannedCount shouldBe 0
+        }
+
+    @Test
+    fun `UI-18 clearing the route view model cancels its timer and owned scope`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val owned = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
+            val model = model(owned)
+            val viewModels = ViewModelStore().apply { put("learn", model) }
+            runCurrent()
+            model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+            model.accept(LearnIntent.FlightFinished(1))
+            runCurrent()
+            val before = model.state.value
+            viewModels.clear()
+            owned.isActive shouldBe false
+            advanceTimeBy(5000)
+            runCurrent()
+            model.state.value shouldBe before
+        }
+
+    @Test
+    fun `content load failure can retry without mutating the existing session`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            contentFails = true
+            val before = store.snapshot()
+            val model = model(this)
+            runCurrent()
+            model.state.value.error shouldBe LearnError.CONTENT
+            model.state.value.front shouldBe null
+            contentFails = false
+            model.load()
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("a")
+            model.state.value.error shouldBe null
+            store.snapshot() shouldBe before
+        }
+}
