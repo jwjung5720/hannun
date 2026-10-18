@@ -114,6 +114,59 @@ class LearnViewModelTest {
         )
 
     @Test
+    fun `a late animation callback cannot expose the old language after translation loading failed`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+            runCurrent()
+            contentFails = true
+            model.updateLanguage(AppLanguage.JA)
+            runCurrent()
+            model.state.value.error shouldBe LearnError.CONTENT
+            model.accept(LearnIntent.FlightFinished(model.state.value.token))
+            model.state.value.error shouldBe LearnError.CONTENT
+            store.snapshot().events.size shouldBe 1
+            contentFails = false
+            model.load()
+            runCurrent()
+            model.state.value.front!!
+                .meaning shouldBe "ja meaning b"
+            model.state.value.strip!!
+                .card.meaning shouldBe "ja meaning a"
+            model.state.value.undoAvailable shouldBe true
+        }
+
+    @Test
+    fun `an optional translation failure preserves the failed rating and its retry`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            faulty.failOn = FaultInjectingLearningStore.Operation.SAVE_PROGRESS
+            model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+            runCurrent()
+            model.state.value.error shouldBe LearnError.STORAGE
+            contentFails = true
+            model.updateLanguage(AppLanguage.JA)
+            runCurrent()
+            model.state.value.error shouldBe LearnError.STORAGE
+            contentFails = false
+            model.load()
+            runCurrent()
+            model.state.value.error shouldBe LearnError.STORAGE
+            model.accept(LearnIntent.ReturnFinished(model.state.value.token))
+            faulty.failOn = null
+            model.accept(LearnIntent.RetryFailed)
+            runCurrent()
+            model.accept(LearnIntent.FlightFinished(model.state.value.token))
+            store.snapshot().events.size shouldBe 1
+            model.state.value.front!!
+                .meaning shouldBe "ja meaning b"
+        }
+
+    @Test
     fun `E2E-09 language replacement preserves a saved rating waiting for its animation and subsequent undo`(): Unit =
         runTest {
             store.transaction { it.saveSession(session) }

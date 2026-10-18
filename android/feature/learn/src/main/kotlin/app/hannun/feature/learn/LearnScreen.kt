@@ -76,6 +76,7 @@ import app.hannun.core.designsystem.HannunSpacing
 import app.hannun.core.designsystem.HannunTextButton
 import app.hannun.core.designsystem.HannunToastHost
 import app.hannun.core.designsystem.LocalHannunPalette
+import app.hannun.core.domain.model.AppLanguage
 import app.hannun.core.domain.model.AudioState
 import app.hannun.core.domain.model.AudioStatus
 import app.hannun.core.domain.model.Category
@@ -111,7 +112,11 @@ fun LearnScreen(
             ?.get(0)
             ?.language == "ja"
     val largeFont = LocalDensity.current.fontScale >= 1.5f
-    val localeBlocked = state.localizing || state.error == LearnError.CONTENT
+    val uiLanguage = if (japanese) AppLanguage.JA else AppLanguage.EN
+    // A retained ViewModel is rendered once before its language-refresh effect can update the state.
+    val retainedAnswer = state.localeReady && state.strip?.card?.let { !it.fellBack && it.contentLanguage != uiLanguage } == true
+    val localizing = state.localizing || retainedAnswer
+    val localeBlocked = localizing || !state.localeReady || state.error == LearnError.CONTENT
     val available = state.phase == LearnPhase.Idle && state.operation == null && !state.loading && !localeBlocked && !state.exitRequested
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -130,6 +135,7 @@ fun LearnScreen(
         snackbar.currentSnackbarData?.dismiss()
     }
     val latestState by rememberUpdatedState(state)
+    val latestLanguage by rememberUpdatedState(uiLanguage)
     val latestIntent by rememberUpdatedState(onIntent)
     val latestHome by rememberUpdatedState(onHome)
     val latestResult by rememberUpdatedState(onResult)
@@ -162,10 +168,18 @@ fun LearnScreen(
                 LearnEffect.Nudge -> nudge++
                 is LearnEffect.ReloadImage -> reload++
                 LearnEffect.ShowHint -> scope.launch { snackbar.showSnackbar(resources.getString(R.string.learn_nudge)) }
-                is LearnEffect.LastAnswer ->
-                    resources.getString(R.string.learn_answer_toast, effect.card.korean, effect.card.meaning).let { message ->
-                        latestMessage?.invoke(message) ?: scope.launch { snackbar.showSnackbar(message) }
+                is LearnEffect.LastAnswer -> {
+                    val current = latestState
+                    if (current.localeReady &&
+                        !current.localizing &&
+                        current.error != LearnError.CONTENT &&
+                        effect.card.contentLanguage == latestLanguage
+                    ) {
+                        resources.getString(R.string.learn_answer_toast, effect.card.korean, effect.card.meaning).let { message ->
+                            latestMessage?.invoke(message) ?: scope.launch { snackbar.showSnackbar(message) }
+                        }
                     }
+                }
                 LearnEffect.NoCards ->
                     resources.getString(R.string.learn_no_cards).let { message ->
                         latestMessage?.invoke(message) ?: scope.launch { snackbar.showSnackbar(message) }
@@ -278,7 +292,7 @@ fun LearnScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    if (state.loading || state.localizing) CircularProgressIndicator()
+                    if (state.loading || localizing) CircularProgressIndicator()
                     Text(
                         stringResource(
                             when (state.error) {
@@ -320,9 +334,9 @@ fun LearnScreen(
                 }
                 if (localeBlocked) {
                     Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (state.localizing) CircularProgressIndicator()
-                        Text(stringResource(if (state.localizing) R.string.learn_loading else R.string.learn_content_error))
-                        if (!state.localizing) HannunButton(stringResource(R.string.learn_retry), onRetry)
+                        if (localizing) CircularProgressIndicator()
+                        Text(stringResource(if (localizing) R.string.learn_loading else R.string.learn_content_error))
+                        if (!localizing) HannunButton(stringResource(R.string.learn_retry), onRetry)
                     }
                 }
                 // Keep the motion coroutine alive while masking stale-language content and semantics.
@@ -422,7 +436,7 @@ fun LearnScreen(
     state.front?.takeIf { it.id.value == zoomId }?.let { card ->
         PhotoZoomDialog(card, imageLoader, imageModel, closeZoom)
     }
-    phrase?.let { card ->
+    phrase?.takeIf { it.fellBack || it.contentLanguage == uiLanguage }?.let { card ->
         AlertDialog(
             onDismissRequest = { phrase = null },
             title = { Text(stringResource(R.string.learn_phrase_title)) },

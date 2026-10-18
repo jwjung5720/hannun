@@ -101,7 +101,7 @@ class LearnViewModel(
         language = next
         if (state.value.view == null) return
         localeJob?.cancel()
-        mutableState.value = state.value.copy(localizing = true)
+        mutableState.value = state.value.copy(localizing = true, localeReady = false)
         localeJob =
             scope.launch {
                 try {
@@ -116,6 +116,7 @@ class LearnViewModel(
                             stack = CardQueue(current.stack.map(::translated)),
                             strip = current.strip?.let { it.copy(card = translated(it.card)) },
                             localizing = false,
+                            localeReady = true,
                             error = if (current.error == LearnError.CONTENT) null else current.error,
                         )
                     reducer = LearnReducer(cards)
@@ -124,7 +125,8 @@ class LearnViewModel(
                     throw cancelled
                 } catch (_: Exception) {
                     renderedLanguage = null
-                    mutableState.value = state.value.copy(localizing = false, error = LearnError.CONTENT)
+                    mutableState.value =
+                        state.value.copy(localizing = false, localeReady = false, error = state.value.error ?: LearnError.CONTENT)
                 }
             }
     }
@@ -158,7 +160,9 @@ class LearnViewModel(
 
     private fun apply(transition: LearnTransition) {
         // Publish the lock before launching effects so rapid button/key/swipe inputs cannot overlap.
-        mutableState.value = transition.state
+        val next = transition.state
+        mutableState.value =
+            if (!next.localeReady && !next.localizing && next.error == null) next.copy(error = LearnError.CONTENT) else next
         transition.effects.forEach { effect ->
             when (effect) {
                 is LearnEffect.Rate ->

@@ -107,6 +107,7 @@ data class LearnState(
     val exitRequested: Boolean = false,
     val retry: LearnRetry? = null,
     val localizing: Boolean = false,
+    val localeReady: Boolean = true,
 )
 
 sealed interface LearnIntent {

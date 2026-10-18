@@ -39,6 +39,53 @@ class JapaneseLearningTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
+    fun `a retained answer is masked in the first composition before the language refresh starts`() {
+        val previous = CardUi(CardId("a"), Category.DAILY, "화장실", "stale English answer", "a.webp", "a.ogg")
+        val next = previous.copy(id = CardId("b"), korean = "출구", meaning = "Exit")
+        val view = SessionRules.view(aSession(cardIds = listOf("a", "b")), listOf(anEvent("e", card = "a")))
+        val state =
+            LearnReducer(listOf(previous, next)).initial(view).state.copy(
+                strip =
+                    app.hannun.feature.learn
+                        .AnswerStrip(previous, app.hannun.core.domain.model.Rating.GOT_IT, 1),
+            )
+        compose.setContent {
+            HannunTheme(japanese = true) {
+                LearnScreen(state, {}, ImageLoader.Builder(LocalContext.current).build(), { app.hannun.feature.home.R.drawable.home_cover })
+            }
+        }
+        compose.onNodeWithText("stale English answer").assertDoesNotExist()
+        val context =
+            androidx.test.core.app.ApplicationProvider
+                .getApplicationContext<android.content.Context>()
+        compose.onNodeWithText(context.getString(app.hannun.feature.learn.R.string.learn_loading)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a queued last answer from the previous language cannot create a mixed language toast`() {
+        val messages = mutableListOf<String>()
+        val card = CardUi(CardId("a"), Category.DAILY, "화장실", "stale English answer", "a.webp", "a.ogg")
+        val state = LearnReducer(listOf(card)).initial(SessionRules.view(aSession(cardIds = listOf("a")), emptyList())).state
+        compose.setContent {
+            HannunTheme(japanese = true) {
+                LearnScreen(
+                    state,
+                    {},
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                    effects =
+                        kotlinx.coroutines.flow.flowOf(
+                            app.hannun.feature.learn.LearnEffect
+                                .LastAnswer(card),
+                        ),
+                    onGlobalMessage = { messages += it },
+                )
+            }
+        }
+        compose.runOnIdle { messages shouldBe emptyList() }
+    }
+
+    @Test
     fun `Japanese home headings keep the Japanese line height after screen overrides`() {
         compose.setContent {
             HannunTheme(japanese = true) {

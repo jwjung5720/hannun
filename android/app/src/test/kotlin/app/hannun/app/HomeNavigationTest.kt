@@ -35,7 +35,13 @@ import app.hannun.core.domain.model.AudioStatus
 import app.hannun.core.domain.model.SessionStatus
 import app.hannun.core.domain.port.AudioPlayer
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Rule
@@ -64,19 +70,7 @@ class HomeNavigationTest {
             )
         runBlocking { root.settings.update { it.copy(onboarded = true) } }
         val language = mutableStateOf("en")
-        compose.setContent {
-            val localized =
-                remember(language.value) {
-                    val configuration = android.content.res.Configuration(compose.activity.resources.configuration)
-                    configuration.setLocales(android.os.LocaleList.forLanguageTags(language.value))
-                    compose.activity.createConfigurationContext(configuration)
-                }
-            CompositionLocalProvider(
-                LocalContext provides localized,
-                LocalConfiguration provides localized.resources.configuration,
-                LocalResources provides localized.resources,
-            ) { HannunTheme(japanese = language.value == "ja") { HannunApp(root) } }
-        }
+        showLocalized(root, language)
         waitFor("Start learning")
         compose.onNodeWithText("Start learning").performScrollTo().performClick()
         waitFor("1 / 10")
@@ -107,6 +101,120 @@ class HomeNavigationTest {
         waitFor(japanese.getString(app.hannun.feature.learn.R.string.learn_position, 1, 10))
         runBlocking { root.learningStore.transaction { it.events(before.id).count { event -> event.isValid } } } shouldBe 0
         runBlocking { root.learningStore.transaction { it.openSession() } }!!.id shouldBe before.id
+    }
+
+    @Test
+    fun `changing language while starting learning preserves the pending home navigation`() {
+        val root = AppContainer(compose.activity, testPublishedSource(publishJapanese = true))
+        runBlocking { root.settings.update { it.copy(onboarded = true) } }
+        val language = mutableStateOf("en")
+        showLocalized(root, language)
+        waitFor("Start learning")
+        withHeldStore(root) { release ->
+            compose.onNodeWithText("Start learning").performScrollTo().performSemanticsAction(SemanticsActions.OnClick) { it() }
+            compose.runOnIdle { language.value = "ja" }
+            compose.waitForIdle()
+            release.complete(Unit)
+            waitFor("1 / 10")
+        }
+    }
+
+    @Test
+    fun `changing language while finishing a result preserves the pending result navigation`() {
+        val root = AppContainer(compose.activity, testPublishedSource(publishJapanese = true))
+        runBlocking { root.settings.update { it.copy(onboarded = true, selectedCategory = "FOOD") } }
+        val language = mutableStateOf("en")
+        showLocalized(root, language)
+        waitFor("Start learning")
+        compose.onNodeWithText("Start learning").performScrollTo().performClick()
+        waitFor("1 / 1")
+        compose.onNodeWithText("Got it").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        waitFor("Back to Home")
+        compose.waitUntil(15_000) { compose.onAllNodes(hasText("Back to Home") and isEnabled()).fetchSemanticsNodes().size == 1 }
+        withHeldStore(root) { release ->
+            compose.onNodeWithText("Back to Home").performScrollTo().performSemanticsAction(SemanticsActions.OnClick) { it() }
+            compose.runOnIdle { language.value = "ja" }
+            compose.waitForIdle()
+            release.complete(Unit)
+            waitFor("街の案内が、読める。")
+            val japanese =
+                compose.activity.createConfigurationContext(
+                    android.content.res.Configuration(compose.activity.resources.configuration).apply {
+                        setLocales(android.os.LocaleList.forLanguageTags("ja"))
+                    },
+                )
+            waitFor(japanese.getString(app.hannun.feature.home.R.string.home_practice))
+        }
+        runBlocking { root.learningStore.transaction { it.openSession() } } shouldBe null
+    }
+
+    @Test
+    fun `changing language during a progress reset preserves its completion notice`() {
+        val root = AppContainer(compose.activity, testPublishedSource(publishJapanese = true))
+        runBlocking { root.settings.update { it.copy(onboarded = true) } }
+        val language = mutableStateOf("en")
+        showLocalized(root, language)
+        waitFor("Start learning")
+        compose.onNodeWithContentDescription("Settings").performClick()
+        waitFor("Reset progress")
+        compose.onNodeWithText("Reset progress").performScrollTo().performClick()
+        withHeldStore(root) { release ->
+            compose.onNodeWithText("Reset").performSemanticsAction(SemanticsActions.OnClick) { it() }
+            compose.runOnIdle { language.value = "ja" }
+            compose.waitForIdle()
+            release.complete(Unit)
+            val japanese =
+                compose.activity.createConfigurationContext(
+                    android.content.res.Configuration(compose.activity.resources.configuration).apply {
+                        setLocales(android.os.LocaleList.forLanguageTags("ja"))
+                    },
+                )
+            waitFor(japanese.getString(app.hannun.feature.settings.R.string.settings_reset_done))
+        }
+    }
+
+    private fun showLocalized(
+        root: AppContainer,
+        language: androidx.compose.runtime.State<String>,
+    ) {
+        compose.setContent {
+            val localized =
+                remember(language.value) {
+                    val configuration = android.content.res.Configuration(compose.activity.resources.configuration)
+                    configuration.setLocales(android.os.LocaleList.forLanguageTags(language.value))
+                    compose.activity.createConfigurationContext(configuration)
+                }
+            CompositionLocalProvider(
+                LocalContext provides localized,
+                LocalConfiguration provides localized.resources.configuration,
+                LocalResources provides localized.resources,
+            ) { HannunTheme(japanese = language.value == "ja") { HannunApp(root) } }
+        }
+    }
+
+    /** Suspend real Room writes so a configuration change deterministically overlaps the operation. */
+    private fun withHeldStore(
+        root: AppContainer,
+        action: (CompletableDeferred<Unit>) -> Unit,
+    ) {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val holding =
+            scope.launch {
+                root.learningStore.transaction {
+                    entered.complete(Unit)
+                    release.await()
+                }
+            }
+        try {
+            compose.waitUntil(15_000) { entered.isCompleted }
+            action(release)
+        } finally {
+            release.complete(Unit)
+            scope.cancel()
+            compose.waitUntil(5_000) { holding.isCompleted }
+        }
     }
 
     @Test

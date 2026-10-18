@@ -270,7 +270,7 @@ private fun SettingsRoute(
                 }
             }
         }
-    val model: SettingsViewModel = viewModel(key = "settings-${language.tag}", factory = factory)
+    val model: SettingsViewModel = viewModel(key = "settings", factory = factory)
     val state by model.state.collectAsStateWithLifecycle()
     var contact by rememberSaveable { mutableStateOf(false) }
     SettingsScreen(
@@ -317,7 +317,7 @@ private fun ResultRoute(
                 }
             }
         }
-    val model: ResultViewModel = viewModel(key = "result-${sessionId.value}-${language.tag}", factory = factory)
+    val model: ResultViewModel = viewModel(key = "result-${sessionId.value}", factory = factory)
     val state by model.state.collectAsStateWithLifecycle()
     LaunchedEffect(model, nav) {
         model.effects.collect { effect ->
@@ -356,7 +356,7 @@ private fun HomeRoute(
                 }
             }
         }
-    val model: HomeViewModel = viewModel(key = "home-${language.tag}", factory = factory)
+    val model: HomeViewModel = viewModel(key = "home", factory = factory)
     val state by model.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.accept(HomeIntent.Refresh) }
     LaunchedEffect(model, nav) {
