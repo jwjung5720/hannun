@@ -481,6 +481,21 @@ Phase 20만 2 MD(총 59 MD). 버퍼는 Phase 단위 초과를 **다음 Phase로 
 | DoD | `browser-check.cjs`의 학습 시나리오 전부가 계측 테스트로 이식·통과, HTML 대비 시각 비교 승인 |
 | 마일스톤 | **M2** |
 
+**Phase 12 실행 결과 (2026-10-18) — ✅ 구현·자동 검증 완료**
+
+| 항목 | 결과 |
+|---|---|
+| 구현 | `:feature:result` 집계·큰 숫자·복습/스킵 안내·놓친 카드 연습·조건부 Next session/Practice again·홈·Undo. 도메인 GetSessionResult가 원자적으로 유효 평가와 기존 SessionPlanner의 다음 가능 여부를 계산하며 철회 카드는 재연습에서 제외 |
+| 세션 수명 | 결과를 읽을 때는 확정하지 않는다. 홈/뒤로 가기는 FinalizeSession, 다음 세션은 StartSession에서 이전 결과를 원자적으로 확정. 실패는 Undo 권한과 기존 결과를 보존. 결과↔학습 이동에서 종료된 ViewModel을 제거하고 저장 상태 재조회 |
+| TDD·학습 루프 | 집계·미완료 거부·연습 반복 조건, 종료 중복 입력·Undo·다음 연습 원자성·저장 롤백을 검증. 네이티브 E2E-01 10장 혼합 집계, E2E-02 평가→Undo→재평가→이탈→이어하기, E2E-03 결과 Undo→재완료→홈, UI-24 뒤로 확정·Practice again, 놓친 카드 연습→다음 날 복습. 기존 온보딩·음성·확대·오류·작은 화면 시나리오 유지 |
+| 시각 | 격리된 HTML 결과 미리보기를 같은 실제 3장 결과 상태로 정규화하여 캡처(원본 소스 수정 없음). 네이티브 기준 이미지 직접 확인, HTML 평균 RGB 오차 3.614%·제목 위치 차 0.188dp. 기본 빌드는 기준을 갱신하지 않음 |
+| 1차 커밋 | `9ae7876` Build session results and complete the native learning loop |
+| 코드 리뷰·수정 | 실패한 종료 액션의 재시도가 조회만 수행하는 문제, 외부 Undo 후 오래된 집계 잔류, 만료된 Undo를 저장 오류로 표시하는 문제를 3개 Red 테스트로 재현·수정. 추가로 Undo/새 연습 실패 후 재시도·중복 입력 방지 검증 |
+| 수정 커밋 | `83f80b0` Retry failed result actions and discard stale result state |
+| 최종 검증 | 별도 ktlintFormat 후 ./gradlew build 성공. Android 357개 실패 0, 기존 Python 2개 기준 유지, LearnReducer 184/184 분기 통과. debug/release APK·구조·린트·기존/결과 시각 기준 통과 |
+| 실기기 게이트 | 위 E2E는 Robolectric 네이티브 렌더링과 실제 Room으로 실행했다. 연결 기기가 없어 GMD/실기기 계측·프로세스 강제 종료·GPU/음성 성능은 완료로 표시하지 않으며 Phase 17~18·출시 게이트에서 유지. 완료 분석 이벤트 실제 배선은 계획대로 Phase 18에서 연결 |
+| 다음 범위 | Phase 13 설정·개인정보·진도 초기화·분석 동의 게이트·디버그 도구 |
+
 ### Phase 13 — 설정·개인정보·디버그 도구 (3 MD)
 
 | 항목 | 내용 |
