@@ -608,6 +608,16 @@ Phase 20만 2 MD(총 59 MD). 버퍼는 Phase 단위 초과를 **다음 Phase로 
 | 산출물 | 접근 가능하고 복원력 있는 앱 |
 | DoD | TalkBack으로 전체 흐름 조작 가능, 손상 DB에서 진도를 지우지 않음 |
 
+#### Phase 17 실행 결과 (2026-10-19)
+
+| 항목 | 결과 |
+|---|---|
+| 접근성 | 카드 Again/Got it 커스텀 액션·저장 중 비활성, 헤더→카드→답 띠→하단 순서 그룹, 한국어 AnnotatedString ko 로케일. 기존 대비·48dp 공통 버튼·키보드·확대 포커스 복귀·200%/RTL/구성 복원 검증 재사용. docs/accessibility-review.md에 자동/수동 범위 구분 |
+| 복원력 | 손상 DB가 기본 SQLite 처리기에 의해 자동 삭제·재생성되는 현상을 Red 재현. PreservingOpenHelperFactory가 파일을 보존하고 오류로 중단(ADR-30). 실제 손상 바이트·미지원 버전 행 보존 테스트, S00 재시도·문의 UI 추가. 기존 세션 복원·중복 평가 방지·사진 확대 복원 회귀 유지 |
+| 커밋·리뷰 | 1차 `b122c17`. 리뷰에서 답 띠 고정 4초 제한을 확인해 접근성 권장 시간 주입 테스트 Red→Green, 시스템 calculateRecommendedTimeoutMillis 적용. 수정 `fed8bc3`. 이미지 비동기 콜백에 의존하던 기존 재시도 테스트도 사용자 행동 기준으로 보완 |
+| 최종 검증 | 별도 ktlintFormat 후 전체 build 성공, Android/JVM **541개 실패·건너뜀 0**, Python 기존 2개 기준 유지, LearnReducer 184/184·다국어/스냅샷/릴리스 게이트 통과 |
+| 실제 게이트 | 연결 기기 없음. 실제 TalkBack 전체 흐름·한국어 발음·시스템 큰 글꼴·OS 강제 종료는 미실시이며 출시 게이트로 유지. Phase 18로 계속 진행 |
+
 ### Phase 18 — 성능·보안·분석 이벤트 (3 MD)
 
 | 항목 | 내용 |
