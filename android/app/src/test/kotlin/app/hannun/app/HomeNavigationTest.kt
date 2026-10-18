@@ -8,12 +8,18 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.Lifecycle
 import app.hannun.core.data.content.AssetPackSource
 import app.hannun.core.data.content.PackSource
 import app.hannun.core.data.content.PackValidator
 import app.hannun.core.designsystem.HannunTheme
+import app.hannun.core.domain.model.AudioClip
+import app.hannun.core.domain.model.AudioState
+import app.hannun.core.domain.model.AudioStatus
 import app.hannun.core.domain.model.SessionStatus
+import app.hannun.core.domain.port.AudioPlayer
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Rule
@@ -29,6 +35,71 @@ import java.security.MessageDigest
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun `AUD-03 backgrounding stops audio and UI-18 leaving releases the native player`() {
+        val audio = RecordingAudio()
+        val root = AppContainer(compose.activity, testPublishedSource(), audioFactory = { audio })
+        runBlocking { root.settings.update { it.copy(onboarded = true) } }
+        compose.setContent { HannunTheme { HannunApp(root) } }
+        waitFor("Start learning")
+        compose.onNodeWithText("Start learning").performScrollTo().performClick()
+        waitFor("1 / 10")
+        compose.onNodeWithContentDescription("Listen").performClick()
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        audio.state.value.status shouldBe AudioStatus.IDLE
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        waitFor("1 / 10")
+        audio.state.value.status shouldBe AudioStatus.IDLE
+        compose.onNodeWithContentDescription("Listen").performClick()
+        compose.onNodeWithContentDescription("Save and leave session").performClick()
+        waitFor("Save and leave?")
+        audio.state.value.status shouldBe AudioStatus.IDLE
+        compose.onNodeWithText("Save & leave").performClick()
+        waitFor("Pick up where you left off.")
+        compose.waitForIdle()
+        audio.closed shouldBe 1
+    }
+
+    @Test
+    fun `AUD-02 learning playback stops on rating and exposes a stop control while playing`() {
+        val audio = RecordingAudio()
+        val root = AppContainer(compose.activity, testPublishedSource(), audioFactory = { audio })
+        runBlocking { root.settings.update { it.copy(onboarded = true) } }
+        compose.setContent { HannunTheme { HannunApp(root) } }
+        waitFor("Start learning")
+        compose.onNodeWithText("Start learning").performScrollTo().performClick()
+        waitFor("1 / 10")
+        compose.onNodeWithContentDescription("Listen").performClick()
+        compose.onNodeWithContentDescription("Stop audio").performClick()
+        audio.state.value.status shouldBe AudioStatus.IDLE
+        compose.onNodeWithContentDescription("Listen").performClick()
+        compose.onNodeWithText("Got it").performClick()
+        audio.state.value.status shouldBe AudioStatus.IDLE
+        audio.played.size shouldBe 2
+    }
+
+    private class RecordingAudio : AudioPlayer {
+        override val state = MutableStateFlow(AudioState())
+        val played = mutableListOf<AudioClip>()
+        var closed = 0
+
+        override fun play(clip: AudioClip) {
+            played += clip
+            state.value = AudioState(AudioStatus.PLAYING, clip.cardId)
+        }
+
+        override fun stop() {
+            state.value = AudioState()
+        }
+
+        override suspend fun prefetch(clip: AudioClip) {}
+
+        override fun close() {
+            closed++
+            stop()
+        }
+    }
 
     @Test
     fun `UI-07 the last answer toast survives navigation to the result screen`() {

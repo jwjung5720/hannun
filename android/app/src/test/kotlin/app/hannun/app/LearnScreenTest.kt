@@ -1,14 +1,19 @@
 package app.hannun.app
 
+import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
@@ -18,21 +23,28 @@ import androidx.compose.ui.test.moveBy
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import app.hannun.core.designsystem.HannunTheme
+import app.hannun.core.domain.model.AudioState
+import app.hannun.core.domain.model.AudioStatus
 import app.hannun.core.domain.model.CardId
 import app.hannun.core.domain.model.Category
 import app.hannun.core.domain.model.Rating
 import app.hannun.core.domain.rules.SessionRules
 import app.hannun.core.testing.aSession
+import app.hannun.feature.learn.AnswerStrip
 import app.hannun.feature.learn.CardUi
 import app.hannun.feature.learn.CommitSource
+import app.hannun.feature.learn.LearnEffect
 import app.hannun.feature.learn.LearnIntent
 import app.hannun.feature.learn.LearnPhase
 import app.hannun.feature.learn.LearnReducer
@@ -42,12 +54,14 @@ import app.hannun.feature.learn.OperationKind
 import app.hannun.feature.learn.PendingOperation
 import coil3.ImageLoader
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "en-w360dp-h800dp-mdpi")
@@ -61,6 +75,125 @@ class LearnScreenTest {
             "c",
         ).map { CardUi(CardId(it), Category.DAILY, "표지$it", "secret meaning $it", "$it.webp", "$it.ogg") }
     private val initial = LearnReducer(cards).initial(SessionRules.view(aSession(cardIds = listOf("a", "b", "c")), emptyList())).state
+
+    @Test
+    @Config(sdk = [35], qualifiers = "en-w360dp-h640dp-mdpi")
+    fun `UI-27 a long previous answer at double font size keeps both rating actions and audio visible`() {
+        val previous = cards[1].copy(meaning = "A very long explanation of the previous sign that needs to be truncated")
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                HannunTheme {
+                    LearnScreen(
+                        initial.copy(strip = AnswerStrip(previous, Rating.GOT_IT, 6)),
+                        {},
+                        ImageLoader.Builder(LocalContext.current).build(),
+                        { app.hannun.feature.home.R.drawable.home_cover },
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Again").assertIsDisplayed()
+        compose.onNodeWithText("Got it").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Listen to the previous sign").assertIsDisplayed()
+        compose.onNodeWithText(previous.meaning, substring = true).assertIsDisplayed()
+        val categories = compose.onAllNodes(hasText("Everyday needs"), useUnmergedTree = true)
+        categories.fetchSemanticsNodes().isNotEmpty() shouldBe true
+        repeat(categories.fetchSemanticsNodes().size) { index ->
+            if (categories[index].getUnclippedBoundsInRoot().top.value < 60f) {
+                val layouts = mutableListOf<TextLayoutResult>()
+                categories[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                layouts.single().hasVisualOverflow shouldBe false
+            }
+        }
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        val output = File(requireNotNull(System.getProperty("hannun.snapshotOutput")), "learn-answer-large.png")
+        output.parentFile!!.mkdirs()
+        output.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun `UI-26 reduced motion removes an expired answer without waiting for an animated size transition`() {
+        val state = mutableStateOf(initial.copy(motion = MotionMode.REDUCED, strip = AnswerStrip(cards[1], Rating.GOT_IT, 5)))
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            HannunTheme {
+                LearnScreen(
+                    state.value,
+                    {},
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                )
+            }
+        }
+        compose.onNodeWithText("secret meaning b").assertIsDisplayed()
+        compose.runOnIdle {
+            state.value = state.value.copy(strip = null)
+            androidx.compose.runtime.snapshots.Snapshot
+                .sendApplyNotifications()
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeByFrame()
+        compose.waitUntil(1_000) { compose.onAllNodes(hasText("secret meaning b")).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("secret meaning b").assertDoesNotExist()
+    }
+
+    @Test
+    fun `UI-13 the example dialog contains the previous cards Korean phrase and localized meaning`() {
+        val previous = cards[1].copy(phraseKorean = "이쪽으로 와 주세요.", phraseText = "This way, please.")
+        compose.setContent {
+            HannunTheme {
+                LearnScreen(
+                    initial.copy(strip = AnswerStrip(previous, Rating.GOT_IT, 3)),
+                    {},
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                    effects = flowOf(LearnEffect.OpenPhrase(previous.id)),
+                )
+            }
+        }
+        compose.onNodeWithText("Use it out there").assertIsDisplayed()
+        compose.onNodeWithText("이쪽으로 와 주세요.").assertIsDisplayed()
+        compose.onNodeWithText("This way, please.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `AUD-04 an audio failure explains retry while keeping rating available`() {
+        compose.setContent {
+            HannunTheme {
+                LearnScreen(
+                    initial,
+                    {},
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                    audio = AudioState(AudioStatus.ERROR, cards[0].id),
+                )
+            }
+        }
+        compose.onNodeWithText("The audio could not play. Try again.").assertIsDisplayed()
+        compose.onNodeWithText("Got it").performClick()
+    }
+
+    @Test
+    fun `UI-12 and 13 previous answer has independent audio and example actions without blocking the next card`() {
+        var last: LearnIntent? = null
+        compose.setContent {
+            HannunTheme {
+                LearnScreen(
+                    initial.copy(strip = AnswerStrip(cards[1], Rating.AGAIN, 8)),
+                    { last = it },
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                )
+            }
+        }
+        compose.onNodeWithText("secret meaning b").assertIsDisplayed().performClick()
+        last shouldBe LearnIntent.StripPhraseClicked
+        compose.onNodeWithContentDescription("Listen to the previous sign").performClick()
+        last shouldBe LearnIntent.StripListenClicked
+        compose.onNodeWithText("Got it").performClick()
+        last shouldBe LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON)
+    }
 
     @Test
     fun `image recovery controls are disabled while a skip is being saved`() {

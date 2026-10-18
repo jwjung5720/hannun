@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 
-internal enum class LearnSymbol { CLOSE, UNDO, MORE, SOUND, ZOOM, CHECK }
+internal enum class LearnSymbol { CLOSE, UNDO, MORE, SOUND, ZOOM, CHECK, STOP }
 
 @Composable
 internal fun LearnIcon(
@@ -35,6 +35,12 @@ internal fun LearnIcon(
             y2: Float,
         ) = drawLine(color, point(x1, y1), point(x2, y2), 1.7f * factor, StrokeCap.Round)
         when (symbol) {
+            LearnSymbol.STOP -> {
+                line(6f, 6f, 18f, 6f)
+                line(18f, 6f, 18f, 18f)
+                line(18f, 18f, 6f, 18f)
+                line(6f, 18f, 6f, 6f)
+            }
             LearnSymbol.CLOSE -> {
                 line(6f, 6f, 18f, 18f)
                 line(6f, 18f, 18f, 6f)

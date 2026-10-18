@@ -1,6 +1,7 @@
 package app.hannun.app
 
 import android.content.Context
+import app.hannun.core.audio.createSpeechAudioPlayer
 import app.hannun.core.data.LearningDatabase
 import app.hannun.core.data.RoomLearningStore
 import app.hannun.core.data.SettingsStore
@@ -11,6 +12,7 @@ import app.hannun.core.data.content.PackSource
 import app.hannun.core.data.content.PackValidator
 import app.hannun.core.domain.CurrentTime
 import app.hannun.core.domain.port.AppDispatchers
+import app.hannun.core.domain.port.AudioPlayer
 import app.hannun.core.domain.port.ContentRepository
 import app.hannun.core.domain.port.IdGenerator
 import app.hannun.core.domain.port.LearningStore
@@ -35,6 +37,7 @@ class AppContainer(
     val idGenerator: IdGenerator = UuidIdGenerator(),
     val dispatchers: AppDispatchers = DefaultAppDispatchers(),
     val logger: Logger = NoopLogger,
+    private val audioFactory: (() -> AudioPlayer)? = null,
 ) {
     val currentTime: CurrentTime = CurrentTime(clock)
 
@@ -69,6 +72,8 @@ class AppContainer(
     }
 
     fun imageModel(path: String): String = "file:///android_asset/content/base/$path"
+
+    fun createAudioPlayer(): AudioPlayer = audioFactory?.invoke() ?: createSpeechAudioPlayer(requireNotNull(context), dispatchers.io)
 
     suspend fun resetProgress() = roomStore.resetProgress()
 }

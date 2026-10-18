@@ -146,6 +146,7 @@ class ArchitectureRulesTest {
                 "core/domain/src/test",
                 "core/testing/src",
                 "core/data/src/test",
+                "core/audio/src/test",
                 "core/designsystem/src/test",
                 "feature/onboarding/src/test",
                 "feature[redacted]test",

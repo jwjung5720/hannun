@@ -41,6 +41,8 @@ import app.hannun.core.designsystem.HannunSpacing
 import app.hannun.core.designsystem.HannunTextButton
 import app.hannun.core.designsystem.HannunToastHost
 import app.hannun.core.designsystem.LocalHannunPalette
+import app.hannun.core.domain.model.AudioClip
+import app.hannun.core.domain.model.AudioStatus
 import app.hannun.core.domain.model.SessionId
 import app.hannun.core.domain.rules.SessionPlanner
 import app.hannun.core.domain.usecase.GetHomeSummary
@@ -54,6 +56,7 @@ import app.hannun.core.domain.usecase.UndoRating
 import app.hannun.feature.home.HomeIntent
 import app.hannun.feature.home.HomeScreen
 import app.hannun.feature.home.HomeViewModel
+import app.hannun.feature.learn.LearnEffect
 import app.hannun.feature.learn.LearnIntent
 import app.hannun.feature.learn.LearnScreen
 import app.hannun.feature.learn.LearnViewModel
@@ -178,11 +181,21 @@ private fun LearningRoute(
         }
     val model: LearnViewModel = viewModel(key = "learn-${sessionId.value}", factory = factory)
     val state by model.state.collectAsStateWithLifecycle()
+    val audioPlayer = remember(container, sessionId) { container.createAudioPlayer() }
+    val audio by audioPlayer.state.collectAsStateWithLifecycle()
+    DisposableEffect(audioPlayer) { onDispose { audioPlayer.close() } }
+    val nextCard = state.stack.firstOrNull()
+    LaunchedEffect(audioPlayer, nextCard?.id) {
+        nextCard?.let { audioPlayer.prefetch(AudioClip(it.id, it.audio)) }
+    }
     DisposableEffect(model) {
         val subscription = container.motion.observe { model.accept(LearnIntent.MotionChanged(it)) }
         onDispose { subscription.close() }
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.accept(LearnIntent.Backgrounded) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        audioPlayer.stop()
+        model.accept(LearnIntent.Backgrounded)
+    }
     LearnScreen(
         state,
         model::accept,
@@ -193,6 +206,23 @@ private fun LearningRoute(
         onHome = { nav.popBackStack("home", false) },
         onRetry = model::load,
         onGlobalMessage = onGlobalMessage,
+        audio = audio,
+        onEffect = { effect ->
+            when (effect) {
+                LearnEffect.StopAudio -> audioPlayer.stop()
+                is LearnEffect.PlayAudio -> {
+                    val current = audioPlayer.state.value
+                    if (current.cardId == effect.cardId && current.status in setOf(AudioStatus.LOADING, AudioStatus.PLAYING)) {
+                        audioPlayer.stop()
+                    } else {
+                        (listOfNotNull(state.front, state.strip?.card) + state.stack).firstOrNull { it.id == effect.cardId }?.let {
+                            audioPlayer.play(AudioClip(it.id, it.audio))
+                        }
+                    }
+                }
+                else -> Unit
+            }
+        },
     )
 }
 

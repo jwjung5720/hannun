@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,20 +55,26 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.hannun.core.designsystem.HannunArrow
 import app.hannun.core.designsystem.HannunButton
+import app.hannun.core.designsystem.HannunKorean
 import app.hannun.core.designsystem.HannunSpacing
 import app.hannun.core.designsystem.HannunTextButton
 import app.hannun.core.designsystem.HannunToastHost
 import app.hannun.core.designsystem.LocalHannunPalette
+import app.hannun.core.domain.model.AudioState
+import app.hannun.core.domain.model.AudioStatus
 import app.hannun.core.domain.model.Category
 import app.hannun.core.domain.model.Rating
 import app.hannun.core.domain.model.SessionId
@@ -88,8 +96,10 @@ fun LearnScreen(
     onEffect: (LearnEffect) -> Unit = {},
     onCardComposition: () -> Unit = {},
     onGlobalMessage: ((String) -> Unit)? = null,
+    audio: AudioState = AudioState(),
 ) {
     val palette = LocalHannunPalette.current
+    val largeFont = LocalDensity.current.fontScale >= 1.5f
     val interactive = state.phase == LearnPhase.Idle && state.operation == null && !state.loading && !state.exitRequested
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -98,6 +108,8 @@ fun LearnScreen(
     var leaveConfirmation by remember { mutableStateOf(false) }
     var nudge by remember { mutableIntStateOf(0) }
     var reload by remember { mutableIntStateOf(0) }
+    var phrase by remember { mutableStateOf<CardUi?>(null) }
+    val latestState by rememberUpdatedState(state)
     val latestIntent by rememberUpdatedState(onIntent)
     val latestHome by rememberUpdatedState(onHome)
     val latestResult by rememberUpdatedState(onResult)
@@ -121,6 +133,7 @@ fun LearnScreen(
                         latestMessage?.invoke(message) ?: scope.launch { snackbar.showSnackbar(message) }
                     }
                 LearnEffect.ConfirmLeave -> leaveConfirmation = true
+                is LearnEffect.OpenPhrase -> phrase = latestState.strip?.card?.takeIf { it.id == effect.cardId }
                 LearnEffect.NavigateHome -> latestHome()
                 is LearnEffect.NavigateToResult -> latestResult(effect.sessionId)
                 // Durable phase state drives flights/returns, including after UI recreation.
@@ -167,7 +180,7 @@ fun LearnScreen(
                         stringResource(R.string.learn_position, shown, view?.plannedCount ?: 0),
                         style = MaterialTheme.typography.titleSmall,
                     )
-                    state.front?.let {
+                    state.front?.takeIf { !largeFont }?.let {
                         Text(
                             categoryName(it.category),
                             color = palette.brandInk,
@@ -231,53 +244,82 @@ fun LearnScreen(
                             Modifier.weight(1f).fillMaxWidth(),
                         )
                     }
-                    Row(
-                        Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp).clearAndSetSemantics {
-                        },
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Surface(
-                            color = palette.primarySoft,
-                            contentColor = palette.onRatingAgain,
-                            shape = CircleShape,
-                            border = BorderStroke(1.dp, palette.ratingAgain),
+                    LearningAnswerArea(state, audio, imageLoader, imageModel, onIntent) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp).clearAndSetSemantics {
+                            },
+                            horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Row(
-                                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            Surface(
+                                color = palette.primarySoft,
+                                contentColor = palette.onRatingAgain,
+                                shape = CircleShape,
+                                border = BorderStroke(1.dp, palette.ratingAgain),
                             ) {
-                                HannunArrow(Modifier.size(14.dp), back = true, color = palette.onRatingAgain)
-                                Text(
-                                    stringResource(R.string.learn_not_sure),
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 16.5.sp),
-                                )
+                                Row(
+                                    Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    HannunArrow(Modifier.size(14.dp), back = true, color = palette.onRatingAgain)
+                                    Text(
+                                        stringResource(R.string.learn_not_sure),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 16.5.sp),
+                                    )
+                                }
                             }
-                        }
-                        Surface(
-                            color = palette.secondarySoft,
-                            contentColor = palette.onRatingKnown,
-                            shape = CircleShape,
-                            border = BorderStroke(1.dp, palette.ratingKnown),
-                        ) {
-                            Row(
-                                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            Surface(
+                                color = palette.secondarySoft,
+                                contentColor = palette.onRatingKnown,
+                                shape = CircleShape,
+                                border = BorderStroke(1.dp, palette.ratingKnown),
                             ) {
-                                Text(
-                                    stringResource(R.string.learn_know),
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 16.5.sp),
-                                )
-                                HannunArrow(Modifier.size(14.dp), color = palette.onRatingKnown)
+                                Row(
+                                    Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        stringResource(R.string.learn_know),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 16.5.sp),
+                                    )
+                                    HannunArrow(Modifier.size(14.dp), color = palette.onRatingKnown)
+                                }
                             }
                         }
                     }
                 }
-                RatingBar(interactive, !state.imageError, onIntent)
+                if (audio.status == AudioStatus.ERROR) {
+                    Text(
+                        stringResource(R.string.learn_audio_error),
+                        Modifier.padding(horizontal = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                        color = palette.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                val playing = audio.cardId == front.id && audio.status in setOf(AudioStatus.PLAYING, AudioStatus.LOADING)
+                RatingBar(interactive, !state.imageError, playing, onIntent)
             }
         }
         HannunToastHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp))
+    }
+    phrase?.let { card ->
+        AlertDialog(
+            onDismissRequest = { phrase = null },
+            title = { Text(stringResource(R.string.learn_phrase_title)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (card.context.isNotBlank()) Text(card.context)
+                    Text(
+                        card.phraseKorean,
+                        fontFamily = HannunKorean,
+                        style = MaterialTheme.typography.bodyLarge.copy(localeList = LocaleList("ko")),
+                    )
+                    Text(card.phraseText)
+                }
+            },
+            confirmButton = { HannunTextButton(stringResource(R.string.learn_phrase_close), { phrase = null }) },
+        )
     }
     if (leaveConfirmation) {
         AlertDialog(
@@ -319,6 +361,7 @@ private fun SegmentedProgress(
 private fun RatingBar(
     enabled: Boolean,
     imageReady: Boolean,
+    playing: Boolean,
     onIntent: (LearnIntent) -> Unit,
 ) {
     val palette = LocalHannunPalette.current
@@ -337,7 +380,13 @@ private fun RatingBar(
                 enabled && imageReady,
                 Modifier.weight(1f),
             ) { onIntent(LearnIntent.Commit(Rating.AGAIN, CommitSource.BUTTON)) }
-            LearningIconButton(R.string.learn_listen, LearnSymbol.SOUND, enabled && imageReady, palette.audioSoft, palette.audioInk) {
+            LearningIconButton(
+                if (playing) R.string.learn_stop else R.string.learn_listen,
+                if (playing) LearnSymbol.STOP else LearnSymbol.SOUND,
+                enabled && imageReady,
+                palette.audioSoft,
+                palette.audioInk,
+            ) {
                 onIntent(LearnIntent.ListenClicked)
             }
             RatingButton(

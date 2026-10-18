@@ -1,4 +1,11 @@
 <resources>
+    <!-- Previous answer actions; full Korean and meaning are available to screen readers. -->
+    <string name="learn_strip_listen">Listen to the previous sign</string>
+    <string name="learn_stop">Stop audio</string>
+    <string name="learn_answer_accessibility">%1$s, %2$s</string>
+    <string name="learn_audio_error">The audio could not play. Try again.</string>
+    <string name="learn_phrase_title">Use it out there</string>
+    <string name="learn_phrase_close">Got it</string>
     <!-- Learning toolbar accessibility labels. -->
     <string name="learn_close">Save and leave session</string>
     <string name="learn_undo">Undo last rating</string>
