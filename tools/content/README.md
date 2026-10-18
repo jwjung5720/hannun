@@ -24,4 +24,6 @@ python tools/content/build_pack.py android/app/src/main/assets/content/base .tmp
 
 사진은 4:3 WebP·장변 1440px 이하로 준비하고 실제 사진을 보며 `focus=[x,y,w,h]`를 조정한다. 변환기는 로컬에 검증·설치한 ffmpeg 등을 사용한다. 음성은 기존 `tools/typecast/README.md` 절차로 생성해 Ogg 파일을 준비한다. Typecast 비밀 키는 기존 환경 파일에만 두고 아카이브·로그·Git에 넣지 않는다. 이미지 형식·초점·음성·카드 스키마·로케일 필드는 최종 Android 검증기가 검사한다.
 
+기존 `android/tools/build_content_pack.py`는 초기 기본 팩의 WebP/Ogg 자산 변환용이다. 이 도구는 완성된 원본을 배포 ZIP으로 묶고 합치는 역할을 한다. 출판 카드 수에서는 모든 원본의 철회 목록을 합쳐 제외하며, null·숫자 검수자와 대소문자 충돌 경로를 거부한다. PRD의 실제 출시 기준은 100장·범주별 15장이며 `--release-count 20`은 개발 후보 확인용이다.
+
 검증 후 ZIP과 출력 설명자를 같은 배포에서 제공한다. 조회 JSON에는 `pack_version`, `schema_version=1`, `min_app_version`, 공개 HTTPS `archive_url`, `size`, `sha256`을 넣는다. 운영 주소·출시 서명·실제 검수 승인 전에는 업로드하거나 활성화하지 않는다.

@@ -71,13 +71,22 @@ def build_pack(source, output, version, *, release_count=None, min_app_version=1
         identifiers = [row["id"] for row in rows]
         if len(set(identifiers)) != len(identifiers):
             raise PackBuildError("Duplicate card identifier")
+        withdrawn = set()
+        for root in roots:
+            if (root / "manifest.json").exists():
+                entries = json.loads(read("manifest.json", 1024 * 1024, root).decode("utf-8"), object_pairs_hook=_pairs).get("withdrawn", [])
+                if not isinstance(entries, list) or not all(isinstance(entry, str) for entry in entries):
+                    raise PackBuildError("Invalid withdrawal list")
+                withdrawn.update(entries)
+        active_rows = [row for row in rows if row["id"] not in withdrawn]
         if release_count is not None:
-            if type(release_count) is not int or release_count < 1 or len(rows) != release_count:
+            if type(release_count) is not int or release_count < 1 or len(active_rows) != release_count:
                 raise PackBuildError("Release card count does not match")
-            for row in rows:
+            for row in active_rows:
                 for locale in ("en", "ja"):
                     translation = row["l10n"][locale]
-                    if translation.get("status") != "published" or not str(translation.get("reviewed_by", "")).strip():
+                    reviewer = translation.get("reviewed_by")
+                    if translation.get("status") != "published" or not isinstance(reviewer, str) or not reviewer.strip():
                         raise PackBuildError("Release requires published, human-reviewed English and Japanese")
                     date.fromisoformat(translation["reviewed_at"])
         files = {"cards.json": _json(cards)}
@@ -91,12 +100,11 @@ def build_pack(source, output, version, *, release_count=None, min_app_version=1
                     files[path] = data
         if len(files) > 1024 or sum(map(len, files.values())) > 64 * 1024 * 1024:
             raise PackBuildError("Pack size limit exceeded")
-        withdrawn = []
-        if (source / "manifest.json").exists():
-            withdrawn = json.loads(read("manifest.json", 1024 * 1024).decode("utf-8"), object_pairs_hook=_pairs).get("withdrawn", [])
+        if len({path.casefold() for path in files}) != len(files):
+            raise PackBuildError("Case-colliding archive paths")
         manifest = {
             "schema_version": 1, "pack_version": version, "min_app_version": min_app_version,
-            "locales": ["en", "ja"], "withdrawn": withdrawn,
+            "locales": ["en", "ja"], "withdrawn": sorted(withdrawn),
             "files": {path: {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()} for path, data in sorted(files.items())},
         }
         files["manifest.json"] = _json(manifest)

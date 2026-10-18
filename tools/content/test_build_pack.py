@@ -82,6 +82,44 @@ class PackBuilderTest(unittest.TestCase):
         with self.assertRaises(PackBuildError):
             build_pack(self.source, self.root / "bad.zip", "candidate-1", release_count=1)
 
+    def publish_fixture(self):
+        for translation in self.row["l10n"].values():
+            translation.update(status="published", reviewed_by="test-only-reviewer", reviewed_at="2026-10-19")
+        self.save()
+
+    def test_null_or_non_text_reviewers_never_approve_a_release(self):
+        self.publish_fixture()
+        for invalid in (None, False, 123):
+            self.row["l10n"]["en"]["reviewed_by"] = invalid
+            self.save()
+            with self.assertRaises(PackBuildError):
+                build_pack(self.source, self.root / "pack.zip", "next", release_count=1)
+
+    def test_case_colliding_paths_are_rejected_before_producing_an_uninstallable_zip(self):
+        upper = self.source / "images/SAMPLE.webp"
+        if not upper.exists():
+            upper.write_bytes((self.source / "images/sample.webp").read_bytes())
+        second = dict(self.row, id="second", image="images/SAMPLE.webp")
+        (self.source / "cards.json").write_text(json.dumps({"cards": [self.row, second]}), encoding="utf-8")
+        with self.assertRaises(PackBuildError):
+            build_pack(self.source, self.root / "pack.zip", "next")
+
+    def test_withdrawn_cards_do_not_count_as_active_release_content(self):
+        self.publish_fixture()
+        (self.source / "manifest.json").write_text(json.dumps({"withdrawn": ["sample"]}), encoding="utf-8")
+        with self.assertRaises(PackBuildError):
+            build_pack(self.source, self.root / "pack.zip", "next", release_count=1)
+
+    def test_additional_source_withdrawals_are_preserved(self):
+        additional = self.root / "additional"
+        shutil.copytree(self.source, additional)
+        (additional / "cards.json").write_text(json.dumps({"cards": [dict(self.row, id="another")]}), encoding="utf-8")
+        (additional / "manifest.json").write_text(json.dumps({"withdrawn": ["another"]}), encoding="utf-8")
+        output = self.root / "combined.zip"
+        build_pack(self.source, output, "next", additional_sources=[additional])
+        with zipfile.ZipFile(output) as archive:
+            self.assertEqual(json.loads(archive.read("manifest.json"))["withdrawn"], ["another"])
+
 
 if __name__ == "__main__":
     unittest.main()
