@@ -107,7 +107,7 @@ private fun AnswerPill(
 ) {
     val palette = LocalHannunPalette.current
     val description = stringResource(R.string.learn_answer_accessibility, strip.card.korean, strip.card.meaning)
-    val playing = audio.cardId == strip.card.id && audio.status in setOf(AudioStatus.PLAYING, AudioStatus.LOADING)
+    val playing = audio.status in setOf(AudioStatus.PLAYING, AudioStatus.LOADING)
     Surface(
         Modifier.fillMaxWidth().padding(top = 8.dp),
         color = palette.surface,

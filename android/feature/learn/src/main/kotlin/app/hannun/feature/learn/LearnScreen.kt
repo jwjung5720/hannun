@@ -297,7 +297,7 @@ fun LearnScreen(
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                val playing = audio.cardId == front.id && audio.status in setOf(AudioStatus.PLAYING, AudioStatus.LOADING)
+                val playing = audio.status in setOf(AudioStatus.PLAYING, AudioStatus.LOADING)
                 RatingBar(interactive, !state.imageError, playing, onIntent)
             }
         }

@@ -2,6 +2,7 @@ package app.hannun.app
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,6 +14,7 @@ import app.hannun.core.data.content.AssetPackSource
 import app.hannun.core.data.content.PackSource
 import app.hannun.core.data.content.PackValidator
 import app.hannun.core.designsystem.HannunTheme
+import app.hannun.core.domain.model.AppLanguage
 import app.hannun.core.domain.model.AudioClip
 import app.hannun.core.domain.model.AudioState
 import app.hannun.core.domain.model.AudioStatus
@@ -35,6 +37,48 @@ import java.security.MessageDigest
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun `listening to the previous answer makes the current audio button stop rather than replace playback`() {
+        val audio = RecordingAudio()
+        val root = AppContainer(compose.activity, testPublishedSource(), audioFactory = { audio })
+        runBlocking { root.settings.update { it.copy(onboarded = true) } }
+        compose.setContent { HannunTheme { HannunApp(root) } }
+        waitFor("Start learning")
+        compose.onNodeWithText("Start learning").performScrollTo().performClick()
+        waitFor("1 / 10")
+        compose.onNodeWithText("Got it").performClick()
+        waitFor("2 / 10")
+        compose.onNodeWithContentDescription("Listen to the previous sign").performClick()
+        val controls = compose.onAllNodes(hasContentDescription("Listen") or hasContentDescription("Stop audio"))
+        controls[controls.fetchSemanticsNodes().lastIndex].performClick()
+        audio.state.value.status shouldBe AudioStatus.IDLE
+        audio.played.size shouldBe 1
+    }
+
+    @Test
+    fun `opening the previous answer example stops its audio before showing the dialog`() {
+        val audio = RecordingAudio()
+        val root = AppContainer(compose.activity, testPublishedSource(), audioFactory = { audio })
+        runBlocking { root.settings.update { it.copy(onboarded = true) } }
+        compose.setContent { HannunTheme { HannunApp(root) } }
+        waitFor("Start learning")
+        compose.onNodeWithText("Start learning").performScrollTo().performClick()
+        waitFor("1 / 10")
+        compose.onNodeWithText("Got it").performClick()
+        waitFor("2 / 10")
+        compose.onNodeWithContentDescription("Listen to the previous sign").performClick()
+        val meaning =
+            runBlocking {
+                root.content
+                    .cards(AppLanguage.EN)
+                    .single { it.card.id == audio.played.single().cardId }
+                    .content.translation.meaning
+            }
+        compose.onNodeWithText(meaning).performClick()
+        waitFor("Use it out there")
+        audio.state.value.status shouldBe AudioStatus.IDLE
+    }
 
     @Test
     fun `AUD-03 backgrounding stops audio and UI-18 leaving releases the native player`() {

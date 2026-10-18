@@ -6,4 +6,4 @@
 
 다음 카드 프리페치는 주입된 I/O 디스패처에서 Asset 파일의 앞 4096바이트만 읽는다. 두 번째 플레이어를 만들거나 현재 재생 파일을 교체하지 않는다. 실패한 추측 읽기는 현재 재생 상태에 영향을 주지 않고 코루틴 취소는 전파한다.
 
-[Media3 공식 릴리스](https://developer.android.com/jetpack/androidx/releases/media3)에서 1.11.1을 확인했다. 실행 전에 새 Media3 아티팩트 14개의 고정 SHA-256과 Google Maven 게시 체크섬을 대조했다. 실제 기기 시작 지연 P95 ≤500ms와 통화 중단 검증은 Phase 18 실기기 게이트에서 별도로 수행한다.
+[Media3 공식 릴리스](https://developer.android.com/jetpack/androidx/releases/media3)에서 1.11.1을 확인했다. 새 Media3 아티팩트 14개와 추가 전이 의존성 10개의 고정 SHA-256을 Google Maven/Maven Central 게시 체크섬과 대조했다. 실제 기기 시작 지연 P95 ≤500ms와 통화 중단 검증은 Phase 18 실기기 게이트에서 별도로 수행한다.

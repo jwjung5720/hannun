@@ -212,7 +212,7 @@ private fun LearningRoute(
                 LearnEffect.StopAudio -> audioPlayer.stop()
                 is LearnEffect.PlayAudio -> {
                     val current = audioPlayer.state.value
-                    if (current.cardId == effect.cardId && current.status in setOf(AudioStatus.LOADING, AudioStatus.PLAYING)) {
+                    if (current.status in setOf(AudioStatus.LOADING, AudioStatus.PLAYING)) {
                         audioPlayer.stop()
                     } else {
                         (listOfNotNull(state.front, state.strip?.card) + state.stack).firstOrNull { it.id == effect.cardId }?.let {

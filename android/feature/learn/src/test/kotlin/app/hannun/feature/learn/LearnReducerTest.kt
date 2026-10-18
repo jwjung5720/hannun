@@ -214,7 +214,8 @@ class LearnReducerTest {
                     LearnIntent.FlightFinished(1),
                 ).state
         reducer.reduce(advanced, LearnIntent.StripListenClicked).effects shouldBe listOf(LearnEffect.PlayAudio(CardId("a")))
-        reducer.reduce(advanced, LearnIntent.StripPhraseClicked).effects shouldBe listOf(LearnEffect.OpenPhrase(CardId("a")))
+        reducer.reduce(advanced, LearnIntent.StripPhraseClicked).effects shouldBe
+            listOf(LearnEffect.StopAudio, LearnEffect.OpenPhrase(CardId("a")))
         val leaving = reducer.reduce(advanced, LearnIntent.LeaveConfirmed)
         leaving.state.strip shouldBe null
         leaving.effects.shouldContain(LearnEffect.CancelStripTimer)

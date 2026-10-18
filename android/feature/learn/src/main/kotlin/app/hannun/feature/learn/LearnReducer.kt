@@ -196,7 +196,7 @@ class LearnReducer(
                 state.strip?.let { LearnTransition(state, listOf(LearnEffect.PlayAudio(it.card.id))) }
                     ?: LearnTransition(state)
             LearnIntent.StripPhraseClicked ->
-                state.strip?.let { LearnTransition(state, listOf(LearnEffect.OpenPhrase(it.card.id))) }
+                state.strip?.let { LearnTransition(state, listOf(LearnEffect.StopAudio, LearnEffect.OpenPhrase(it.card.id))) }
                     ?: LearnTransition(state)
             LearnIntent.LeaveClicked -> LearnTransition(state, listOf(LearnEffect.StopAudio, LearnEffect.ConfirmLeave))
             LearnIntent.LeaveConfirmed ->

@@ -77,6 +77,22 @@ class LearnScreenTest {
     private val initial = LearnReducer(cards).initial(SessionRules.view(aSession(cardIds = listOf("a", "b", "c")), emptyList())).state
 
     @Test
+    fun `the footer keeps a stop action when the playing previous answers strip has expired`() {
+        compose.setContent {
+            HannunTheme {
+                LearnScreen(
+                    initial,
+                    {},
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                    audio = AudioState(AudioStatus.PLAYING, cards[1].id),
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Stop audio").assertIsDisplayed()
+    }
+
+    @Test
     @Config(sdk = [35], qualifiers = "en-w360dp-h640dp-mdpi")
     fun `UI-27 a long previous answer at double font size keeps both rating actions and audio visible`() {
         val previous = cards[1].copy(meaning = "A very long explanation of the previous sign that needs to be truncated")
