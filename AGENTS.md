@@ -21,10 +21,11 @@
 | 12 | 결과·세션 수명 | ✅ 구현·자동 검증(실기기 계측 대기) |
 | 13 | 설정·개인정보·디버그 도구 | ✅ |
 | 14 | 문자열 검증·영어 확정 | ✅ |
-| **15** | **일본어·글꼴·언어 전환** | **← 다음 작업** |
-| 16~20 | 갱신, 접근성, 성능, 출시 | 계획 |
+| 15 | 일본어·글꼴·언어 전환 | ✅ 구현·자동 검증(원어민·콘텐츠 서명·기기 게이트 대기) |
+| **16** | **콘텐츠 갱신** | **← 다음 작업** |
+| 17~20 | 접근성, 성능, 출시 | 계획 |
 
-- 최신 구현 커밋: `d425eed` (브랜치 `design/fullscreen-immersive-ui`). **Android/JVM 405개 + 기존 Python 2개 회귀 기준 유지**, LearnReducer 실제 분기 184/184(`./gradlew build`에서 100% 강제). Phase 4~14 실행 결과는 IMPLEMENTATION-PLAN.md 참조. 실기기 프레임·음성 지연·통화·E2E 계측은 연결 기기 없어 Phase 18 검증 항목으로 유지.
+- 최신 구현 커밋: `27f7f4d` (브랜치 `design/fullscreen-immersive-ui`). **Android/JVM 491개 실패·건너뜀 0 + 기존 Python 2개 회귀 기준 유지**, LearnReducer 실제 분기 184/184(전체 build에서 100% 강제). Phase 4~15 실행 결과는 IMPLEMENTATION-PLAN.md 참조. 실제 콘텐츠·일본어 원어민 검수와 시스템 언어 설정·프레임·음성 지연·통화·E2E의 기기 검증은 미완료 게이트다.
 - 세부 계획: [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) (Phase별 Red 테스트·작업·완료 조건, Phase 1~3 실행 결과 포함).
 
 ## 2. 기준 문서와 우선순위
@@ -32,7 +33,7 @@
 충돌하면 위가 이긴다.
 1. **HTML 프로토타입의 동작** — `design/index.html`(단독본 `HANNUN.html`). 사용자가 "CP-002 HTML"이라 부르는 것이 이것.
 2. [PRD-SRS.md](PRD-SRS.md) (v1.0, Android 기준)
-3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~23).
+3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~25).
 4. [SCREEN-SPEC.md](SCREEN-SPEC.md), [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md)
 
 ## 3. 저장소 구조
@@ -60,14 +61,15 @@ design-system/, tools/       디자인 시스템 문서, Typecast 음성 생성 
 
 ```bash
 cd android
-./gradlew ktlintFormat      # 스타일 자동 정리 (build 전에 먼저, 따로 실행)
-./gradlew build             # 컴파일 + ktlint + 단위 테스트 + 구조 규칙 + debug/release APK
+./gradlew ktlintFormat --max-workers=2 # 스타일 정리 (build 전에 따로 실행)
+./gradlew build --max-workers=2        # 전체 검사 + debug/release APK
 ./gradlew :core:domain:test # 특정 모듈만
 ```
 
 - 환경(이 PC 기준): JDK 25, **Gradle 9.8.1 wrapper**(JDK 25는 Gradle 8.x 불가), 실제 Android SDK `[redacted]`(platform 36·37.0, build-tools 36.0.0, **라이선스 수락 완료**). `ANDROID_HOME`은 이전 경로이므로 로컬 `local.properties`의 `sdk.dir`을 사용한다.
 - 경로에 한글이 있어 `android/gradle.properties`에 `android.overridePathCheck=true`가 있다(지우지 말 것).
 - Kotlin 2.4.21, AGP 9.4.1, `compileSdk=37`, `minSdk=26`, `-Werror`(경고도 빌드 실패).
+- 이 PC에서는 동시 작업 수를 제한한다. 의존성이 크게 바뀐 뒤 무제한 병렬 R8·Robolectric·lint가 Windows 프로세스 초기화 실패(0xc0000142)를 유발했다. `--max-workers=2`로 전체 검사가 통과하며 검사 범위는 동일하다(1도 가능하나 느림).
 - Git Bash에서 **큰 heredoc에 한글·백틱·따옴표가 섞이면 셸 파싱이 깨진다**. 파일은 편집기/Write 도구로 쓰고, 셸은 짧은 명령에만 쓴다.
 
 ## 5. 반드시 지킬 개발 원칙
@@ -93,10 +95,15 @@ cd android
 6. Konsist `scopeFromDirectory(path)`는 **Gradle 프로젝트 루트(`android/`) 기준 상대경로**.
 7. `ktlint`는 엄격하고 `ktlintFormat`을 `build`와 같은 호출에 섞으면 순서가 보장되지 않는다 → 따로 실행.
 8. 도메인 모델 생성자가 잘못된 값을 거부한다(`Progress`의 음수, 빈 `CardId`, 빈 카드 목록의 `Session` 등). **DB 매퍼는 예외로 앱이 죽지 않게 해당 행을 건너뛰고 로그만 남겨야 한다.**
+9. Compose/Robolectric에서 화면 제목만 보고 즉시 `runBlocking`으로 DB를 읽으면 진행 중인 메인 코루틴이 저장소 잠금을 놓지 못해 교착될 수 있다. 데이터 로딩이 끝난 행동·상태를 기다리거나 비동기 결과의 완료 플래그를 `waitUntil`로 확인한다. 전환 중에는 이전 화면도 남으므로 행동 레이블뿐 아니라 클릭 가능·활성 상태까지 선택한다.
 
-## 7. 다음 작업: Phase 15 — 일본어·글꼴·언어 전환
+## 7. 다음 작업: Phase 16 — 콘텐츠 갱신
 
-Phase 4~14의 구현·리뷰·수정·전체 빌드와 커밋을 마쳤다. 다음은 일본어 조판·앱 내 언어 전환(Android 13+ 앱별 언어·이전 버전 호환)·학습 상태 유지·카타카나 읽기 기본 ON-ja·로케일/글꼴/RTL 화면 행렬을 TDD로 구현한다. 사람 검수 없이 카드 발행·출시 준비 완료를 표시하지 않는다(ADR-22).
+Phase 4~15의 기술 구현·리뷰·수정·전체 빌드와 커밋을 마쳤다. 다음은 manifest 조회·10초 제한·다운로드·안전한 ZIP 해제·검증 후 원자적 활성화·세션이 쓰는 팩 보호·철회 카드 건너뜀·WorkManager·설정 갱신 UI를 TDD로 구현한다. 실제 배포 URL·지원 주소를 만들어 넣지 않으며, 사람 검수 없이 카드 발행·출시 준비 완료를 표시하지 않는다(ADR-22).
+
+언어 원본은 API 33+ LocaleManager와 이전 버전 AppCompat 저장소이며 DataStore는 사본이다(ADR-24). MainActivity는 AppCompatActivity/Theme.AppCompat, locale_config.xml은 en/ja만 선언한다. 홈·결과·설정·학습 ViewModel 키에 언어를 넣지 않는다. 앞의 세 화면은 동일한 카드 ID·개수만 계산하며, 학습은 표시 카탈로그만 바꾼다(ADR-25). localeReady는 저장 오류와 독립적으로 유지하고 첫 구성의 답 띠 언어까지 확인한다. 애니메이션은 취소하지 않고 이전 해설·접근성 트리만 가린다. 실패 후 늦은 콜백·저장 재시도·이전 언어 토스트·Room 쓰기 중 이동/초기화 알림의 회귀가 있다.
+
+가타카나 읽기는 일본어 기본 ON, 설정에서 저장해 끌 수 있고 영어에서는 숨긴다. note·예문·카드 전체 영어 폴백 표시·실제 텍스트 로케일을 유지한다. 일본어는 시스템 CJK/ja·0 자간·1.6 행간, 한국어 원문은 번들 글꼴/ko다. en/ja × 1.0/1.3/2.0 및 ar-XB × 2.0의 360×640 주요 8개 화면 PNG 56장이 기본 빌드에서 비교된다. 실제 일본어 검수·발행 상태는 l10n/review-status.md를 참조한다.
 
 `:core:l10n`의 verifyLocalization은 키·종류·중복·번호/형식/횟수·복수형·미번역·용어집·금지 패턴을 검사한다. 정책은 루트 l10n/에 있고 길이는 별도 경고다. test/androidTest 리소스는 제외하되 제품 변형은 검사한다. 실제 JVM 포매터 검증에 앞서 폭/정밀도를 제한한다. 전체 check 및 직접 assembleRelease에 연결되어 있다.
 
@@ -116,7 +123,7 @@ Phase 11은 확대 1~4배·구성 변경 보존·뒤로가기 우선순위·명�
 
 홈은 실제 세션을 저장하고 `learn/{sessionId}`의 실제 카드 화면으로 이동한다. 마지막 답 토스트는 내비게이션 밖 호스트가 소유해 결과 이동 후에도 남는다. `ResumeSession`의 `availableCardIds`를 제공하면 철회 카드가 있는 세션의 재개를 도메인에서 거부한다.
 
-실제 영·일 콘텐츠는 사람 검수 기록이 없어 `draft`이며 학습 카드가 0장이다(ADR-22). 실제 검수자·날짜를 꾸며 발행하지 않고, 다른 구현은 Phase 15까지 계속 진행한다. 테스트용 검수 정보는 테스트 메모리에만 둔다.
+실제 영·일 콘텐츠는 사람 검수 기록이 없어 `draft`이며 학습 카드가 0장이다(ADR-22). 실제 검수자·날짜를 꾸며 발행하지 않고 후속 기술 구현을 계속 진행한다. 테스트용 검수 정보는 테스트 메모리에만 둔다.
 
 Compose UI 테스트는 경고가 없는 `androidx.compose.ui.test.junit4.v2` API를 사용한다. 스냅샷은 기본 빌드에서 갱신하지 않는다. PowerShell 속성은 `'-Phannun.updateSnapshots=true'`처럼 인용하고, 명시적 갱신 후 이미지를 확인한다. HTML 기준과 허용 오차는 디자인 시스템·홈 README를 따른다.
 
