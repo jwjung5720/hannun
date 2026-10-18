@@ -28,6 +28,18 @@ import java.util.zip.ZipOutputStream
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class InstalledPackStoreTest {
     @Test
+    fun `a reserved active version cannot replace the pointer with a directory`(): Unit =
+        runBlocking {
+            val installer = store()
+            val zip = archive("active")
+            org.junit.Assert.assertThrows(
+                IllegalArgumentException::class.java,
+            ) { runBlocking { installer.install(zip, descriptor(zip, "active")) } }
+            installer.active().pack.version shouldBe "base-1"
+            File(root, "active").exists() shouldBe false
+        }
+
+    @Test
     fun `recovery validates the active pointer before deleting any older pack`(): Unit =
         runBlocking {
             val store = store()

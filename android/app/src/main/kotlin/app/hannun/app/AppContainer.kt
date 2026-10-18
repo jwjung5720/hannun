@@ -87,6 +87,8 @@ class AppContainer(
     suspend fun prepareContent() =
         initialization.withLock {
             if (!initialized) {
+                app.hannun.core.domain.usecase
+                    .RecoverSessions(learningStore, currentTime)(packs.presentVersions())
                 val protected = learningStore.transaction { tx -> setOfNotNull(tx.openSession()?.packVersion) }
                 packs.recover(protected)
                 packs.active()

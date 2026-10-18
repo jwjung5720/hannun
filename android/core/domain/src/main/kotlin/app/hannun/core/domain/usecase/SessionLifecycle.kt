@@ -222,13 +222,19 @@ class RecoverSessions(
     private val store: LearningStore,
     private val time: CurrentTime,
 ) {
-    suspend operator fun invoke() {
+    suspend operator fun invoke(availablePackVersions: Set<String>? = null) {
         store.transaction { tx ->
-            val open = tx.openSession() ?: return@transaction
+            val original = tx.openSession() ?: return@transaction
+            val open =
+                if (availablePackVersions != null && original.packVersion !in availablePackVersions) {
+                    SessionRules.reconcileAvailability(original, tx.events(original.id), emptySet())
+                } else {
+                    original
+                }
             when (open.status) {
                 SessionStatus.RESULT_PENDING ->
                     tx.saveSession(open.copy(status = SessionStatus.COMPLETED, undoableEventId = null, completedAt = time.now()))
-                else -> if (open.undoableEventId != null) tx.saveSession(open.copy(undoableEventId = null))
+                else -> if (open != original || open.undoableEventId != null) tx.saveSession(open.copy(undoableEventId = null))
             }
         }
     }

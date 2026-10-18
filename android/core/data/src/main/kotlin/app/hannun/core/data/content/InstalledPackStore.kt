@@ -50,6 +50,19 @@ class InstalledPackStore(
 
     suspend fun version(version: String): OpenedContentPack = withContext(io) { mutex.withLock { open(version) } }
 
+    /** Missing directories after backup restore differ from a present but corrupt version. */
+    suspend fun presentVersions(): Set<String> =
+        withContext(io) {
+            mutex.withLock {
+                require(!Files.isSymbolicLink(root.toPath()))
+                val children = if (root.exists()) requireNotNull(root.listFiles()) else emptyArray()
+                children.filter { it.isDirectory && validVersion(it.name) }.mapTo(HashSet()) {
+                    require(!Files.isSymbolicLink(it.toPath()))
+                    it.name
+                } + bundled().pack.version
+            }
+        }
+
     /** Call before exposing repositories/workers after cold start, never during live UI operations. */
     suspend fun recover(protectedVersions: Set<String>) =
         withContext(io) {
@@ -221,5 +234,5 @@ class InstalledPackStore(
         )
     }
 
-    private fun validVersion(version: String): Boolean = version.matches(Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,79}"))
+    private fun validVersion(version: String): Boolean = version != "active" && version.matches(Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,79}"))
 }
