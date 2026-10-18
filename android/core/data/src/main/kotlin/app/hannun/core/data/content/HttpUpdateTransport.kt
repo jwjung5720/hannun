@@ -39,12 +39,12 @@ class HttpUpdateTransport(
             val json = strictPackJson(output.toByteArray(), "update offer")
 
             fun number(name: String): Long {
-                val value = json.get(name)
+                val value = json.opt(name)
                 require(value is Int || value is Long)
                 return (value as Number).toLong()
             }
 
-            fun text(name: String): String = (json.get(name) as? String) ?: error("Invalid offer field")
+            fun text(name: String): String = requireNotNull(json.opt(name) as? String) { "Invalid offer field" }
             val schema = number("schema_version")
             val minimum = number("min_app_version")
             require(schema in 1..Int.MAX_VALUE && minimum in 1..Int.MAX_VALUE)

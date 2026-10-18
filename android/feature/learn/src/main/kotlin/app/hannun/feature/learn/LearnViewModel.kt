@@ -199,6 +199,8 @@ class LearnViewModel(
                             check(initial.state.error != LearnError.CONTENT)
                             val latest = state.value
                             val sameFront = latest.front?.id == initial.state.front?.id
+                            val retryRelevant =
+                                sameFront && (latest.retry != LearnRetry.Undo || loaded.value.session.undoableEventId != null)
                             val catalog = cards.associateBy { it.id }
                             val strip =
                                 latest.strip?.takeIf { it.card.id in available }?.let {
@@ -215,8 +217,11 @@ class LearnViewModel(
                                             strip = strip,
                                             undoAvailable = latest.undoAvailable && loaded.value.session.undoableEventId != null,
                                             imageError = sameFront && latest.imageError,
-                                            retry = latest.retry.takeIf { sameFront },
-                                            error = initial.state.error ?: latest.error.takeIf { sameFront && it != LearnError.CONTENT },
+                                            retry = latest.retry.takeIf { retryRelevant },
+                                            error =
+                                                initial.state.error ?: latest.error.takeIf {
+                                                    retryRelevant && it != LearnError.CONTENT
+                                                },
                                             localizing = refreshRequested,
                                             localeReady = true,
                                         ),

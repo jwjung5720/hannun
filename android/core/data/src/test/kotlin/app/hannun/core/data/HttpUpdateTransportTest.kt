@@ -18,6 +18,14 @@ import org.robolectric.annotation.Config
 @RunWith(ContractRunner::class)
 @Config(sdk = [35])
 class HttpUpdateTransportTest {
+    @Test
+    fun `missing or mistyped offer fields are rejected as invalid content`() {
+        listOf("{}", """{"schema_version":1,"min_app_version":1,"archive_url":false}""").forEach {
+            response = it
+            assertThrows(IllegalArgumentException::class.java) { runBlocking { transport().latest() } }
+        }
+    }
+
     @get:Rule val temporary = TemporaryFolder()
     private var response = """{"pack_version":"opaque-next","schema_version":1,"min_app_version":1,"archive_url":"https://cdn.example/pack.zip","size":3,"sha256":"${"0".repeat(
         64,

@@ -41,6 +41,34 @@ import org.junit.jupiter.api.Test
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class LearnViewModelTest {
     @Test
+    fun `withdrawing a failed undo target also clears its obsolete retry and storage error`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+            model.accept(LearnIntent.FlightFinished(model.state.value.token))
+            runCurrent()
+            faulty.failOn = FaultInjectingLearningStore.Operation.DELETE_PROGRESS
+            model.accept(LearnIntent.UndoClicked)
+            runCurrent()
+            model.state.value.retry shouldBe LearnRetry.Undo
+            faulty.failOn = null
+            activeVersion = "pack-2"
+            withdrawn = setOf(CardId("a"))
+            model.refreshContent()
+            runCurrent()
+            model.state.value.undoAvailable shouldBe false
+            model.state.value.retry shouldBe null
+            model.state.value.error shouldBe null
+            store
+                .snapshot()
+                .events
+                .single()
+                .isValid shouldBe true
+        }
+
+    @Test
     fun `E2E-06 skipping a failed photo decreases the denominator without creating a rating`(): Unit =
         runTest {
             store.transaction { it.saveSession(session) }

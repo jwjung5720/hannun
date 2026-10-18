@@ -55,7 +55,8 @@ class InstalledPackStore(
         withContext(io) {
             mutex.withLock {
                 ensureRoot()
-                val retained = protectedVersions + setOf(readPointer() ?: bundled().pack.version, bundled().pack.version)
+                val active = open(readPointer() ?: bundled().pack.version).pack.version
+                val retained = protectedVersions + setOf(active, bundled().pack.version)
                 root.listFiles().orEmpty().forEach { child ->
                     if (child.name.startsWith("_tmp-") ||
                         child.name.startsWith("_active-") ||

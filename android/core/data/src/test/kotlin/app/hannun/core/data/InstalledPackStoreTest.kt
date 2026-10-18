@@ -27,6 +27,20 @@ import java.util.zip.ZipOutputStream
 @Config(sdk = [35])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class InstalledPackStoreTest {
+    @Test
+    fun `recovery validates the active pointer before deleting any older pack`(): Unit =
+        runBlocking {
+            val store = store()
+            val previous = archive("pack-2")
+            store.install(previous, descriptor(previous, "pack-2"))
+            val latest = archive("pack-3")
+            store.install(latest, descriptor(latest, "pack-3"))
+            File(root, "active").writeText("missing-pack\n")
+            org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { runBlocking { store().recover(emptySet()) } }
+            File(root, "pack-2/manifest.json").isFile shouldBe true
+            File(root, "pack-3/manifest.json").isFile shouldBe true
+        }
+
     @get:Rule val temporary = TemporaryFolder()
     private val bundle get() = DirectoryPackSource(File(requireNotNull(System.getProperty("hannun.contentRoot"))))
     private val root get() = File(temporary.root, "packs")
