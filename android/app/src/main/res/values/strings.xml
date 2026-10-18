@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Clipboard description for a user-requested sign report. -->
+    <string name="report_clip_label">Hannun sign report</string>
     <!-- Launcher label and app bar title. Keep the Latin wordmark; do not translate. -->
     <!-- app_name / visual identifier / preserve the same artwork or ordered marker / do not translate. -->
     <string name="app_name" translatable="false">hannun.</string>

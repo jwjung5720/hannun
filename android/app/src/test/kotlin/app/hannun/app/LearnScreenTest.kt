@@ -10,14 +10,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.moveBy
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -45,9 +49,11 @@ import app.hannun.feature.learn.AnswerStrip
 import app.hannun.feature.learn.CardUi
 import app.hannun.feature.learn.CommitSource
 import app.hannun.feature.learn.LearnEffect
+import app.hannun.feature.learn.LearnError
 import app.hannun.feature.learn.LearnIntent
 import app.hannun.feature.learn.LearnPhase
 import app.hannun.feature.learn.LearnReducer
+import app.hannun.feature.learn.LearnRetry
 import app.hannun.feature.learn.LearnScreen
 import app.hannun.feature.learn.MotionMode
 import app.hannun.feature.learn.OperationKind
@@ -75,6 +81,114 @@ class LearnScreenTest {
             "c",
         ).map { CardUi(CardId(it), Category.DAILY, "표지$it", "secret meaning $it", "$it.webp", "$it.ogg") }
     private val initial = LearnReducer(cards).initial(SessionRules.view(aSession(cardIds = listOf("a", "b", "c")), emptyList())).state
+
+    @Test
+    fun `back closes zoom before requesting to leave and blocks background ratings`() {
+        val events = mutableListOf<LearnIntent>()
+        lateinit var back: androidx.activity.OnBackPressedDispatcher
+        compose.setContent {
+            back =
+                androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current!!
+                    .onBackPressedDispatcher
+            HannunTheme {
+                LearnScreen(
+                    initial,
+                    { events += it },
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                    flowOf(LearnEffect.OpenZoom(cards.first().id)),
+                )
+            }
+        }
+        compose.onNodeWithText("Again").assertIsNotEnabled()
+        compose.runOnIdle { back.onBackPressed() }
+        compose.waitForIdle()
+        compose.onNodeWithText("Look a little closer.").assertDoesNotExist()
+        events.filterIsInstance<LearnIntent.LeaveClicked>().size shouldBe 0
+    }
+
+    @Test
+    fun `UI-14 save failure exposes an explicit retry that dispatches only the original failed action`() {
+        var last: LearnIntent? = null
+        compose.setContent {
+            HannunTheme {
+                LearnScreen(
+                    initial.copy(error = LearnError.STORAGE, retry = LearnRetry.Rate(Rating.AGAIN)),
+                    { last = it },
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                )
+            }
+        }
+        compose.onNodeWithText("Try again").assertIsDisplayed().performClick()
+        last shouldBe LearnIntent.RetryFailed
+        compose.onNodeWithText("표지a").assertIsDisplayed()
+    }
+
+    @Test
+    fun `UI-25 photo zoom visibility and scale survive saved instance state restoration`() {
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            HannunTheme {
+                LearnScreen(
+                    initial,
+                    {},
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                    effects = flowOf(LearnEffect.OpenZoom(cards[0].id)),
+                )
+            }
+        }
+        compose.onNodeWithTag("learn-zoom-viewport").performTouchInput { doubleClick() }
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("Look a little closer.").assertIsDisplayed()
+        compose
+            .onNodeWithContentDescription(
+                "Photo zoom",
+            ).fetchSemanticsNode()
+            .config[SemanticsProperties.ProgressBarRangeInfo]
+            .current shouldBe
+            2f
+    }
+
+    @Test
+    fun `GES-16 zoom double tap and reset never rate a card and closing preserves its answer strip`() {
+        val intents = mutableListOf<LearnIntent>()
+        compose.setContent {
+            HannunTheme {
+                LearnScreen(
+                    initial.copy(strip = AnswerStrip(cards[1], Rating.GOT_IT, 2)),
+                    { intents += it },
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                    effects = flowOf(LearnEffect.OpenZoom(cards[0].id)),
+                )
+            }
+        }
+        compose.onNodeWithText("Look a little closer.").assertIsDisplayed()
+        compose.onNodeWithTag("learn-zoom-viewport").performTouchInput { doubleClick() }
+        compose
+            .onNodeWithContentDescription(
+                "Photo zoom",
+            ).fetchSemanticsNode()
+            .config[SemanticsProperties.ProgressBarRangeInfo]
+            .current shouldBe
+            2f
+        compose.onNodeWithTag("learn-zoom-viewport").performTouchInput { swipeLeft() }
+        intents.filterIsInstance<LearnIntent.Commit>().size shouldBe 0
+        compose.onNodeWithText("Reset").performClick()
+        compose
+            .onNodeWithContentDescription(
+                "Photo zoom",
+            ).fetchSemanticsNode()
+            .config[SemanticsProperties.ProgressBarRangeInfo]
+            .current shouldBe
+            1f
+        compose.onNodeWithContentDescription("Close photo").performClick()
+        compose.onNodeWithText("표지a").assertIsDisplayed()
+        compose.onNodeWithText("secret meaning b").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Enlarge sign photo").assertIsFocused()
+    }
 
     @Test
     fun `the footer keeps a stop action when the playing previous answers strip has expired`() {

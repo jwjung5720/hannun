@@ -160,8 +160,8 @@ private fun AnswerPill(
                 if (playing) R.string.learn_stop else R.string.learn_strip_listen,
                 if (playing) LearnSymbol.STOP else LearnSymbol.SOUND,
                 enabled,
-                palette.audioSoft,
-                palette.audioInk,
+                background = palette.audioSoft,
+                foreground = palette.audioInk,
             ) { onIntent(LearnIntent.StripListenClicked) }
         }
     }

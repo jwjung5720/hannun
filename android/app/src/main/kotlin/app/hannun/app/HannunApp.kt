@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -60,6 +61,7 @@ import app.hannun.feature.learn.LearnEffect
 import app.hannun.feature.learn.LearnIntent
 import app.hannun.feature.learn.LearnScreen
 import app.hannun.feature.learn.LearnViewModel
+import app.hannun.feature.learn.ReportContext
 import app.hannun.feature.onboarding.OnboardingScreen
 import app.hannun.feature.onboarding.OnboardingViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -182,6 +184,9 @@ private fun LearningRoute(
     val model: LearnViewModel = viewModel(key = "learn-${sessionId.value}", factory = factory)
     val state by model.state.collectAsStateWithLifecycle()
     val audioPlayer = remember(container, sessionId) { container.createAudioPlayer() }
+    val packVersion by produceState<String?>(null, container) {
+        value = container.content.version()
+    }
     val audio by audioPlayer.state.collectAsStateWithLifecycle()
     DisposableEffect(audioPlayer) { onDispose { audioPlayer.close() } }
     val nextCard = state.stack.firstOrNull()
@@ -207,6 +212,8 @@ private fun LearningRoute(
         onRetry = model::load,
         onGlobalMessage = onGlobalMessage,
         audio = audio,
+        reportContext = ReportContext(BuildConfig.VERSION_NAME, packVersion, language.tag, container.supportEmail),
+        reportActions = container.reportActions,
         onEffect = { effect ->
             when (effect) {
                 LearnEffect.StopAudio -> audioPlayer.stop()

@@ -18,6 +18,7 @@ import app.hannun.core.domain.port.IdGenerator
 import app.hannun.core.domain.port.LearningStore
 import app.hannun.core.domain.port.Logger
 import app.hannun.core.domain.port.NoopLogger
+import app.hannun.core.domain.port.ReportActions
 import coil3.ImageLoader
 import coil3.memory.MemoryCache
 import kotlinx.coroutines.CoroutineScope
@@ -38,8 +39,10 @@ class AppContainer(
     val dispatchers: AppDispatchers = DefaultAppDispatchers(),
     val logger: Logger = NoopLogger,
     private val audioFactory: (() -> AudioPlayer)? = null,
+    val supportEmail: String? = null,
 ) {
     val currentTime: CurrentTime = CurrentTime(clock)
+    val reportActions: ReportActions by lazy { AndroidReportActions(requireNotNull(context)) }
 
     // Context is unnecessary for pure JVM adapter tests. Persistence is created lazily for features.
     private val database by lazy { LearningDatabase.open(requireNotNull(context)) }

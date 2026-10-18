@@ -27,6 +27,8 @@ class DesignTokensTest {
             (contrast(colors.onRatingKnown, colors.ratingKnown) >= 4.5) shouldBe true
             (contrast(colors.audioInk, colors.audioSoft) >= 4.5) shouldBe true
             (contrast(colors.onStudyTag, colors.studyTag) >= 4.5) shouldBe true
+            (contrast(colors.onZoomSurface, colors.zoomSurface) >= 4.5) shouldBe true
+            (contrast(colors.zoomOutline, colors.zoomSurface) >= 3.0) shouldBe true
         }
     }
 

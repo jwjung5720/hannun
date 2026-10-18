@@ -27,6 +27,7 @@ data class CardUi(
     val focus: FocusRegion = FocusRegion(0.0, 0.0, 1.0, 1.0),
     val reading: String? = null,
     val note: String? = null,
+    val revision: Int = 1,
 )
 
 /** A defensive copy with no mutable collection exposed to Compose or callers. */
@@ -47,6 +48,16 @@ enum class CommitSource { SWIPE, BUTTON, KEY }
 enum class LearnError { STORAGE, CONTENT, UNAVAILABLE }
 
 enum class OperationKind { UNDO, SKIP }
+
+sealed interface LearnRetry {
+    data class Rate(
+        val direction: Rating,
+    ) : LearnRetry
+
+    data object Undo : LearnRetry
+
+    data object Skip : LearnRetry
+}
 
 data class PendingOperation(
     val kind: OperationKind,
@@ -92,9 +103,12 @@ data class LearnState(
     val operation: PendingOperation? = null,
     val token: Long = 0,
     val exitRequested: Boolean = false,
+    val retry: LearnRetry? = null,
 )
 
 sealed interface LearnIntent {
+    data object RetryFailed : LearnIntent
+
     data object CardTapped : LearnIntent
 
     data class Commit(

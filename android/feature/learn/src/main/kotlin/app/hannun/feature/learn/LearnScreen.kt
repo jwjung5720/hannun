@@ -39,7 +39,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -78,6 +80,7 @@ import app.hannun.core.domain.model.AudioStatus
 import app.hannun.core.domain.model.Category
 import app.hannun.core.domain.model.Rating
 import app.hannun.core.domain.model.SessionId
+import app.hannun.core.domain.port.ReportActions
 import coil3.ImageLoader
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -97,14 +100,19 @@ fun LearnScreen(
     onCardComposition: () -> Unit = {},
     onGlobalMessage: ((String) -> Unit)? = null,
     audio: AudioState = AudioState(),
+    reportContext: ReportContext = ReportContext(),
+    reportActions: ReportActions? = null,
 ) {
     val palette = LocalHannunPalette.current
     val largeFont = LocalDensity.current.fontScale >= 1.5f
-    val interactive = state.phase == LearnPhase.Idle && state.operation == null && !state.loading && !state.exitRequested
+    val available = state.phase == LearnPhase.Idle && state.operation == null && !state.loading && !state.exitRequested
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val resources by rememberUpdatedState(LocalResources.current)
     val focus = remember { FocusRequester() }
+    val zoomFocus = remember { FocusRequester() }
+    var zoomId by rememberSaveable { mutableStateOf<String?>(null) }
+    var reportId by rememberSaveable { mutableStateOf<String?>(null) }
     var leaveConfirmation by remember { mutableStateOf(false) }
     var nudge by remember { mutableIntStateOf(0) }
     var reload by remember { mutableIntStateOf(0) }
@@ -116,7 +124,17 @@ fun LearnScreen(
     val latestEffect by rememberUpdatedState(onEffect)
     val latestMessage by rememberUpdatedState(onGlobalMessage)
     val canLeave = state.phase == LearnPhase.Idle && state.operation == null && !state.exitRequested
-    BackHandler { if (canLeave) latestIntent(LearnIntent.LeaveClicked) }
+    val overlayOpen = zoomId != null || reportId != null || phrase != null || leaveConfirmation
+    val interactive = available && !overlayOpen
+    BackHandler {
+        when {
+            zoomId != null -> zoomId = null
+            reportId != null -> reportId = null
+            phrase != null -> phrase = null
+            leaveConfirmation -> leaveConfirmation = false
+            canLeave -> latestIntent(LearnIntent.LeaveClicked)
+        }
+    }
     LaunchedEffect(focus) { focus.requestFocus() }
     LaunchedEffect(effects, snackbar) {
         effects.collect { effect ->
@@ -132,8 +150,42 @@ fun LearnScreen(
                     resources.getString(R.string.learn_no_cards).let { message ->
                         latestMessage?.invoke(message) ?: scope.launch { snackbar.showSnackbar(message) }
                     }
-                LearnEffect.ConfirmLeave -> leaveConfirmation = true
-                is LearnEffect.OpenPhrase -> phrase = latestState.strip?.card?.takeIf { it.id == effect.cardId }
+                LearnEffect.ConfirmLeave ->
+                    if (latestState.phase == LearnPhase.Idle && latestState.operation == null) {
+                        zoomId = null
+                        reportId = null
+                        phrase = null
+                        leaveConfirmation = true
+                    }
+                is LearnEffect.OpenPhrase ->
+                    if (latestState.phase == LearnPhase.Idle && latestState.operation == null) {
+                        zoomId = null
+                        reportId = null
+                        leaveConfirmation = false
+                        phrase = latestState.strip?.card?.takeIf { it.id == effect.cardId }
+                    }
+                is LearnEffect.OpenZoom ->
+                    if (latestState.phase == LearnPhase.Idle && latestState.operation == null) {
+                        reportId = null
+                        phrase = null
+                        leaveConfirmation = false
+                        zoomId =
+                            latestState.front
+                                ?.id
+                                ?.value
+                                ?.takeIf { it == effect.cardId.value }
+                    }
+                is LearnEffect.OpenReport ->
+                    if (latestState.phase == LearnPhase.Idle && latestState.operation == null) {
+                        zoomId = null
+                        phrase = null
+                        leaveConfirmation = false
+                        reportId =
+                            latestState.front
+                                ?.id
+                                ?.value
+                                ?.takeIf { it == effect.cardId.value }
+                    }
                 LearnEffect.NavigateHome -> latestHome()
                 is LearnEffect.NavigateToResult -> latestResult(effect.sessionId)
                 // Durable phase state drives flights/returns, including after UI recreation.
@@ -172,7 +224,7 @@ fun LearnScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LearningIconButton(R.string.learn_close, LearnSymbol.CLOSE, canLeave) { onIntent(LearnIntent.LeaveClicked) }
+                LearningIconButton(R.string.learn_close, LearnSymbol.CLOSE, canLeave && !overlayOpen) { onIntent(LearnIntent.LeaveClicked) }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     val view = state.view
                     val shown = if (view == null) 0 else minOf(view.completedCount + 1, view.plannedCount)
@@ -210,7 +262,7 @@ fun LearnScreen(
                     Text(
                         stringResource(
                             when (state.error) {
-                                LearnError.STORAGE -> R.string.learn_storage_error
+                                LearnError.STORAGE -> R.string.learn_load_error
                                 LearnError.CONTENT -> R.string.learn_content_error
                                 LearnError.UNAVAILABLE -> R.string.learn_unavailable
                                 null -> R.string.learn_loading
@@ -224,12 +276,27 @@ fun LearnScreen(
                 }
             } else {
                 if (state.error == LearnError.STORAGE) {
-                    Text(
-                        stringResource(R.string.learn_storage_error),
-                        Modifier.padding(horizontal = 20.dp),
-                        color = palette.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(
+                                when (state.retry) {
+                                    LearnRetry.Undo -> R.string.learn_undo_error
+                                    LearnRetry.Skip -> R.string.learn_skip_error
+                                    else -> R.string.learn_storage_error
+                                },
+                            ),
+                            Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                            color = palette.error,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        if (state.retry != null) {
+                            HannunTextButton(
+                                stringResource(R.string.learn_retry),
+                                { onIntent(LearnIntent.RetryFailed) },
+                                enabled = interactive,
+                            )
+                        }
+                    }
                 }
                 Column(Modifier.weight(1f).fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp)) {
                     key(front.id) {
@@ -242,6 +309,8 @@ fun LearnScreen(
                             reload,
                             onCardComposition,
                             Modifier.weight(1f).fillMaxWidth(),
+                            zoomFocus,
+                            !overlayOpen,
                         )
                     }
                     LearningAnswerArea(state, audio, imageLoader, imageModel, onIntent) {
@@ -302,6 +371,18 @@ fun LearnScreen(
             }
         }
         HannunToastHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp))
+    }
+    state.front?.takeIf { it.id.value == reportId }?.let { card ->
+        ReportSheet(card, reportContext, reportActions) { reportId = null }
+    }
+    state.front?.takeIf { it.id.value == zoomId }?.let { card ->
+        PhotoZoomDialog(card, imageLoader, imageModel) {
+            zoomId = null
+            scope.launch {
+                withFrameNanos { }
+                zoomFocus.requestFocus()
+            }
+        }
     }
     phrase?.let { card ->
         AlertDialog(
@@ -384,8 +465,8 @@ private fun RatingBar(
                 if (playing) R.string.learn_stop else R.string.learn_listen,
                 if (playing) LearnSymbol.STOP else LearnSymbol.SOUND,
                 enabled && imageReady,
-                palette.audioSoft,
-                palette.audioInk,
+                background = palette.audioSoft,
+                foreground = palette.audioInk,
             ) {
                 onIntent(LearnIntent.ListenClicked)
             }
@@ -432,12 +513,13 @@ internal fun LearningIconButton(
     label: Int,
     icon: LearnSymbol,
     enabled: Boolean,
+    modifier: Modifier = Modifier,
     background: Color = Color.Transparent,
     foreground: Color = LocalHannunPalette.current.onSurface,
     onClick: () -> Unit,
 ) {
     val description = stringResource(label)
-    IconButton(onClick, Modifier.size(48.dp).background(background, CircleShape).semantics { contentDescription = description }, enabled) {
+    IconButton(onClick, modifier.size(48.dp).background(background, CircleShape).semantics { contentDescription = description }, enabled) {
         LearnIcon(icon, color = if (enabled) foreground else LocalHannunPalette.current.muted.copy(alpha = 0.38f))
     }
 }

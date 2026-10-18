@@ -1,4 +1,39 @@
 <resources>
+    <!-- Reporting opens a user-editable email only when an owner-supplied support address exists. -->
+    <string name="report_title">Report a problem</string>
+    <string name="report_intro_copy">Copy a card reference to keep the details of this problem.</string>
+    <string name="report_intro_email">Choose what needs a closer look. You can review the details in your email app.</string>
+    <string name="report_meaning">Wrong meaning</string>
+    <string name="report_korean">Wrong Korean text</string>
+    <string name="report_audio">Audio issue</string>
+    <string name="report_photo">Photo issue</string>
+    <string name="report_other">Other</string>
+    <string name="report_reference">Card reference: %1$s · r%2$d</string>
+    <string name="report_body_title">Hannun sign report</string>
+    <string name="report_pack_line">Pack: %1$s</string>
+    <string name="report_app_line">App: %1$s</string>
+    <string name="report_language_line">Language: %1$s</string>
+    <string name="report_issue_line">Issue: %1$s</string>
+    <string name="report_contact_line">Support: %1$s</string>
+    <string name="report_subject">Hannun sign report: %1$s</string>
+    <string name="report_no_email">No email app is available. Copy the address and details below.</string>
+    <string name="report_copy_fallback">Select and copy the details below.</string>
+    <string name="report_copied">Details copied.</string>
+    <string name="report_email">Create email</string>
+    <string name="report_copy">Copy details</string>
+    <string name="report_cancel">Cancel</string>
+    <!-- Persistent recovery copy distinguishes loading, undo and skip failures. -->
+    <string name="learn_load_error">Your session could not be opened. Please try again.</string>
+    <string name="learn_undo_error">That rating could not be undone. Please try again.</string>
+    <string name="learn_skip_error">This sign could not be skipped. Please try again.</string>
+    <!-- Full-screen sign photo controls; this overlay never submits a rating. -->
+    <string name="learn_zoom_title">Look a little closer.</string>
+    <string name="learn_zoom_close">Close photo</string>
+    <string name="learn_zoom_level">Photo zoom</string>
+    <string name="learn_zoom_label">Zoom</string>
+    <string name="learn_zoom_reset">Reset</string>
+    <string name="learn_zoom_hint">Pinch to zoom. Drag to move.</string>
+    <string name="learn_zoom_photo">Photo of the %1$s sign</string>
     <!-- Previous answer actions; full Korean and meaning are available to screen readers. -->
     <string name="learn_strip_listen">Listen to the previous sign</string>
     <string name="learn_stop">Stop audio</string>

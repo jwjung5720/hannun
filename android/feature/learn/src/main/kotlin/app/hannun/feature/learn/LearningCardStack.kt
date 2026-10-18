@@ -36,6 +36,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -78,11 +81,13 @@ internal fun LearningCardStack(
     reload: Int,
     onComposition: () -> Unit,
     modifier: Modifier,
+    zoomFocus: FocusRequester,
+    interactionEnabled: Boolean = true,
 ) {
     val front = state.front ?: return
     val palette = LocalHannunPalette.current
     val density = LocalDensity.current.density
-    val canRecover = state.phase == LearnPhase.Idle && state.operation == null && !state.exitRequested
+    val canRecover = interactionEnabled && state.phase == LearnPhase.Idle && state.operation == null && !state.exitRequested
     val interactive = canRecover && !state.imageError
     val latestIntent by rememberUpdatedState(onIntent)
     val offset = remember { Animatable(0f) }
@@ -296,7 +301,14 @@ internal fun LearningCardStack(
                                 style = MaterialTheme.typography.labelMedium.copy(lineHeight = 18.sp),
                             )
                         }
-                        LearningIconButton(R.string.learn_zoom, LearnSymbol.ZOOM, interactive) { onIntent(LearnIntent.ZoomClicked) }
+                        LearningIconButton(
+                            R.string.learn_zoom,
+                            LearnSymbol.ZOOM,
+                            interactive,
+                            modifier = Modifier.focusRequester(zoomFocus).focusProperties { canFocus = true },
+                        ) {
+                            onIntent(LearnIntent.ZoomClicked)
+                        }
                     }
                     Spacer(Modifier.height(2.dp))
                     Box(

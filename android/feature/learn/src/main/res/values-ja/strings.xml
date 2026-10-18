@@ -1,4 +1,39 @@
 <resources>
+    <!-- Reporting copy, Japanese native review pending. -->
+    <string name="report_title">内容の誤りを報告</string>
+    <string name="report_intro_copy">看板の情報をコピーして、問題の内容を控えられます。</string>
+    <string name="report_intro_email">気になる点を選んでください。メールアプリで内容を確認できます。</string>
+    <string name="report_meaning">意味が違う</string>
+    <string name="report_korean">韓国語の表記が違う</string>
+    <string name="report_audio">音声の問題</string>
+    <string name="report_photo">写真の問題</string>
+    <string name="report_other">その他</string>
+    <string name="report_reference">看板の参照情報：%1$s · r%2$d</string>
+    <string name="report_body_title">Hannun 看板の報告</string>
+    <string name="report_pack_line">パック：%1$s</string>
+    <string name="report_app_line">アプリ：%1$s</string>
+    <string name="report_language_line">言語：%1$s</string>
+    <string name="report_issue_line">問題：%1$s</string>
+    <string name="report_contact_line">問い合わせ先：%1$s</string>
+    <string name="report_subject">Hannun 看板の報告：%1$s</string>
+    <string name="report_no_email">メールアプリが見つかりません。下の宛先と内容をコピーできます。</string>
+    <string name="report_copy_fallback">下の内容を選択してコピーしてください。</string>
+    <string name="report_copied">情報をコピーしました。</string>
+    <string name="report_email">メールを作成</string>
+    <string name="report_copy">情報をコピー</string>
+    <string name="report_cancel">キャンセル</string>
+    <!-- Recovery messages; Japanese native review pending. -->
+    <string name="learn_load_error">学習を開けませんでした。もう一度お試しください。</string>
+    <string name="learn_undo_error">評価を取り消せませんでした。もう一度お試しください。</string>
+    <string name="learn_skip_error">この看板をスキップできませんでした。もう一度お試しください。</string>
+    <!-- Photo zoom controls. Japanese native review pending. -->
+    <string name="learn_zoom_title">写真を拡大して見てみよう</string>
+    <string name="learn_zoom_close">写真を閉じる</string>
+    <string name="learn_zoom_level">写真の拡大率</string>
+    <string name="learn_zoom_label">拡大</string>
+    <string name="learn_zoom_reset">リセット</string>
+    <string name="learn_zoom_hint">ピンチで拡大、ドラッグで移動できます。</string>
+    <string name="learn_zoom_photo">「%1$s」の看板の写真</string>
     <!-- Previous answer actions, Japanese review pending. -->
     <string name="learn_strip_listen">前の看板の発音を聞く</string>
     <string name="learn_stop">音声を止める</string>

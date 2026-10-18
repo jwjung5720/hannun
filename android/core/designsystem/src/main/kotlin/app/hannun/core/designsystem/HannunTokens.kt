@@ -32,6 +32,9 @@ data class HannunPalette(
     val studyTag: Color = Color(0xFFFFF5E0),
     val onStudyTag: Color = Color(0xFF8A5D1E),
     val studyTagBorder: Color = Color(0xFFFFDA9E),
+    val zoomSurface: Color = Color(0xFF19221E),
+    val onZoomSurface: Color = Color.White,
+    val zoomOutline: Color = Color(0xFF819487),
 )
 
 object HannunPalettes {

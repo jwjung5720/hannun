@@ -84,7 +84,11 @@ class LearnReducer(
             is LearnIntent.SaveFailed -> {
                 if (phase is LearnPhase.Committing && phase.token == intent.token && !phase.saved) {
                     return LearnTransition(
-                        state.copy(phase = LearnPhase.Returning(intent.token), error = LearnError.STORAGE),
+                        state.copy(
+                            phase = LearnPhase.Returning(intent.token),
+                            error = LearnError.STORAGE,
+                            retry = LearnRetry.Rate(phase.direction),
+                        ),
                         listOf(LearnEffect.Return(intent.token, state.motion)),
                     )
                 }
@@ -112,13 +116,25 @@ class LearnReducer(
                 }
             }
             is LearnIntent.OperationFailed -> {
-                if (state.operation?.token == intent.token) return LearnTransition(state.copy(operation = null, error = LearnError.STORAGE))
+                if (state.operation?.token == intent.token) {
+                    val retry = if (state.operation.kind == OperationKind.UNDO) LearnRetry.Undo else LearnRetry.Skip
+                    return LearnTransition(state.copy(operation = null, error = LearnError.STORAGE, retry = retry))
+                }
             }
             else -> Unit
         }
         if (phase != LearnPhase.Idle || state.operation != null || state.loading) return LearnTransition(state)
         val front = state.front
         return when (intent) {
+            LearnIntent.RetryFailed -> {
+                val action = state.retry ?: return LearnTransition(state)
+                val next = state.copy(error = null, retry = null)
+                when (action) {
+                    is LearnRetry.Rate -> reduce(next, LearnIntent.Commit(action.direction, CommitSource.BUTTON))
+                    LearnRetry.Undo -> reduce(next, LearnIntent.UndoClicked)
+                    LearnRetry.Skip -> reduce(next, LearnIntent.SkipCard)
+                }
+            }
             LearnIntent.CardTapped ->
                 if (front != null && !state.imageError) {
                     LearnTransition(state, listOf(LearnEffect.Nudge, LearnEffect.ShowHint))
@@ -129,7 +145,7 @@ class LearnReducer(
                 if (front != null && !state.imageError) {
                     val token = state.token + 1
                     LearnTransition(
-                        state.copy(phase = LearnPhase.Committing(token, intent.direction), token = token, error = null),
+                        state.copy(phase = LearnPhase.Committing(token, intent.direction), token = token, error = null, retry = null),
                         listOf(
                             LearnEffect.StopAudio,
                             LearnEffect.CommitHaptic,
@@ -144,7 +160,7 @@ class LearnReducer(
                 if (state.undoAvailable) {
                     val token = state.token + 1
                     LearnTransition(
-                        state.copy(token = token, operation = PendingOperation(OperationKind.UNDO, token), error = null),
+                        state.copy(token = token, operation = PendingOperation(OperationKind.UNDO, token), error = null, retry = null),
                         listOf(LearnEffect.StopAudio, LearnEffect.Undo(token)),
                     )
                 } else {
@@ -154,7 +170,7 @@ class LearnReducer(
                 if (front != null && state.imageError) {
                     val token = state.token + 1
                     LearnTransition(
-                        state.copy(token = token, operation = PendingOperation(OperationKind.SKIP, token), error = null),
+                        state.copy(token = token, operation = PendingOperation(OperationKind.SKIP, token), error = null, retry = null),
                         listOf(LearnEffect.StopAudio, LearnEffect.Skip(token, front.id)),
                     )
                 } else {
@@ -208,6 +224,21 @@ class LearnReducer(
         }
     }
 
+    /** Reconcile a stale screen without reusing attempt tokens or exposing an unrelated answer. */
+    fun refresh(
+        state: LearnState,
+        token: Long,
+        view: SessionView,
+    ): LearnTransition {
+        val phase = state.phase
+        if (phase !is LearnPhase.Committing || phase.token != token) return LearnTransition(state)
+        val next = initial(view, state.motion)
+        return LearnTransition(
+            next.state.copy(token = state.token),
+            listOf(LearnEffect.CancelStripTimer, LearnEffect.StopAudio) + next.effects,
+        )
+    }
+
     private fun advance(
         state: LearnState,
         outcome: RatingOutcome,
@@ -252,6 +283,7 @@ class LearnReducer(
             stack = CardQueue(upcoming),
             phase = LearnPhase.Idle,
             operation = null,
+            retry = null,
             imageError = false,
             error = if (cursor != null && front == null) LearnError.CONTENT else null,
         )

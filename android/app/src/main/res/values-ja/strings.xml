@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Clipboard description for a sign report. -->
+    <string name="report_clip_label">Hannun 看板の報告</string>
     <!-- Japanese UI localization draft / human review remains a release gate. -->
     <!-- shell_tagline / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
     <string name="shell_tagline">旅先で使える、ちょっとした韓国語。</string>

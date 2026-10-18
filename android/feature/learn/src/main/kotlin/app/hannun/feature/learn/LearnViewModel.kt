@@ -13,6 +13,7 @@ import app.hannun.core.domain.usecase.LoadError
 import app.hannun.core.domain.usecase.LoadSession
 import app.hannun.core.domain.usecase.RateCard
 import app.hannun.core.domain.usecase.RateCommand
+import app.hannun.core.domain.usecase.RateError
 import app.hannun.core.domain.usecase.SkipCard
 import app.hannun.core.domain.usecase.UndoRating
 import kotlinx.coroutines.CancellationException
@@ -109,7 +110,21 @@ class LearnViewModel(
                         try {
                             when (val result = rate(RateCommand(sessionId, effect.cardId, effect.rating, EventId(ids.newId())))) {
                                 is DomainResult.Ok -> accept(LearnIntent.SaveSucceeded(effect.token, result.value))
-                                is DomainResult.Err -> accept(LearnIntent.SaveFailed(effect.token))
+                                is DomainResult.Err -> {
+                                    if (result.error is RateError.CardMismatch) {
+                                        when (val refreshed = loadSession(sessionId)) {
+                                            is DomainResult.Ok ->
+                                                reducer?.let {
+                                                    apply(
+                                                        it.refresh(state.value, effect.token, refreshed.value),
+                                                    )
+                                                }
+                                            is DomainResult.Err -> accept(LearnIntent.SaveFailed(effect.token))
+                                        }
+                                    } else {
+                                        accept(LearnIntent.SaveFailed(effect.token))
+                                    }
+                                }
                             }
                         } catch (cancelled: CancellationException) {
                             throw cancelled
@@ -165,5 +180,6 @@ private fun LocalizedCard.toUi(): CardUi {
         card.focus,
         text.reading,
         text.note,
+        card.revision,
     )
 }

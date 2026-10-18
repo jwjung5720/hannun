@@ -26,6 +26,61 @@ class LearnReducerTest {
 
     private fun commit(state: LearnState = initial) = reducer.reduce(state, LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
 
+    @Test
+    fun `stale session refresh is token guarded preserves motion and does not restore undo or an answer strip`() {
+        val committing = commit(initial.copy(motion = MotionMode.REDUCED)).state
+        reducer.refresh(initial, 1, view).state shouldBe initial
+        reducer.refresh(committing, 0, view).state shouldBe committing
+        val refreshed = reducer.refresh(committing, 1, outcome().view)
+        refreshed.state.token shouldBe 1
+        refreshed.state.motion shouldBe MotionMode.REDUCED
+        refreshed.state.front!!.id shouldBe CardId("b")
+        refreshed.state.undoAvailable shouldBe false
+        refreshed.state.strip shouldBe null
+        refreshed.effects.shouldContain(LearnEffect.CancelStripTimer)
+        val next = commit(refreshed.state)
+        next.state.token shouldBe 2
+        reducer.reduce(next.state, LearnIntent.FlightFinished(1)).state shouldBe next.state
+    }
+
+    @Test
+    fun `retrying a failed rating preserves its direction with a fresh token and ignores old completion`() {
+        val committing = reducer.reduce(initial, LearnIntent.Commit(Rating.AGAIN, CommitSource.KEY)).state
+        val failed = reducer.reduce(committing, LearnIntent.SaveFailed(1)).state
+        reducer.reduce(failed, LearnIntent.RetryFailed).state shouldBe failed
+        val returned = reducer.reduce(failed, LearnIntent.ReturnFinished(1)).state
+        val retried = reducer.reduce(returned, LearnIntent.RetryFailed)
+        retried.effects.shouldContain(LearnEffect.Rate(2, CardId("a"), Rating.AGAIN))
+        retried.state.error shouldBe null
+        reducer.reduce(retried.state, LearnIntent.SaveSucceeded(1, outcome())).state shouldBe retried.state
+        reducer.reduce(initial, LearnIntent.RetryFailed).effects shouldBe emptyList()
+    }
+
+    @Test
+    fun `retrying a failed undo repeats undo rather than rating the current card`() {
+        val advanced =
+            reducer
+                .reduce(
+                    reducer.reduce(commit().state, LearnIntent.SaveSucceeded(1, outcome())).state,
+                    LearnIntent.FlightFinished(1),
+                ).state
+        val undoing = reducer.reduce(advanced, LearnIntent.UndoClicked).state
+        val failed = reducer.reduce(undoing, LearnIntent.OperationFailed(2)).state
+        val retried = reducer.reduce(failed, LearnIntent.RetryFailed)
+        retried.effects.shouldContain(LearnEffect.Undo(3))
+        retried.state.operation shouldBe PendingOperation(OperationKind.UNDO, 3)
+    }
+
+    @Test
+    fun `retrying a failed skip repeats skip with no rating effect`() {
+        val broken = reducer.reduce(initial, LearnIntent.ImageFailed(CardId("a"))).state
+        val skipping = reducer.reduce(broken, LearnIntent.SkipCard).state
+        val failed = reducer.reduce(skipping, LearnIntent.OperationFailed(1)).state
+        val retried = reducer.reduce(failed, LearnIntent.RetryFailed)
+        retried.effects.shouldContain(LearnEffect.Skip(2, CardId("a")))
+        retried.effects.filterIsInstance<LearnEffect.Rate>().size shouldBe 0
+    }
+
     private fun outcome(
         session: Session = this.session,
         rating: Rating = Rating.GOT_IT,

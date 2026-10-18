@@ -7,6 +7,7 @@ import app.hannun.core.domain.model.CardId
 import app.hannun.core.domain.model.CardTranslation
 import app.hannun.core.domain.model.Category
 import app.hannun.core.domain.model.ContentCard
+import app.hannun.core.domain.model.EventId
 import app.hannun.core.domain.model.FocusRegion
 import app.hannun.core.domain.model.LocalizedCard
 import app.hannun.core.domain.model.LocalizedContent
@@ -15,6 +16,7 @@ import app.hannun.core.domain.model.Rating
 import app.hannun.core.domain.port.ContentRepository
 import app.hannun.core.domain.usecase.LoadSession
 import app.hannun.core.domain.usecase.RateCard
+import app.hannun.core.domain.usecase.RateCommand
 import app.hannun.core.domain.usecase.SkipCard
 import app.hannun.core.domain.usecase.UndoRating
 import app.hannun.core.testing.FakeClock
@@ -80,6 +82,31 @@ class LearnViewModelTest {
             SequentialIdGenerator("rating"),
             scope,
         )
+
+    @Test
+    fun `a stale front reloads the committed session instead of repeatedly retrying the wrong card`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            RateCard(store, time)(RateCommand(session.id, CardId("a"), Rating.GOT_IT, EventId("external")))
+            model.accept(LearnIntent.Commit(Rating.AGAIN, CommitSource.BUTTON))
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("b")
+            model.state.value.error shouldBe null
+            model.state.value.view!!
+                .completedCount shouldBe 1
+            model.accept(LearnIntent.Commit(Rating.AGAIN, CommitSource.BUTTON))
+            model.accept(LearnIntent.FlightFinished(1))
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("b")
+            model.accept(LearnIntent.FlightFinished(2))
+            model.state.value.front!!
+                .id shouldBe CardId("c")
+            store.snapshot().events.size shouldBe 2
+        }
 
     @Test
     fun `leaving after an initial load failure navigates home exactly once`(): Unit =
