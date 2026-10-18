@@ -15,4 +15,5 @@
     <!-- Recoverable failure action / never resets data. -->
     <!-- action_retry / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
     <string name="action_retry">Try again</string>
+    <string name="startup_contact">Contact support</string>
 </resources>

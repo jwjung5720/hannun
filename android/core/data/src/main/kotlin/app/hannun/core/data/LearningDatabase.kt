@@ -42,6 +42,7 @@ abstract class LearningDatabase : RoomDatabase() {
                     Room.databaseBuilder(context.applicationContext, LearningDatabase::class.java, name)
                 }
             return builder
+                .openHelperFactory(PreservingOpenHelperFactory())
                 .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(
                     object : Callback() {

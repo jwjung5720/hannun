@@ -33,8 +33,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -115,7 +117,13 @@ private fun AnswerPill(
         border = BorderStroke(1.dp, palette.border),
         shadowElevation = 2.dp,
     ) {
-        Row(Modifier.padding(6.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.padding(6.dp).heightIn(min = 48.dp).semantics {
+                isTraversalGroup = true
+                traversalIndex = 2f
+            },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Box {
                 Surface(
                     Modifier.size(36.dp),

@@ -62,9 +62,11 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -252,14 +254,27 @@ fun LearnScreen(
             }.focusable(),
         contentAlignment = Alignment.TopCenter,
     ) {
-        Column(Modifier.widthIn(max = HannunSpacing.MaximumWidth).fillMaxSize()) {
+        Column(Modifier.widthIn(max = HannunSpacing.MaximumWidth).fillMaxSize().semantics { isTraversalGroup = true }) {
             Row(
-                Modifier.fillMaxWidth().height(HannunSpacing.Header).padding(horizontal = 12.dp),
+                Modifier.fillMaxWidth().height(HannunSpacing.Header).padding(horizontal = 12.dp).semantics {
+                    isTraversalGroup = true
+                    traversalIndex =
+                        0f
+                },
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LearningIconButton(R.string.learn_close, LearnSymbol.CLOSE, canLeave && !overlayOpen) { onIntent(LearnIntent.LeaveClicked) }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                LearningIconButton(
+                    R.string.learn_close,
+                    LearnSymbol.CLOSE,
+                    canLeave && !overlayOpen,
+                    modifier =
+                        Modifier.semantics {
+                            traversalIndex =
+                                0f
+                        },
+                ) { onIntent(LearnIntent.LeaveClicked) }
+                Column(Modifier.semantics { traversalIndex = 1f }, horizontalAlignment = Alignment.CenterHorizontally) {
                     val view = state.view
                     val shown = if (view == null) 0 else minOf(view.completedCount + 1, view.plannedCount)
                     Text(
@@ -278,6 +293,7 @@ fun LearnScreen(
                     R.string.learn_undo,
                     LearnSymbol.UNDO,
                     interactive && state.undoAvailable,
+                    modifier = Modifier.semantics { traversalIndex = 2f },
                     background = palette.surfaceLow,
                 ) {
                     onIntent(LearnIntent.UndoClicked)
@@ -425,7 +441,14 @@ fun LearnScreen(
                     )
                 }
                 val playing = audio.status in setOf(AudioStatus.PLAYING, AudioStatus.LOADING)
-                RatingBar(interactive, !state.imageError, playing, onIntent)
+                Box(
+                    Modifier.semantics {
+                        isTraversalGroup = true
+                        traversalIndex = 3f
+                    },
+                ) {
+                    RatingBar(interactive, !state.imageError, playing, onIntent)
+                }
             }
         }
         HannunToastHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp))

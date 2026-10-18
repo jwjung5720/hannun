@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
@@ -81,6 +82,54 @@ class LearnScreenTest {
             "c",
         ).map { CardUi(CardId(it), Category.DAILY, "표지$it", "secret meaning $it", "$it.webp", "$it.ogg") }
     private val initial = LearnReducer(cards).initial(SessionRules.view(aSession(cardIds = listOf("a", "b", "c")), emptyList())).state
+
+    @Test
+    fun `A11Y-02 card actions expose both ratings and disappear during a pending save`() {
+        val state = mutableStateOf(initial)
+        val events = mutableListOf<LearnIntent>()
+        compose.setContent {
+            HannunTheme {
+                LearnScreen(state.value, {
+                    events += it
+                }, ImageLoader.Builder(LocalContext.current).build(), { app.hannun.feature.home.R.drawable.home_cover })
+            }
+        }
+        val actions = compose.onNodeWithTag("learn-card").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        actions.map { it.label } shouldBe listOf("Again", "Got it")
+        compose.runOnIdle { actions.forEach { it.action() shouldBe true } }
+        events.filterIsInstance<LearnIntent.Commit>().map { it.direction } shouldBe listOf(Rating.AGAIN, Rating.GOT_IT)
+        compose.runOnIdle { state.value = initial.copy(phase = LearnPhase.Committing(1, Rating.GOT_IT)) }
+        compose
+            .onNodeWithTag("learn-card")
+            .fetchSemanticsNode()
+            .config
+            .getOrNull(SemanticsActions.CustomActions)
+            .orEmpty() shouldBe
+            emptyList()
+    }
+
+    @Test
+    fun `A11Y-01 Korean card speech carries a Korean locale without exposing the answer`() {
+        compose.setContent {
+            HannunTheme {
+                LearnScreen(
+                    initial,
+                    {},
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                )
+            }
+        }
+        val text = compose.onNodeWithTag("learn-card").fetchSemanticsNode().config[SemanticsProperties.Text]
+        text.any { line ->
+            line.spanStyles.any {
+                it.item.localeList
+                    ?.get(0)
+                    ?.language == "ko"
+            }
+        } shouldBe true
+        text.any { it.text.contains("secret meaning") } shouldBe false
+    }
 
     @Test
     fun `a language refresh cannot dispose the animation that releases a saved rating`() {
@@ -175,19 +224,19 @@ class LearnScreenTest {
 
     @Test
     fun `UI-14 save failure exposes an explicit retry that dispatches only the original failed action`() {
-        var last: LearnIntent? = null
+        val events = mutableListOf<LearnIntent>()
         compose.setContent {
             HannunTheme {
                 LearnScreen(
                     initial.copy(error = LearnError.STORAGE, retry = LearnRetry.Rate(Rating.AGAIN)),
-                    { last = it },
+                    { events += it },
                     ImageLoader.Builder(LocalContext.current).build(),
                     { app.hannun.feature.home.R.drawable.home_cover },
                 )
             }
         }
         compose.onNodeWithText("Try again").assertIsDisplayed().performClick()
-        last shouldBe LearnIntent.RetryFailed
+        events.filter { it == LearnIntent.RetryFailed || it is LearnIntent.Commit } shouldBe listOf(LearnIntent.RetryFailed)
         compose.onNodeWithText("표지a").assertIsDisplayed()
     }
 

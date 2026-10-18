@@ -82,6 +82,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun HannunApp(container: AppContainer) {
+    var startupContact by rememberSaveable { mutableStateOf(false) }
     val factory =
         remember(container) {
             viewModelFactory {
@@ -105,22 +106,33 @@ fun HannunApp(container: AppContainer) {
                     Text(stringResource(R.string.startup_loading), style = MaterialTheme.typography.bodyMedium)
                 }
             is StartupState.Failed ->
-                CenteredContent {
-                    Text(
-                        stringResource(
-                            if (current.reason ==
-                                StartupFailure.STORAGE
-                            ) {
-                                R.string.startup_storage_error
-                            } else {
-                                R.string.startup_content_error
-                            },
-                        ),
-                    )
-                    HannunButton(stringResource(R.string.action_retry), startup::retry)
-                }
+                StartupFailureContent(current.reason, startup::retry) { startupContact = true }
             else -> AppNavigation(container, state == StartupState.Home)
         }
+    }
+    if (startupContact) {
+        ContactDialog(
+            BuildConfig.VERSION_NAME,
+            null,
+            LocalConfiguration.current.resolveAppLanguage(),
+            container.supportEmail,
+            container.reportActions,
+        ) {
+            startupContact = false
+        }
+    }
+}
+
+@Composable
+internal fun StartupFailureContent(
+    reason: StartupFailure,
+    onRetry: () -> Unit,
+    onContact: () -> Unit,
+) {
+    CenteredContent {
+        Text(stringResource(if (reason == StartupFailure.STORAGE) R.string.startup_storage_error else R.string.startup_content_error))
+        HannunButton(stringResource(R.string.action_retry), onRetry)
+        HannunButton(stringResource(R.string.startup_contact), onContact)
     }
 }
 

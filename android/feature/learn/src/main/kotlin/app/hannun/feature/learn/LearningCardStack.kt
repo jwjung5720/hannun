@@ -51,12 +51,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
@@ -211,7 +216,8 @@ internal fun LearningCardStack(
                 )
             }
         }
-        val label = stringResource(R.string.learn_front_accessibility, front.korean)
+        val again = stringResource(R.string.learn_again)
+        val gotIt = stringResource(R.string.learn_got_it)
         Surface(
             Modifier
                 .fillMaxSize()
@@ -278,9 +284,21 @@ internal fun LearningCardStack(
                     scaleY = 0.94f + 0.06f * rise.value
                     translationY = (1f - rise.value) * 12f * density
                 }.semantics(mergeDescendants = true) {
-                    contentDescription = label
+                    isTraversalGroup = true
+                    traversalIndex = 1f
                     role = Role.Button
                     if (interactive) {
+                        customActions =
+                            listOf(
+                                CustomAccessibilityAction(again) {
+                                    latestIntent(LearnIntent.Commit(Rating.AGAIN, CommitSource.BUTTON))
+                                    true
+                                },
+                                CustomAccessibilityAction(gotIt) {
+                                    latestIntent(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+                                    true
+                                },
+                            )
                         onClick {
                             latestIntent(LearnIntent.CardTapped)
                             true
@@ -357,7 +375,10 @@ internal fun LearningCardStack(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            front.korean,
+                            AnnotatedString(
+                                front.korean,
+                                listOf(AnnotatedString.Range(SpanStyle(localeList = LocaleList("ko")), 0, front.korean.length)),
+                            ),
                             fontFamily = HannunKorean,
                             fontSize = 36.sp,
                             fontWeight = FontWeight.ExtraBold,

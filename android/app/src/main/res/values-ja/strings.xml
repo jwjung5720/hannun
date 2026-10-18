@@ -11,4 +11,5 @@
     <string name="startup_content_error">保存された看板を読み込めませんでした。</string>
     <!-- action_retry / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
     <string name="action_retry">もう一度試す</string>
+    <string name="startup_contact">サポートに問い合わせる</string>
 </resources>
