@@ -52,6 +52,10 @@ class LearnViewModel(
     private var language = language
     private var renderedLanguage: AppLanguage? = null
     private var localeJob: Job? = null
+    private var packVersion: String? = null
+    private var contentJob: Job? = null
+    private var refreshRequested = false
+    private var refreshGeneration = 0L
 
     init {
         load()
@@ -60,36 +64,49 @@ class LearnViewModel(
     @MainThread
     fun load() {
         if (state.value.view != null) {
-            updateLanguage(language)
+            if (refreshRequested) refreshWhenIdle() else updateLanguage(language)
             return
         }
         if (loadJob?.isActive == true) return
         mutableState.value = state.value.copy(loading = true, error = null)
         loadJob =
             scope.launch {
-                when (val loaded = loadSession(sessionId)) {
-                    is DomainResult.Err ->
-                        mutableState.value =
-                            state.value.copy(
-                                loading = false,
-                                error = if (loaded.error == LoadError.StorageFailure) LearnError.STORAGE else LearnError.UNAVAILABLE,
-                            )
-                    is DomainResult.Ok -> {
-                        try {
-                            val next = LearnReducer(loadCurrentCatalog())
-                            val initial = next.initial(loaded.value, motion = state.value.motion)
-                            if (initial.state.error == LearnError.CONTENT) {
+                try {
+                    val available =
+                        content
+                            .catalog(AppLanguage.EN)
+                            .cards
+                            .map { it.card.id }
+                            .toSet()
+                    when (val loaded = loadSession(sessionId, available)) {
+                        is DomainResult.Err ->
+                            mutableState.value =
+                                state.value.copy(
+                                    loading = false,
+                                    error = if (loaded.error == LoadError.StorageFailure) LearnError.STORAGE else LearnError.UNAVAILABLE,
+                                )
+                        is DomainResult.Ok -> {
+                            try {
+                                packVersion = loaded.value.session.packVersion
+                                val next = LearnReducer(loadCurrentCatalog())
+                                val initial = next.initial(loaded.value, motion = state.value.motion)
+                                if (initial.state.error == LearnError.CONTENT) {
+                                    mutableState.value = state.value.copy(loading = false, error = LearnError.CONTENT)
+                                } else {
+                                    reducer = next
+                                    apply(initial)
+                                }
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
                                 mutableState.value = state.value.copy(loading = false, error = LearnError.CONTENT)
-                            } else {
-                                reducer = next
-                                apply(initial)
                             }
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (_: Exception) {
-                            mutableState.value = state.value.copy(loading = false, error = LearnError.CONTENT)
                         }
                     }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    mutableState.value = state.value.copy(loading = false, error = LearnError.CONTENT)
                 }
             }
     }
@@ -100,6 +117,7 @@ class LearnViewModel(
         if (next == language && (renderedLanguage == next || localeJob?.isActive == true)) return
         language = next
         if (state.value.view == null) return
+        if (contentJob?.isActive == true) return
         localeJob?.cancel()
         mutableState.value = state.value.copy(localizing = true, localeReady = false)
         localeJob =
@@ -115,7 +133,7 @@ class LearnViewModel(
                             front = current.front?.let(::translated),
                             stack = CardQueue(current.stack.map(::translated)),
                             strip = current.strip?.let { it.copy(card = translated(it.card)) },
-                            localizing = false,
+                            localizing = refreshRequested,
                             localeReady = true,
                             error = if (current.error == LearnError.CONTENT) null else current.error,
                         )
@@ -129,12 +147,99 @@ class LearnViewModel(
                         state.value.copy(localizing = false, localeReady = false, error = state.value.error ?: LearnError.CONTENT)
                 }
             }
+        localeJob?.invokeOnCompletion { cause ->
+            if (cause == null && state.value.localeReady) scope.launch { refreshWhenIdle() }
+        }
+    }
+
+    /** Reconcile availability only after both the durable save and its animation have finished. */
+    @MainThread
+    fun refreshContent() {
+        refreshRequested = true
+        refreshGeneration++
+        refreshWhenIdle()
+    }
+
+    private fun refreshWhenIdle() {
+        val current = state.value
+        if (!refreshRequested ||
+            current.view == null ||
+            current.exitRequested ||
+            current.phase != LearnPhase.Idle ||
+            current.operation != null ||
+            localeJob?.isActive == true ||
+            contentJob?.isActive == true
+        ) {
+            return
+        }
+        val generation = refreshGeneration
+        mutableState.value = current.copy(localizing = true, localeReady = false)
+        contentJob =
+            scope.launch {
+                try {
+                    val available =
+                        content
+                            .catalog(AppLanguage.EN)
+                            .cards
+                            .map { it.card.id }
+                            .toSet()
+                    when (val loaded = loadSession(sessionId, available)) {
+                        is DomainResult.Err -> {
+                            mutableState.value =
+                                state.value.copy(
+                                    localizing = false,
+                                    error = if (loaded.error == LoadError.StorageFailure) LearnError.STORAGE else LearnError.UNAVAILABLE,
+                                )
+                        }
+                        is DomainResult.Ok -> {
+                            packVersion = loaded.value.session.packVersion
+                            val cards = loadCurrentCatalog()
+                            val next = LearnReducer(cards)
+                            val initial = next.initial(loaded.value, motion = state.value.motion)
+                            check(initial.state.error != LearnError.CONTENT)
+                            val latest = state.value
+                            val sameFront = latest.front?.id == initial.state.front?.id
+                            val catalog = cards.associateBy { it.id }
+                            val strip =
+                                latest.strip?.takeIf { it.card.id in available }?.let {
+                                    it.copy(card = requireNotNull(catalog[it.card.id]))
+                                }
+                            if (strip == null) stripJob?.cancel()
+                            refreshRequested = generation != refreshGeneration
+                            reducer = next
+                            apply(
+                                initial.copy(
+                                    state =
+                                        initial.state.copy(
+                                            token = latest.token,
+                                            strip = strip,
+                                            undoAvailable = latest.undoAvailable && loaded.value.session.undoableEventId != null,
+                                            imageError = sameFront && latest.imageError,
+                                            retry = latest.retry.takeIf { sameFront },
+                                            error = initial.state.error ?: latest.error.takeIf { sameFront && it != LearnError.CONTENT },
+                                            localizing = refreshRequested,
+                                            localeReady = true,
+                                        ),
+                                ),
+                            )
+                        }
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    renderedLanguage = null
+                    mutableState.value = state.value.copy(localizing = false, localeReady = false, error = LearnError.CONTENT)
+                }
+            }
+        contentJob?.invokeOnCompletion { cause ->
+            if (cause == null && state.value.localeReady) scope.launch { refreshWhenIdle() }
+        }
     }
 
     private suspend fun loadCurrentCatalog(): List<CardUi> {
         while (true) {
             val requested = language
-            val cards = content.cards(requested).map { it.toUi() }
+            val cards = content.catalog(requested, packVersion).cards.map { it.toUi() }
             coroutineContext.ensureActive()
             if (requested == language) {
                 renderedLanguage = requested
@@ -145,6 +250,16 @@ class LearnViewModel(
 
     @MainThread
     fun accept(intent: LearnIntent) {
+        if ((refreshRequested || state.value.localizing || !state.value.localeReady) &&
+            (
+                intent is LearnIntent.Commit ||
+                    intent == LearnIntent.UndoClicked ||
+                    intent == LearnIntent.SkipCard ||
+                    intent == LearnIntent.RetryFailed
+            )
+        ) {
+            return
+        }
         val current = reducer
         if (current == null) {
             if (intent is LearnIntent.MotionChanged) mutableState.value = state.value.copy(motion = intent.mode)
@@ -221,6 +336,7 @@ class LearnViewModel(
                 else -> uiEffects.trySend(effect)
             }
         }
+        refreshWhenIdle()
     }
 }
 

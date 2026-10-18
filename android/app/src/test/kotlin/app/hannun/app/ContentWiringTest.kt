@@ -22,6 +22,12 @@ import java.security.MessageDigest
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ContentWiringTest {
     @Test
+    fun `installed file media URIs reach the image loader without a bundled asset prefix`() {
+        val path = "file:///data/user/0/app.hannun/files/packs/update-2/photos/test.webp"
+        AppContainer().imageModel(path) shouldBe path
+    }
+
+    @Test
     fun `runtime wiring accepts missing Japanese coverage and falls back to English`(): Unit =
         runBlocking {
             val context = RuntimeEnvironment.getApplication()

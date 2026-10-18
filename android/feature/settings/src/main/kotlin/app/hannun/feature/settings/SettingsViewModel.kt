@@ -3,9 +3,11 @@ package app.hannun.feature.settings
 import androidx.lifecycle.ViewModel
 import app.hannun.core.domain.model.AppLanguage
 import app.hannun.core.domain.model.AppSettings
+import app.hannun.core.domain.model.ContentUpdateState
 import app.hannun.core.domain.port.AnalyticsTracker
 import app.hannun.core.domain.port.AppLanguageController
 import app.hannun.core.domain.port.ContentRepository
+import app.hannun.core.domain.port.ContentUpdater
 import app.hannun.core.domain.port.ProgressResetter
 import app.hannun.core.domain.port.SettingsRepository
 import kotlinx.coroutines.CancellationException
@@ -20,6 +22,8 @@ enum class SettingsNotice { RESET_DONE }
 enum class SettingsError { PREFERENCES, RESET, CONTENT }
 
 sealed interface SettingsIntent {
+    data object CheckUpdates : SettingsIntent
+
     data object RequestLanguage : SettingsIntent
 
     data object CancelLanguage : SettingsIntent
@@ -57,6 +61,7 @@ data class SettingsState(
     val error: SettingsError? = null,
     val packVersion: String? = null,
     val publishedCount: Int? = null,
+    val update: ContentUpdateState = ContentUpdateState.Idle,
 )
 
 class SettingsViewModel(
@@ -67,15 +72,25 @@ class SettingsViewModel(
     private val language: AppLanguage,
     private val scope: CoroutineScope,
     private val languageController: AppLanguageController,
+    private val updater: ContentUpdater? = null,
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow(SettingsState())
     val state: StateFlow<SettingsState> = mutableState
     private var preferencesJob: Job? = null
     private var metadataJob: Job? = null
     private var retry: SettingsIntent? = null
+    private var updateJob: Job? = null
 
     init {
         load()
+        updater?.let { updates ->
+            scope.launch {
+                updates.state.collect {
+                    mutableState.value = state.value.copy(update = it)
+                    if (it is ContentUpdateState.Updated) loadMetadata()
+                }
+            }
+        }
     }
 
     fun accept(intent: SettingsIntent) {
@@ -98,6 +113,10 @@ class SettingsViewModel(
         }
         if (state.value.loading || state.value.settings == null) return
         when (intent) {
+            SettingsIntent.CheckUpdates ->
+                if (!state.value.confirmReset && !state.value.chooseLanguage && updateJob?.isActive != true) {
+                    updateJob = scope.launch { updater?.check() }
+                }
             SettingsIntent.RequestLanguage -> if (!state.value.confirmReset) mutableState.value = state.value.copy(chooseLanguage = true)
             SettingsIntent.CancelLanguage -> mutableState.value = state.value.copy(chooseLanguage = false)
             is SettingsIntent.ChooseLanguage ->
@@ -170,12 +189,16 @@ class SettingsViewModel(
                     backgroundError(SettingsError.PREFERENCES)
                 }
             }
+        loadMetadata()
+    }
+
+    private fun loadMetadata() {
+        metadataJob?.cancel()
         metadataJob =
             scope.launch {
                 try {
-                    val version = content.version()
-                    val count = content.cards(language).size
-                    mutableState.value = state.value.copy(packVersion = version, publishedCount = count)
+                    val catalog = content.catalog(language)
+                    mutableState.value = state.value.copy(packVersion = catalog.version, publishedCount = catalog.cards.size)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {

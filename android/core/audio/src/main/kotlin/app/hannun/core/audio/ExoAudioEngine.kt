@@ -1,6 +1,7 @@
 package app.hannun.core.audio
 
 import android.content.Context
+import android.net.Uri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -11,6 +12,7 @@ import app.hannun.core.domain.model.AudioClip
 import app.hannun.core.domain.port.AudioPlayer
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /** The supplied Player is owned here and accessed only on its application looper. */
 class ExoAudioEngine(
@@ -95,12 +97,28 @@ fun createSpeechAudioPlayer(
             .setAudioAttributes(attributes, true)
             .setHandleAudioBecomingNoisy(true)
             .build()
-    return SingleAudioPlayer(ExoAudioEngine(native) { "asset:///content/base/$it" }) { path ->
+    return SingleAudioPlayer(ExoAudioEngine(native, ::speechAudioUri)) { path ->
         withContext<Unit>(io) {
-            app.assets.open("content/base/$path").use { input ->
+            val uri = Uri.parse(speechAudioUri(path))
+            val input =
+                if (uri.scheme ==
+                    "file"
+                ) {
+                    File(requireNotNull(uri.path)).inputStream()
+                } else {
+                    app.assets.open(requireNotNull(uri.path).removePrefix("/"))
+                }
+            input.use {
                 // Speculative I/O only: never prepare a second player or read the full recording.
-                input.read(ByteArray(4_096))
+                it.read(ByteArray(4_096))
             }
         }
     }
 }
+
+internal fun speechAudioUri(path: String): String =
+    when {
+        path.startsWith("file:///android_asset/") -> "asset:///" + path.removePrefix("file:///android_asset/")
+        path.startsWith("file:") -> path
+        else -> "asset:///content/base/$path"
+    }

@@ -34,13 +34,20 @@ class LoadSessionTest {
         }
 
     @Test
-    fun `resume rejects withdrawn cards before clearing undo or modifying stored progress`(): Unit =
+    fun `CNT-19 resuming a withdrawn remainder preserves evaluations and progress and reaches the result`(): Unit =
         runBlocking {
             val f = LearningFixture()
             val session = f.startOk()
             f.rateCurrent(session.id, Rating.GOT_IT)
             val before = f.store.snapshot()
-            f.resumeSession(session.id, availableCardIds = emptySet()) shouldBe DomainResult.Err(SessionError.CardsUnavailable)
-            f.store.snapshot() shouldBe before
+            val view = requireNotNull(f.resumeSession(session.id, availableCardIds = emptySet()).valueOrNull())
+            view.session.status shouldBe app.hannun.core.domain.model.SessionStatus.RESULT_PENDING
+            view.completedCount shouldBe 1
+            view.plannedCount shouldBe 1
+            view.skippedCount shouldBe session.orderedCardIds.size - 1
+            view.session.orderedCardIds shouldBe session.orderedCardIds
+            view.session.undoableEventId shouldBe null
+            f.store.snapshot().events shouldBe before.events
+            f.store.snapshot().progress shouldBe before.progress
         }
 }

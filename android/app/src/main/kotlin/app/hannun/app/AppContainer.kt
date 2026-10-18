@@ -6,11 +6,18 @@ import app.hannun.core.data.LearningDatabase
 import app.hannun.core.data.RoomLearningStore
 import app.hannun.core.data.SettingsStore
 import app.hannun.core.data.content.AssetPackSource
-import app.hannun.core.data.content.PackContentRepository
-import app.hannun.core.data.content.PackLoader
+import app.hannun.core.data.content.ContentUpdateService
+import app.hannun.core.data.content.ContentUpdateWorkerFactory
+import app.hannun.core.data.content.HttpUpdateTransport
+import app.hannun.core.data.content.InstalledContentRepository
+import app.hannun.core.data.content.InstalledPackStore
 import app.hannun.core.data.content.PackSource
 import app.hannun.core.data.content.PackValidator
+import app.hannun.core.data.content.scheduleContentUpdates
 import app.hannun.core.domain.CurrentTime
+import app.hannun.core.domain.model.AppLanguage
+import app.hannun.core.domain.model.ContentCatalog
+import app.hannun.core.domain.model.LocalizedCard
 import app.hannun.core.domain.port.AnalyticsTracker
 import app.hannun.core.domain.port.AppDispatchers
 import app.hannun.core.domain.port.AudioPlayer
@@ -27,6 +34,9 @@ import coil3.ImageLoader
 import coil3.memory.MemoryCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.io.File
 import java.time.Clock
 
 /**
@@ -44,6 +54,7 @@ class AppContainer(
     val logger: Logger = NoopLogger,
     private val audioFactory: (() -> AudioPlayer)? = null,
     val supportEmail: String? = null,
+    private val contentUpdateEndpoint: String? = null,
 ) {
     val currentTime: CurrentTime = CurrentTime(clock)
     val reportActions: ReportActions by lazy { AndroidReportActions(requireNotNull(context)) }
@@ -60,14 +71,60 @@ class AppContainer(
     val settings: SettingsStore by lazy {
         SettingsStore.open(requireNotNull(context), CoroutineScope(SupervisorJob() + dispatchers.io))
     }
+    private val packRoot by lazy { File(requireNotNull(context).applicationInfo.dataDir, "files/packs") }
+    private val packs by lazy {
+        InstalledPackStore(
+            packRoot,
+            contentSource ?: AssetPackSource(requireNotNull(context).assets),
+            PackValidator(BuildConfig.VERSION_CODE, strictLocales = false),
+            dispatchers.io,
+            idGenerator,
+        )
+    }
+    private val initialization = Mutex()
+    private var initialized = false
+
+    suspend fun prepareContent() =
+        initialization.withLock {
+            if (!initialized) {
+                val protected = learningStore.transaction { tx -> setOfNotNull(tx.openSession()?.packVersion) }
+                packs.recover(protected)
+                packs.active()
+                initialized = true
+                if (contentUpdateEndpoint != null) scheduleContentUpdates(requireNotNull(context))
+            }
+        }
+
+    val contentUpdater by lazy {
+        ContentUpdateService(
+            packs,
+            contentUpdateEndpoint?.let { HttpUpdateTransport(it) },
+            File(requireNotNull(context).applicationInfo.dataDir, "cache/content-downloads"),
+            BuildConfig.VERSION_CODE,
+            dispatchers.io,
+            idGenerator,
+        )
+    }
+    val contentWorkerFactory by lazy { ContentUpdateWorkerFactory(contentUpdater, ::prepareContent) }
     val content: ContentRepository by lazy {
-        PackContentRepository(
-            PackLoader(
-                contentSource ?: AssetPackSource(requireNotNull(context).assets),
-                PackValidator(appVersion = BuildConfig.VERSION_CODE, strictLocales = false),
-                dispatchers.io,
-            ),
-        ) { _, language -> logger.warn("ContentRepository") { "l10n_fallback locale=${language.tag}" } }
+        val repository =
+            InstalledContentRepository(packs) { _, language -> logger.warn("ContentRepository") { "l10n_fallback locale=${language.tag}" } }
+        object : ContentRepository {
+            override suspend fun version(): String {
+                prepareContent()
+                return repository.version()
+            }
+
+            override suspend fun cards(language: AppLanguage): List<LocalizedCard> = catalog(language).cards
+
+            override suspend fun catalog(
+                language: AppLanguage,
+                version: String?,
+            ): ContentCatalog {
+                prepareContent()
+                return repository.catalog(language, version)
+            }
+        }
     }
 
     val images: ImageLoader by lazy {
@@ -83,7 +140,8 @@ class AppContainer(
         DeviceMotionSettings(requireNotNull(context).contentResolver, android.os.Handler(android.os.Looper.getMainLooper()))
     }
 
-    fun imageModel(path: String): String = imageModelForBuild("file:///android_asset/content/base/$path")
+    fun imageModel(path: String): String =
+        imageModelForBuild(if (path.startsWith("file:")) path else "file:///android_asset/content/base/$path")
 
     fun createAudioPlayer(): AudioPlayer = audioFactory?.invoke() ?: createSpeechAudioPlayer(requireNotNull(context), dispatchers.io)
 

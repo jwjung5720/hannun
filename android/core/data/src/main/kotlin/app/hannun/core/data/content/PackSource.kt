@@ -1,11 +1,14 @@
 package app.hannun.core.data.content
 
 import android.content.res.AssetManager
+import android.net.Uri
 import java.io.File
 import java.io.InputStream
 import java.nio.file.Files
 
 interface PackSource {
+    fun mediaUri(path: String): String = path
+
     fun read(
         path: String,
         limit: Long,
@@ -36,6 +39,18 @@ private fun InputStream.readLimited(limit: Long): ByteArray {
 class DirectoryPackSource(
     private val root: File,
 ) : PackSource {
+    override fun mediaUri(path: String): String {
+        require(safePackPath(path)) { "Unsafe media path" }
+        val absolute = File(root, path).absolutePath.replace('\\', '/')
+        return Uri
+            .Builder()
+            .scheme("file")
+            .authority("")
+            .path(if (absolute.startsWith('/')) absolute else "/$absolute")
+            .build()
+            .toString()
+    }
+
     override fun read(
         path: String,
         limit: Long,
@@ -57,6 +72,17 @@ class AssetPackSource(
     private val assets: AssetManager,
     private val prefix: String = "content/base",
 ) : PackSource {
+    override fun mediaUri(path: String): String {
+        require(safePackPath(path)) { "Unsafe media path" }
+        return Uri
+            .Builder()
+            .scheme("file")
+            .authority("")
+            .path("/android_asset/$prefix/$path")
+            .build()
+            .toString()
+    }
+
     override fun read(
         path: String,
         limit: Long,

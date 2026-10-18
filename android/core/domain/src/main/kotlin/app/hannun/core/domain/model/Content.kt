@@ -59,3 +59,9 @@ data class LocalizedCard(
     val card: ContentCard,
     val content: LocalizedContent,
 )
+
+/** Version and cards must be read together when content can be replaced at runtime. */
+data class ContentCatalog(
+    val version: String,
+    val cards: List<LocalizedCard>,
+)

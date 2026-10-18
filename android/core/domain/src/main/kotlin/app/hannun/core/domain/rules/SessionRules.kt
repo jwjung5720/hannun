@@ -1,5 +1,6 @@
 package app.hannun.core.domain.rules
 
+import app.hannun.core.domain.model.CardId
 import app.hannun.core.domain.model.Rating
 import app.hannun.core.domain.model.RatingEvent
 import app.hannun.core.domain.model.Session
@@ -11,6 +12,21 @@ import app.hannun.core.domain.model.SessionView
  * and its rating events. Nothing here is stored, so counts cannot disagree with the events.
  */
 object SessionRules {
+    /** Withdrawals skip only unfinished cards. Stored evaluations and progress remain historical facts. */
+    fun reconcileAvailability(
+        session: Session,
+        events: List<RatingEvent>,
+        available: Set<CardId>,
+    ): Session {
+        if (!session.status.isOpen) return session
+        val valid = events.filter { it.isValid }
+        val rated = valid.mapTo(HashSet()) { it.cardId }
+        val unavailable = session.orderedCardIds.filter { it !in available && it !in rated }
+        val undo = session.undoableEventId?.takeIf { id -> valid.any { it.id == id && it.cardId in available } }
+        val adjusted = session.copy(skippedCardIds = session.skippedCardIds + unavailable, undoableEventId = undo)
+        return adjusted.copy(status = statusFor(adjusted, events))
+    }
+
     fun view(
         session: Session,
         events: List<RatingEvent>,

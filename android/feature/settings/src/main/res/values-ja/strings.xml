@@ -58,4 +58,18 @@
     <string name="contact_copy_failed">コピーできませんでした。上の情報を選択してコピーしてください。</string>
     <string name="contact_no_email">メールアプリが見つかりません。上のアドレスと情報をコピーしてください。</string>
     <string name="contact_close">閉じる</string>
+    <string name="settings_update_check">教材の更新を確認</string>
+    <string name="settings_update_retry">更新をもう一度試す</string>
+    <string name="settings_update_checking">新しい看板を確認しています…</string>
+    <string name="settings_update_downloading">看板をダウンロード中：%1$d%%</string>
+    <string name="settings_update_preparing">新しい看板を準備しています…</string>
+    <string name="settings_update_done">新しい看板を使えるようになりました。学習中のカードはそのまま使えます。</string>
+    <string name="settings_update_current">教材は最新です。</string>
+    <string name="settings_update_unavailable">教材の更新はまだ利用できません。今ある看板でオフライン学習を続けられます。</string>
+    <string name="settings_update_network">更新を確認できませんでした。通信状態を確かめて、もう一度お試しください。</string>
+    <string name="settings_update_storage">空き容量が足りません。端末の空き容量を増やして、もう一度お試しください。</string>
+    <string name="settings_update_app_required">新しい看板を使うにはHANNUNを更新してください。今ある看板は引き続き使えます。</string>
+    <string name="settings_update_invalid">新しい看板を追加できませんでした。今ある教材と学習記録はそのままです。</string>
+    <string name="privacy_updates_title">教材の更新</string>
+    <string name="privacy_updates_body">教材の更新が利用できる場合、暗号化された通信で公開教材をダウンロードします。自動確認は、充電中で通信量に制限のないネットワークにつながっているときに、およそ1日1回行います。学習履歴、回答、写真を更新先へ送ることはありません。更新に失敗しても、今ある教材は引き続き使えます。</string>
 </resources>

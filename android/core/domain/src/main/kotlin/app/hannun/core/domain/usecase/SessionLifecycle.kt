@@ -11,6 +11,7 @@ import app.hannun.core.domain.model.SessionStatus
 import app.hannun.core.domain.model.SessionView
 import app.hannun.core.domain.port.IdGenerator
 import app.hannun.core.domain.port.LearningStore
+import app.hannun.core.domain.port.LearningTransaction
 import app.hannun.core.domain.result.DomainResult
 import app.hannun.core.domain.rules.PlanRequest
 import app.hannun.core.domain.rules.SessionPlanner
@@ -196,12 +197,19 @@ class ResumeSession(
             store.transaction { tx ->
                 val session = tx.session(sessionId) ?: return@transaction DomainResult.Err(SessionError.SessionNotFound)
                 if (!session.status.isOpen) return@transaction DomainResult.Err(SessionError.SessionNotActive)
-                if (availableCardIds != null && !availableCardIds.containsAll(session.orderedCardIds)) {
-                    return@transaction DomainResult.Err(SessionError.CardsUnavailable)
-                }
-                val resumed = session.copy(undoableEventId = null)
+                val events = tx.events(sessionId)
+                val reconciled =
+                    if (availableCardIds ==
+                        null
+                    ) {
+                        session
+                    } else {
+                        SessionRules.reconcileAvailability(session, events, availableCardIds)
+                    }
+                val resumed = reconciled.copy(undoableEventId = null)
                 if (resumed != session) tx.saveSession(resumed)
-                DomainResult.Ok(SessionRules.view(resumed, tx.events(sessionId)))
+                if (resumed.status == SessionStatus.UNAVAILABLE) return@transaction DomainResult.Err(SessionError.CardsUnavailable)
+                DomainResult.Ok(SessionRules.view(resumed, events))
             }
         }
 }
@@ -237,20 +245,35 @@ sealed interface LoadError {
 class LoadSession(
     private val store: LearningStore,
 ) {
-    suspend operator fun invoke(sessionId: SessionId): DomainResult<SessionView, LoadError> =
+    suspend operator fun invoke(
+        sessionId: SessionId,
+        availableCardIds: Set<CardId>? = null,
+    ): DomainResult<SessionView, LoadError> =
         guardStorage(LoadError.StorageFailure) {
             store.transaction { tx ->
                 val session = tx.session(sessionId) ?: return@transaction DomainResult.Err(LoadError.SessionNotFound)
-                DomainResult.Ok(SessionRules.view(session, tx.events(sessionId)))
+                DomainResult.Ok(reconciledView(tx, session, availableCardIds))
             }
         }
 
     /** The open session, if any, for the home screen's resume card. */
-    suspend fun open(): DomainResult<SessionView?, LoadError> =
+    suspend fun open(availableCardIds: Set<CardId>? = null): DomainResult<SessionView?, LoadError> =
         guardStorage(LoadError.StorageFailure) {
             store.transaction { tx ->
                 val session = tx.openSession() ?: return@transaction DomainResult.Ok(null)
-                DomainResult.Ok(SessionRules.view(session, tx.events(session.id)))
+                val view = reconciledView(tx, session, availableCardIds)
+                DomainResult.Ok(view.takeIf { it.session.status.isOpen })
             }
         }
+
+    private suspend fun reconciledView(
+        tx: LearningTransaction,
+        session: Session,
+        availableCardIds: Set<CardId>?,
+    ): SessionView {
+        val events = tx.events(session.id)
+        val current = if (availableCardIds == null) session else SessionRules.reconcileAvailability(session, events, availableCardIds)
+        if (current != session) tx.saveSession(current)
+        return SessionRules.view(current, events)
+    }
 }

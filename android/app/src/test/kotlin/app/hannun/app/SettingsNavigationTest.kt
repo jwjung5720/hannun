@@ -28,6 +28,26 @@ class SettingsNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
+    fun `manual checking without a deployment keeps offline learning and settings available`() {
+        val root = AppContainer(compose.activity)
+        runBlocking { root.settings.update { it.copy(onboarded = true) } }
+        compose.setContent { HannunTheme { HannunApp(root) } }
+        compose.waitUntil(15_000) { compose.onAllNodesWithText("Find your way.").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNodeWithText("Check for updates").performScrollTo().performClick()
+        val message = "Updates are not available yet. You can keep learning offline."
+        compose.waitUntil(15_000) { compose.onAllNodesWithText(message).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Try update again").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitUntil(15_000) { compose.onAllNodesWithText("Find your way.").fetchSemanticsNodes().isNotEmpty() }
+        runBlocking {
+            root.settings.values
+                .first()
+                .onboarded shouldBe true
+        }
+    }
+
+    @Test
     fun `REP-03 resetting through settings deletes learning tables and preserves settings and content`() {
         val root = AppContainer(compose.activity)
         val session = aSession(cardIds = listOf("restroom"))

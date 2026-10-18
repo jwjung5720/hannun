@@ -41,6 +41,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
                     R.string.privacy_storage_title to R.string.privacy_storage_body,
                     R.string.privacy_analytics_title to R.string.privacy_analytics_body,
                     R.string.privacy_audio_title to R.string.privacy_audio_body,
+                    R.string.privacy_updates_title to R.string.privacy_updates_body,
                     R.string.privacy_reset_title to R.string.privacy_reset_body,
                     R.string.privacy_reports_title to R.string.privacy_reports_body,
                     R.string.privacy_photos_title to R.string.privacy_photos_body,

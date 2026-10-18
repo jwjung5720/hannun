@@ -66,6 +66,10 @@
 | ADR-23 | 신고는 현재 HTML처럼 유형 선택 후 정보 복사를 기본으로 제공한다. 소유자가 제공한 지원 주소가 설정된 경우에만 `ACTION_SENDTO` 메일 초안을 열고, 메일 앱이 없으면 주소와 내용을 복사하도록 안내한다 | 실제 지원 주소가 아직 없으므로 주소를 만들어 넣지 않는다. 카드·리비전·팩·앱·언어 정보를 포함하며 자동 발송하지 않는다. 출시 전 지원 주소 확정은 Phase 20 게이트로 남긴다 | 임의 주소를 지원 주소로 표시하거나 사용자 동작 없이 외부 전송하는 방식 |
 | ADR-24 | 앱 언어의 원본은 플랫폼 저장소로 둔다. API 33 이상은 `LocaleManager.applicationLocales`, 이전 버전은 `AppCompatDelegate`와 자동 로케일 저장을 사용한다. `MainActivity`는 `AppCompatActivity`이며 명시적 `locale_config.xml`에는 en/ja만 선언한다. DataStore의 `app_language`는 재개 시 동기화하는 사본이다 | OS 설정에서 바꾼 앱 언어를 오래된 DataStore 값으로 덮어쓰지 않는다. 언어 적용과 사본 동기화를 직렬화한다. 언어 변경은 학습 ViewModel의 표시 카탈로그만 교체하고 평가·애니메이션·되돌리기 상태를 유지한다. [Android 앱별 언어 지침](https://developer.android.com/guide/topics/resources/app-languages?hl=en)을 따른다 | DataStore를 우선해 OS 선택을 덮어쓰거나, 언어마다 학습 ViewModel을 새로 만들어 저장 중인 평가와 화면의 상태가 어긋나는 방식 |
 | ADR-25 | 홈·결과·설정 ViewModel도 언어가 아닌 내비게이션 항목·세션을 키로 유지한다. UI 문구는 현재 리소스로 바꾸고, 학습 해설만 ADR-24의 카탈로그 교체를 수행한다. 언어 준비 상태는 평가 저장 오류와 독립적으로 유지한다 | Room 쓰기 중 언어가 바뀌어도 이동 이벤트·초기화 완료 알림·재시도가 유실되지 않는다. 홈·결과·설정이 사용하는 카드 ID·개수는 발행된 영어 기준 카탈로그로 언어 간 동일하다. 늦은 저장/애니메이션 콜백은 이전 언어를 다시 노출할 수 없고, 이전 언어의 마지막 답 토스트는 버린다 | 언어를 모든 화면 키에 넣으면 기존 ViewModel이 끝낸 작업의 이벤트를 새 ViewModel을 관찰하는 화면이 받지 못함. 하나의 오류 필드만으로 언어 준비를 나타내면 저장 결과가 이를 지워 혼재를 유발함 |
+| ADR-26 | 설치된 팩 버전 디렉터리는 불변이며 전체 검증 후 같은 파일 시스템에서 active 포인터만 원자적으로 교체한다. ZIP Unix 속성은 Commons Compress로 검사하고 압축 해제는 플랫폼의 STORED/DEFLATED만 허용한다. 정리는 콜드 시작에서만 활성·열린 세션 버전을 보존하며 수행한다 | 설치 중 실패·강제 종료에서 이전 팩을 유지한다. 살아 있는 화면이 아직 DB에 기록하지 않은 이전 카탈로그로 세션을 시작할 수 있어, 실행 중 버전 삭제를 피한다. 실제 파일·URI는 버전에 묶인다 | 설치 직후 미참조 버전을 삭제하면 세션 시작과의 경쟁에서 이전 사진·음성이 사라질 수 있음. 자체 ZIP 바이너리 파서나 임의 심볼릭 링크 추출은 사용하지 않음 |
+| ADR-27 | 런타임 콘텐츠는 ContentCatalog(version, cards) 한 번의 스냅샷으로 조회한다. 진행 세션은 저장된 packVersion의 카탈로그·미디어를 사용하며, 철회 여부는 최신 카탈로그와 대조한다 | version()과 cards() 사이에 활성 팩이 바뀌어 다른 버전의 카드로 세션을 기록하는 경쟁을 막는다. 기본 팩/기존 고정 테스트 어댑터는 유지하되 교체 가능한 어댑터는 catalog를 원자적으로 구현한다 | 버전과 카드를 따로 읽거나, 현재 활성 경로로 세션 미디어를 해석하면 진행 중 카드의 의미·파일이 바뀜 |
+| ADR-28 | Phase 16의 최신 활성 카드 검증은 LoadSession·ResumeSession이 공유하는 SessionRules.reconcileAvailability 한 곳에서 수행한다. 사용 불가한 미평가 카드만 스킵하고, 과거 평가·진도·원래 계획은 보존한다. 철회된 마지막 평가의 Undo 권한은 해제한다 | 일부 철회 때문에 진행 전체를 거절하던 Phase 3의 재개 동작을 CNT-19의 자동 스킵으로 확장한다. 남은 카드가 모두 사라져도 평가가 있으면 결과로, 평가가 없으면 UNAVAILABLE로 닫는다. 이미 닫힌 기록은 수정하지 않는다 | 어댑터나 화면별로 철회 규칙을 중복하거나, 과거 평가를 지워 집계를 바꾸는 방식. 철회 카드를 Undo로 다시 학습에 노출하는 방식 |
+| ADR-29 | 콘텐츠 갱신은 같은 서비스 인스턴스를 수동 확인·WorkManager가 공유한다. 공개 HTTPS GET만 허용하고 리다이렉트는 거절한다. 서버 최신 버전은 불투명 식별자이며 문자열 정렬로 비교하지 않는다. 배포 주소 미설정이면 예약·네트워크 요청 없이 기존 학습을 유지한다 | 정상적인 주기 실행·부팅 후 복구를 위해 WorkManager의 일반 권한 ACCESS_NETWORK_STATE·WAKE_LOCK·RECEIVE_BOOT_COMPLETED를 허용한다. 사용자 승인 권한은 추가하지 않는다. 충전·비종량제 네트워크·24시간·고유 KEEP 작업, 명시적 팩터리·지연 초기화로 수동 DI 유지 | 가상 배포 URL 생성, 학습 기록 전송, 위험 권한 요청, 시스템 초기화와 수동 DI의 이중 WorkManager 초기화 |
 | ADR-16 | 스킵(`Skip sign`)은 세션의 카드 목록을 변경하지 않고 `skippedCardIds`로 기록한다. HTML은 배열에서 제거 | 감사 가능, 불변 목록, 취소 불변식 단순화 | 배열 제거: 인덱스 보정 버그 위험 |
 
 ---
@@ -448,6 +452,8 @@ content/{packVersion}/
 ```
 
 위치: 기본 팩 `assets/content/base/`, 갱신 팩 `filesDir/packs/{version}/`. 활성 팩 포인터는 `filesDir/packs/active`(원자적 교체).
+
+**갱신 조회 프로토콜(Phase 16)**: 배포자가 설정한 HTTPS 주소에서 최대 64 KiB의 UTF-8 JSON을 GET한다. 필수 필드는 `pack_version`(불투명 문자열), `schema_version`(정수), `min_app_version`(정수), `archive_url`(인증 정보·fragment 없는 HTTPS 주소), `size`(ZIP 바이트 수), `sha256`(소문자 64자리)이다. 조회는 10초, 다운로드는 5분 제한이며 HTTP 리다이렉트는 거절한다. ZIP의 실제 manifest 버전·스키마·앱 호환성도 별도로 다시 검증한다. API 키·쿠키·학습 기록은 사용하지 않는다. 현재 실제 배포 주소는 미설정이며 수동 확인은 이용 불가 안내, 정기 작업은 예약하지 않는다. 배포자는 주소·파일을 준비한 뒤 `AppContainer.contentUpdateEndpoint`에 연결한다.
 
 **로드·검증 파이프라인** (`PackValidator`, 빌드 시 Gradle 태스크 `verifyContent`와 런타임이 **같은 코드**를 사용한다):
 
@@ -998,7 +1004,7 @@ StrictMode(디버그): 메인 스레드 디스크·네트워크 접근 `penaltyD
 
 | 항목 | 규칙 |
 |---|---|
-| 권한 | `INTERNET`(콘텐츠 갱신)만. 위치·카메라·마이크·연락처·저장소 권한 없음 |
+| 권한 | `INTERNET`(콘텐츠 갱신)과 WorkManager의 일반 권한 `ACCESS_NETWORK_STATE`·`WAKE_LOCK`·`RECEIVE_BOOT_COMPLETED`(ADR-29). 위치·카메라·마이크·연락처·공유 저장소·알림의 사용자 승인 권한 없음 |
 | 통신 | `network_security_config`에서 cleartext 금지. 팩 URL은 HTTPS |
 | 팩 무결성 | SHA-256 + 크기 + 경로 정규화(Zip Slip) + 항목 수·총 크기 상한 |
 | 비밀 | 앱 패키지에 Typecast·분석 키 없음 |

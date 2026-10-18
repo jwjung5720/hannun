@@ -2,9 +2,11 @@ package app.hannun.feature.settings
 
 import app.hannun.core.domain.model.AppLanguage
 import app.hannun.core.domain.model.AppSettings
+import app.hannun.core.domain.model.ContentUpdateState
 import app.hannun.core.domain.model.LocalizedCard
 import app.hannun.core.domain.port.AppLanguageController
 import app.hannun.core.domain.port.ContentRepository
+import app.hannun.core.domain.port.ContentUpdater
 import app.hannun.core.domain.port.NoopAnalyticsQueue
 import app.hannun.core.domain.port.ProgressResetter
 import app.hannun.core.domain.usecase.ConsentAnalyticsTracker
@@ -12,12 +14,40 @@ import app.hannun.core.testing.InMemorySettingsStore
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
+    @Test
+    fun `manual update status survives an unrelated preference change`(): Unit =
+        runTest {
+            var checks = 0
+            val updates = MutableStateFlow<ContentUpdateState>(ContentUpdateState.Idle)
+            val updater =
+                object : ContentUpdater {
+                    override val state = updates
+
+                    override suspend fun check() {
+                        checks++
+                        updates.value = ContentUpdateState.Current
+                    }
+                }
+            val model =
+                SettingsViewModel(settings, content, analytics, resetter, AppLanguage.EN, backgroundScope, languageController, updater)
+            runCurrent()
+            model.accept(SettingsIntent.CheckUpdates)
+            runCurrent()
+            checks shouldBe 1
+            model.state.value.update shouldBe ContentUpdateState.Current
+            model.accept(SettingsIntent.JapaneseReading(false))
+            runCurrent()
+            model.state.value.update shouldBe ContentUpdateState.Current
+            resets shouldBe 0
+        }
+
     private val saved = AppSettings(onboarded = true, selectedCategory = "FOOD", appLanguage = "ja", analyticsConsent = true)
     private val settings = InMemorySettingsStore(saved)
     private val analytics = ConsentAnalyticsTracker(settings, NoopAnalyticsQueue)

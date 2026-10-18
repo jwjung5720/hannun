@@ -144,8 +144,9 @@ class ResultViewModel(
 
     private suspend fun reload() {
         try {
-            cards = content.cards(language).map { Card(it.card.id, it.card.category) }
-            version = content.version()
+            val catalog = content.catalog(language)
+            cards = catalog.cards.map { Card(it.card.id, it.card.category) }
+            version = catalog.version
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

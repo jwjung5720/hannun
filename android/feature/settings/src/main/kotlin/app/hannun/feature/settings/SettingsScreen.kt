@@ -46,6 +46,8 @@ import app.hannun.core.designsystem.HannunSpacing
 import app.hannun.core.designsystem.HannunTextButton
 import app.hannun.core.designsystem.LocalHannunPalette
 import app.hannun.core.domain.model.AppLanguage
+import app.hannun.core.domain.model.ContentUpdateFailure
+import app.hannun.core.domain.model.ContentUpdateState
 
 @Composable
 fun SettingsScreen(
@@ -197,6 +199,8 @@ fun SettingsScreen(
                     )
                     SettingsDivider()
                     SettingsRow(stringResource(R.string.settings_offline), stringResource(R.string.settings_offline_detail))
+                    SettingsDivider()
+                    ContentUpdatePanel(state.update, enabled) { onIntent(SettingsIntent.CheckUpdates) }
                 }
                 SettingsGroup(stringResource(R.string.settings_help)) {
                     SettingsRow(stringResource(R.string.settings_contact), enabled = enabled, onClick = onContact)
@@ -238,6 +242,48 @@ fun SettingsScreen(
             },
             confirmButton = {},
             dismissButton = { HannunTextButton(stringResource(R.string.settings_cancel), { onIntent(SettingsIntent.CancelLanguage) }) },
+        )
+    }
+}
+
+@Composable
+private fun ContentUpdatePanel(
+    state: ContentUpdateState,
+    enabled: Boolean,
+    check: () -> Unit,
+) {
+    val active = state == ContentUpdateState.Checking || state is ContentUpdateState.Downloading || state == ContentUpdateState.Preparing
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val message =
+            when (state) {
+                ContentUpdateState.Idle -> null
+                ContentUpdateState.Checking -> stringResource(R.string.settings_update_checking)
+                is ContentUpdateState.Downloading -> stringResource(R.string.settings_update_downloading, state.percent)
+                ContentUpdateState.Preparing -> stringResource(R.string.settings_update_preparing)
+                is ContentUpdateState.Updated -> stringResource(R.string.settings_update_done)
+                ContentUpdateState.Current -> stringResource(R.string.settings_update_current)
+                is ContentUpdateState.Failed ->
+                    stringResource(
+                        when (state.reason) {
+                            ContentUpdateFailure.UNAVAILABLE -> R.string.settings_update_unavailable
+                            ContentUpdateFailure.NETWORK -> R.string.settings_update_network
+                            ContentUpdateFailure.STORAGE -> R.string.settings_update_storage
+                            ContentUpdateFailure.APP_UPDATE_REQUIRED -> R.string.settings_update_app_required
+                            ContentUpdateFailure.INVALID_CONTENT -> R.string.settings_update_invalid
+                        },
+                    )
+            }
+        if (message !=
+            null
+        ) {
+            Text(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodySmall)
+        }
+        if (active) CircularProgressIndicator(Modifier.size(24.dp))
+        HannunTextButton(
+            stringResource(if (state is ContentUpdateState.Failed) R.string.settings_update_retry else R.string.settings_update_check),
+            check,
+            enabled =
+                enabled && !active,
         )
     }
 }

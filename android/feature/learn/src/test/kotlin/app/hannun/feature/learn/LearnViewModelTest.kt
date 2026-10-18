@@ -7,6 +7,7 @@ import app.hannun.core.domain.model.CardId
 import app.hannun.core.domain.model.CardTranslation
 import app.hannun.core.domain.model.Category
 import app.hannun.core.domain.model.ContentCard
+import app.hannun.core.domain.model.ContentCatalog
 import app.hannun.core.domain.model.EventId
 import app.hannun.core.domain.model.FocusRegion
 import app.hannun.core.domain.model.LocalizedCard
@@ -65,38 +66,49 @@ class LearnViewModelTest {
     private val time = CurrentTime(FakeClock())
     private val session = aSession(cardIds = listOf("a", "b", "c"))
     private var contentFails = false
+    private var activeVersion = "pack-1"
+    private var withdrawn = emptySet<CardId>()
     private val content =
         object : ContentRepository {
-            override suspend fun version() = "pack-1"
+            override suspend fun version() = activeVersion
 
-            override suspend fun cards(language: AppLanguage): List<LocalizedCard> {
+            override suspend fun cards(language: AppLanguage): List<LocalizedCard> = catalog(language).cards
+
+            override suspend fun catalog(
+                language: AppLanguage,
+                version: String?,
+            ): ContentCatalog {
                 check(!contentFails)
-                return session.orderedCardIds.map { id ->
-                    val text =
-                        CardTranslation(
-                            "${language.tag} meaning ${id.value}",
-                            "context",
-                            "문장",
-                            "phrase",
-                            "sign",
-                            null,
-                            null,
-                            PublicationStatus.PUBLISHED,
+                val selected = version ?: activeVersion
+                val old = selected == "pack-1"
+                val cards =
+                    session.orderedCardIds.filter { old || it !in withdrawn }.map { id ->
+                        val text =
+                            CardTranslation(
+                                "${language.tag} ${if (old) "meaning" else "updated"} ${id.value}",
+                                "context",
+                                "문장",
+                                "phrase",
+                                "sign",
+                                null,
+                                null,
+                                PublicationStatus.PUBLISHED,
+                            )
+                        LocalizedCard(
+                            ContentCard(
+                                id,
+                                if (old) 1 else 2,
+                                Category.DAILY,
+                                "표지${id.value}",
+                                "${if (old) "" else "new-"}${id.value}.webp",
+                                "${if (old) "" else "new-"}${id.value}.ogg",
+                                FocusRegion(0.0, 0.0, 1.0, 1.0),
+                                mapOf("en" to text),
+                            ),
+                            LocalizedContent(text, language, false),
                         )
-                    LocalizedCard(
-                        ContentCard(
-                            id,
-                            1,
-                            Category.DAILY,
-                            "표지${id.value}",
-                            "${id.value}.webp",
-                            "${id.value}.ogg",
-                            FocusRegion(0.0, 0.0, 1.0, 1.0),
-                            mapOf("en" to text),
-                        ),
-                        LocalizedContent(text, language, false),
-                    )
-                }
+                    }
+                return ContentCatalog(selected, cards)
             }
         }
 
@@ -112,6 +124,136 @@ class LearnViewModelTest {
             SequentialIdGenerator("rating"),
             scope,
         )
+
+    @Test
+    fun `loading an earlier session skips cards withdrawn by the current pack`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            activeVersion = "pack-2"
+            withdrawn = setOf(CardId("a"))
+            val model = model(this)
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("b")
+            model.state.value.front!!
+                .meaning shouldBe "en meaning b"
+            store.snapshot().events shouldBe emptyList()
+        }
+
+    @Test
+    fun `CNT-20 refresh keeps the ongoing session catalog meaning and media pinned to its original version`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            activeVersion = "pack-2"
+            model.refreshContent()
+            runCurrent()
+            model.state.value.front!!
+                .meaning shouldBe "en meaning a"
+            model.state.value.front!!
+                .image shouldBe "a.webp"
+            model.state.value.view!!
+                .session.packVersion shouldBe "pack-1"
+        }
+
+    @Test
+    fun `CNT-19 an idle refresh skips a withdrawn front without adding an evaluation`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            activeVersion = "pack-2"
+            withdrawn = setOf(CardId("a"))
+            model.refreshContent()
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("b")
+            model.state.value.front!!
+                .meaning shouldBe "en meaning b"
+            model.state.value.view!!
+                .plannedCount shouldBe 2
+            model.state.value.view!!
+                .session.skippedCardIds shouldBe setOf(CardId("a"))
+            store.snapshot().events shouldBe emptyList()
+            store.snapshot().progress shouldBe emptyMap()
+        }
+
+    @Test
+    fun `an update waits for the pending rating barrier before reconciling the next withdrawn card`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+            runCurrent()
+            val committing = model.state.value.phase
+            activeVersion = "pack-2"
+            withdrawn = setOf(CardId("b"))
+            model.refreshContent()
+            runCurrent()
+            model.state.value.phase shouldBe committing
+            model.state.value.front!!
+                .id shouldBe CardId("a")
+            model.accept(LearnIntent.FlightFinished(model.state.value.token))
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("c")
+            model.state.value.view!!
+                .completedCount shouldBe 1
+            model.state.value.view!!
+                .plannedCount shouldBe 2
+            model.state.value.strip!!
+                .card.meaning shouldBe "en meaning a"
+            model.state.value.undoAvailable shouldBe true
+            store.snapshot().events.size shouldBe 1
+        }
+
+    @Test
+    fun `a withdrawn last answer loses undo without erasing its stored evaluation`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+            model.accept(LearnIntent.FlightFinished(model.state.value.token))
+            runCurrent()
+            activeVersion = "pack-2"
+            withdrawn = setOf(CardId("a"))
+            model.refreshContent()
+            runCurrent()
+            model.state.value.undoAvailable shouldBe false
+            model.state.value.strip shouldBe null
+            store
+                .snapshot()
+                .events
+                .single()
+                .isValid shouldBe true
+            store.snapshot().progress.containsKey(CardId("a")) shouldBe true
+        }
+
+    @Test
+    fun `a retry belonging to a withdrawn front cannot rate the replacement card`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            faulty.failOn = FaultInjectingLearningStore.Operation.SAVE_PROGRESS
+            model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+            runCurrent()
+            model.accept(LearnIntent.ReturnFinished(model.state.value.token))
+            activeVersion = "pack-2"
+            withdrawn = setOf(CardId("a"))
+            model.refreshContent()
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("b")
+            model.state.value.retry shouldBe null
+            faulty.failOn = null
+            model.accept(LearnIntent.RetryFailed)
+            runCurrent()
+            store.snapshot().events shouldBe emptyList()
+        }
 
     @Test
     fun `a late animation callback cannot expose the old language after translation loading failed`(): Unit =

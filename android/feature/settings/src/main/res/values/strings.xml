@@ -61,4 +61,18 @@
     <string name="contact_copy_failed">Copying was not available. Select the details above to copy them.</string>
     <string name="contact_no_email">No email app is available. Copy the address and details above.</string>
     <string name="contact_close">Close</string>
+    <string name="settings_update_check">Check for updates</string>
+    <string name="settings_update_retry">Try update again</string>
+    <string name="settings_update_checking">Checking for new signs…</string>
+    <string name="settings_update_downloading">Downloading signs: %1$d%%</string>
+    <string name="settings_update_preparing">Preparing your new signs…</string>
+    <string name="settings_update_done">New signs are ready. Your current session keeps its original cards.</string>
+    <string name="settings_update_current">Your signs are up to date.</string>
+    <string name="settings_update_unavailable">Updates are not available yet. You can keep learning offline.</string>
+    <string name="settings_update_network">We could not check for updates. Check your connection and try again.</string>
+    <string name="settings_update_storage">There is not enough space for these signs. Free some space and try again.</string>
+    <string name="settings_update_app_required">Update HANNUN to get these new signs. Your current signs are still available.</string>
+    <string name="settings_update_invalid">These signs could not be installed. Your current signs and progress are safe.</string>
+    <string name="privacy_updates_title">New learning content</string>
+    <string name="privacy_updates_body">When updates are available, HANNUN downloads public learning content over an encrypted connection. Automatic checks run about once a day while charging on an unmetered network. Update requests do not include your learning history, ratings or photos. Your existing signs remain available if an update fails.</string>
 </resources>

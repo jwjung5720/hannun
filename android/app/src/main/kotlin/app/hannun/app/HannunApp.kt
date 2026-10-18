@@ -190,6 +190,9 @@ private fun LearningRoute(
         }
     val model: LearnViewModel = viewModel(key = "learn-${sessionId.value}", factory = factory)
     LaunchedEffect(model, language) { model.updateLanguage(language) }
+    LaunchedEffect(model, container) {
+        container.contentUpdater.state.collect { if (it is app.hannun.core.domain.model.ContentUpdateState.Updated) model.refreshContent() }
+    }
     val learningSettings by container.settings.values.collectAsStateWithLifecycle(initialValue = null)
     val state by model.state.collectAsStateWithLifecycle()
     val audioPlayer = remember(container, sessionId) { container.createAudioPlayer() }
@@ -266,6 +269,7 @@ private fun SettingsRoute(
                         language,
                         CoroutineScope(SupervisorJob() + container.dispatchers.main),
                         container.appLanguageController,
+                        container.contentUpdater,
                     )
                 }
             }

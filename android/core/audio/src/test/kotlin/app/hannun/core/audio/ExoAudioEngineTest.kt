@@ -14,6 +14,14 @@ import java.lang.reflect.Proxy
 @Config(sdk = [35])
 class ExoAudioEngineTest {
     @Test
+    fun `installed and bundled file URIs resolve to their original audio source`() {
+        val installed = "file:///data/user/0/app.hannun/files/packs/v2/audio/a.ogg"
+        speechAudioUri(installed) shouldBe installed
+        speechAudioUri("file:///android_asset/content/base/audio/a.ogg") shouldBe "asset:///content/base/audio/a.ogg"
+        speechAudioUri("audio/a.ogg") shouldBe "asset:///content/base/audio/a.ogg"
+    }
+
+    @Test
     fun `AUD-05 transient focus suppression stops the controller instead of resuming automatically`() {
         var listener: Player.Listener? = null
         val calls = mutableListOf<String>()
