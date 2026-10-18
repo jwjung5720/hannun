@@ -533,6 +533,20 @@ Phase 20만 2 MD(총 59 MD). 버퍼는 Phase 단위 초과를 **다음 Phase로 
 | DoD | 코드·Compose 내 리터럴 문자열 0, 영어 문구가 HTML과 의미 동일 |
 | 마일스톤 | **M3** — CP-002 HTML의 모든 기능이 영어로 동작 |
 
+**Phase 14 실행 결과 (2026-10-18) — ✅ 구현·자동 검증 완료**
+
+| 항목 | 결과 |
+|---|---|
+| 구현 | :core:l10n JVM 검증기·루트 verifyLocalization·check/assembleRelease 게이트. 전체 소스 카탈로그의 키·종류·중복·위치 인수 종류/횟수·복수형·미번역·고정 용어·금지 패턴·XML 외부 엔티티 거부. l10n/ 용어집·en/ja 문체 지침·명시적 예외·길이 예산/경고 보고서 |
+| 문구·구조 | 사용하지 않는 앱 셸 문자열 제거, 브랜드/언어 자칭/한국어 원문은 translatable=false, 예문 제목을 고정 용어에 맞춤. 새 모듈·main/debug/release의 UI 리터럴과 testDebug 포함 테스트 반환형을 자동 탐색으로 검사 |
+| TDD·접근성 | L10N-06~11 부정/정상/중복/리소스 종류/실제 저장소 검사. L10N-31에서 확대 alt의 영·일 정답 노출을 Red 재현 후 중립 한국어 원문 설명으로 수정. 용어집 리뷰/프리뷰 부분 단어 오탐 회귀 추가 |
+| 의사 로케일 | 실제 en-XA 확장 로딩을 확인한 360×640 홈·학습·결과·설정·개인정보·온보딩 3단계 PNG 8장 생성·직접 확인. 기본 빌드에서 기준 갱신 없이 통과. 실제 줄 경계/말줄임/높이와 스크롤 접근 검사, 잘린 대조군도 거부해 검사가 공허하지 않음을 확인 |
+| 1차 커밋 | `d78220e` Enforce localization policy and verify expanded native screens |
+| 코드 리뷰·수정 | 두 언어가 같은 잘못된 서식을 쓰면 통과하는 문제와 테스트 리소스가 출시 번역 검사에 섞이는 문제를 Red 재현. 유효한 날짜/숫자/리터럴 퍼센트는 유지하면서 JVM 포매터·폭 제한으로 잘못된 형식/불완전 % 거부. test/androidTest 제외와 제품 변형 검사·다른 XML 배치/중복 회귀 추가 |
+| 수정 커밋 | `d425eed` Reject invalid format contracts and ignore test resource fixtures |
+| 최종 검증 | 별도 ktlintFormat 후 ./gradlew build 성공. Android/JVM 405개 실패 0, 기존 Python 2개 기준 유지. 번역 오류 0·길이 경고 0, LearnReducer 184/184 분기 유지. 기존 영어 HTML/네이티브 및 의사 로케일 기준 통과 |
+| 다음 범위·게이트 | Phase 15 일본어 조판·언어 전환·확장 화면 행렬. 영어 UI 학습 루프는 자동 검증했으나 실제 카드 사람 검수·지원 주소·실기기·출시 게이트는 완료로 표시하지 않음 |
+
 ### Phase 15 — 일본어·글꼴·언어 전환 (3 MD)
 
 | 항목 | 내용 |
