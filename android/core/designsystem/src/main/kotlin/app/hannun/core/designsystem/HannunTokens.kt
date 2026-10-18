@@ -23,6 +23,15 @@ data class HannunPalette(
     val decorativeMint: Color = Color(0xFF7BDCB5),
     val largeAccent: Color = Color(0xFFE0694C),
     val error: Color = Color(0xFFA33232),
+    val ratingAgain: Color = Color(0xFFF8BDA9),
+    val onRatingAgain: Color = Color(0xFF632719),
+    val ratingKnown: Color = Color(0xFFA3E2C9),
+    val onRatingKnown: Color = Color(0xFF134E38),
+    val audioSoft: Color = Color(0xFFEEE9F8),
+    val audioInk: Color = Color(0xFF554A6E),
+    val studyTag: Color = Color(0xFFFFF5E0),
+    val onStudyTag: Color = Color(0xFF8A5D1E),
+    val studyTagBorder: Color = Color(0xFFFFDA9E),
 )
 
 object HannunPalettes {

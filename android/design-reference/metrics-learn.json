@@ -1,0 +1,64 @@
+{
+  "viewport": [
+    360,
+    800
+  ],
+  "fonts": "Verified bundled fonts injected only in this isolated capture session; external font CSS removed.",
+  "fontHashes": {
+    "plus_jakarta_sans.ttf": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8",
+    "hannun_korean.ttf": "e8fa988e04a0e1a8ae0a7dc29154b442b67e6d98d1113877f334ddd980097e08"
+  },
+  "sources": {
+    "design/index.html": "c2da6eb709e3cc6301be472b3f4bdb40bb2c6c911eed79f88c8db595f022052c",
+    "design/styles.css": "8c941e697c58f9dc4c9f0feac85fec76debe4e4e93640a4eb50e970730f94430",
+    "design/app.js": "3e74e830f9a78790f7d2760c177f6f87478ef38f6de7e2128581bb0d104c035d",
+    "design/domain.js": "9191a1cab678b74a032154ac18ccf18c8f7dfc85f555aea5e8f2f418cf818b2c"
+  },
+  "screens": [
+    {
+      "card": {
+        "x": 20,
+        "y": 86,
+        "width": 320,
+        "height": 587.5
+      },
+      "photo": {
+        "x": 35,
+        "y": 151,
+        "width": 290,
+        "height": 422.3125
+      },
+      "korean": {
+        "x": 134.40625,
+        "y": 587.3125,
+        "width": 91.1875,
+        "height": 43.1875
+      },
+      "koreanText": "화장실",
+      "again": {
+        "x": 78,
+        "y": 738,
+        "width": 97.234375,
+        "height": 52
+      },
+      "known": {
+        "x": 243.234375,
+        "y": 738,
+        "width": 96.765625,
+        "height": 52
+      },
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 60
+      },
+      "workspace": {
+        "x": 0,
+        "y": 80,
+        "width": 360,
+        "height": 652
+      }
+    }
+  ]
+}

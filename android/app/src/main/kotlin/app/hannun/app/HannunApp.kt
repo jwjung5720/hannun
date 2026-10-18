@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -36,14 +37,22 @@ import app.hannun.core.designsystem.HannunButton
 import app.hannun.core.designsystem.HannunSpacing
 import app.hannun.core.designsystem.HannunTextButton
 import app.hannun.core.designsystem.LocalHannunPalette
+import app.hannun.core.domain.model.SessionId
 import app.hannun.core.domain.rules.SessionPlanner
 import app.hannun.core.domain.usecase.GetHomeSummary
+import app.hannun.core.domain.usecase.LoadSession
+import app.hannun.core.domain.usecase.RateCard
 import app.hannun.core.domain.usecase.RecoverSessions
 import app.hannun.core.domain.usecase.ResumeSession
+import app.hannun.core.domain.usecase.SkipCard
 import app.hannun.core.domain.usecase.StartSession
+import app.hannun.core.domain.usecase.UndoRating
 import app.hannun.feature.home.HomeIntent
 import app.hannun.feature.home.HomeScreen
 import app.hannun.feature.home.HomeViewModel
+import app.hannun.feature.learn.LearnIntent
+import app.hannun.feature.learn.LearnScreen
+import app.hannun.feature.learn.LearnViewModel
 import app.hannun.feature.onboarding.OnboardingScreen
 import app.hannun.feature.onboarding.OnboardingViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -114,9 +123,12 @@ private fun AppNavigation(
                 HannunTextButton(stringResource(R.string.action_back), { nav.popBackStack() })
             }
         }
-        composable("learn/{sessionId}") {
+        composable("learn/{sessionId}") { entry ->
+            LearningRoute(container, nav, SessionId(requireNotNull(entry.arguments?.getString("sessionId"))))
+        }
+        composable("result/{sessionId}") {
             CenteredContent {
-                Text(stringResource(R.string.learning_ready), style = MaterialTheme.typography.headlineLarge)
+                Text(stringResource(R.string.learning_complete), style = MaterialTheme.typography.headlineLarge)
                 HannunButton(stringResource(R.string.action_home), { nav.popBackStack("home", false) })
             }
         }
@@ -124,6 +136,50 @@ private fun AppNavigation(
             PrivacyInformation { nav.popBackStack() }
         }
     }
+}
+
+@Composable
+private fun LearningRoute(
+    container: AppContainer,
+    nav: NavHostController,
+    sessionId: SessionId,
+) {
+    val language = LocalConfiguration.current.resolveAppLanguage()
+    val factory =
+        remember(container, sessionId, language) {
+            viewModelFactory {
+                initializer {
+                    LearnViewModel(
+                        sessionId,
+                        container.content,
+                        language,
+                        LoadSession(container.learningStore),
+                        RateCard(container.learningStore, container.currentTime),
+                        UndoRating(container.learningStore, container.currentTime),
+                        SkipCard(container.learningStore),
+                        container.idGenerator,
+                        CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                    )
+                }
+            }
+        }
+    val model: LearnViewModel = viewModel(key = "learn-${sessionId.value}", factory = factory)
+    val state by model.state.collectAsStateWithLifecycle()
+    DisposableEffect(model) {
+        val subscription = container.motion.observe { model.accept(LearnIntent.MotionChanged(it)) }
+        onDispose { subscription.close() }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.accept(LearnIntent.Backgrounded) }
+    LearnScreen(
+        state,
+        model::accept,
+        container.images,
+        container::imageModel,
+        model.effects,
+        onResult = { id -> nav.navigate("result/${Uri.encode(id.value)}") { launchSingleTop = true } },
+        onHome = { nav.popBackStack("home", false) },
+        onRetry = model::load,
+    )
 }
 
 @Composable

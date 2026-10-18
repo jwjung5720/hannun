@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const root = path.resolve(__dirname, '../..');
 const output = path.join(root, 'android/design-reference');
 const home = process.argv.includes('--home');
+const learn = process.argv.includes('--learn');
 const profile = path.join(root, '.tmp', 'onboarding-reference-' + Date.now());
 fs.mkdirSync(output, { recursive: true });
 const chrome = process.env.HANNUN_CHROME || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -55,24 +56,25 @@ let child, socket;
   await evaluate('document.querySelectorAll(\'link[href*="fonts.googleapis.com"]\').forEach(link=>link.remove())');
   await evaluate(`(()=>{const style=document.createElement('style');style.textContent=${JSON.stringify(css)};document.head.append(style);})()`);
   await evaluate(`document.fonts.load('800 39px "Plus Jakarta Sans"').then(()=>document.fonts.ready)`);
-  if (!home) await evaluate(`(()=>{const select=document.getElementById('preview-screen');select.value='onboarding';select.dispatchEvent(new Event('change'));})()`);
+  if (!home) await evaluate(`(()=>{const select=document.getElementById('preview-screen');select.value=${JSON.stringify(learn ? 'learn' : 'onboarding')};select.dispatchEvent(new Event('change'));})()`);
   const metrics = [];
-  for (let step = 0; step < (home ? 1 : 3); step++) {
+  for (let step = 0; step < (home || learn ? 1 : 3); step++) {
     await evaluate('Promise.all([...document.images].map(image=>image.decode().catch(()=>{})))');
     await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
     await evaluate('document.body.style.opacity="0.999";new Promise(resolve=>requestAnimationFrame(resolve))');
     await evaluate('document.body.style.opacity="1";new Promise(resolve=>setTimeout(resolve,150))');
     const screenshot = await c('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-    fs.writeFileSync(path.join(output, home ? 'home.png' : `onboarding-${step + 1}.png`), Buffer.from(screenshot.data, 'base64'));
+    fs.writeFileSync(path.join(output, home ? 'home.png' : learn ? 'learn.png' : `onboarding-${step + 1}.png`), Buffer.from(screenshot.data, 'base64'));
     metrics.push(await evaluate(`(()=>{const rect=selector=>{const el=document.querySelector(selector);if(!el)return null;const r=el.getBoundingClientRect();const s=getComputedStyle(el);return {x:r.x,y:r.y,width:r.width,height:r.height,fontSize:s.fontSize,fontWeight:s.fontWeight,lineHeight:s.lineHeight,color:s.color,background:s.backgroundColor,borderRadius:s.borderRadius}};return {title:rect('.onboarding h2'),button:rect('[data-action="onboard-next"]'),photo:rect('.onboarding-photo'),body:rect('.onboarding'),header:rect('.appbar')}})()`));
     if (home) metrics[step] = await evaluate(`(()=>{const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}};return {title:rect('.home-greeting h2'),photo:rect('.cover-photo'),button:rect('[data-start="today"]'),cover:rect('.field-cover'),collections:rect('.browse-heading')}})()`);
-    if (!home && step < 2) await evaluate('document.querySelector("[data-action=onboard-next]").click()');
+    if (learn) metrics[step] = await evaluate(`(()=>{const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}};return {card:rect('.recall-card'),photo:rect('.card-photo-wrap'),korean:rect('.question-copy .recall-korean'),koreanText:document.querySelector('.question-copy .recall-korean').textContent,again:rect('.action-again'),known:rect('.action-gotit'),header:rect('.appbar'),workspace:rect('.recall-workspace')}})()`);
+    if (!home && !learn && step < 2) await evaluate('document.querySelector("[data-action=onboard-next]").click()');
   }
   const sources = Object.fromEntries(['design/index.html', 'design/styles.css', 'design/app.js', 'design/domain.js'].map(file =>
     [file, crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex')]));
   const fontHashes = Object.fromEntries(['plus_jakarta_sans.ttf', 'hannun_korean.ttf'].map(file =>
     [file, crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'android/core/designsystem/src/main/res/font', file))).digest('hex')]));
-  fs.writeFileSync(path.join(output, home ? 'metrics-home.json' : 'metrics.json'), JSON.stringify({ viewport: [360, 800], fonts: 'Verified bundled fonts injected only in this isolated capture session; external font CSS removed.', fontHashes, sources, screens: metrics }, null, 2) + '\n');
-  console.log(home ? 'Captured HTML home reference at 360 x 800.' : 'Captured three HTML onboarding references at 360 x 800.');
+  fs.writeFileSync(path.join(output, home ? 'metrics-home.json' : learn ? 'metrics-learn.json' : 'metrics.json'), JSON.stringify({ viewport: [360, 800], fonts: 'Verified bundled fonts injected only in this isolated capture session; external font CSS removed.', fontHashes, sources, screens: metrics }, null, 2) + '\n');
+  console.log(learn ? 'Captured HTML learning reference at 360 x 800.' : home ? 'Captured HTML home reference at 360 x 800.' : 'Captured three HTML onboarding references at 360 x 800.');
   await call('Browser.close'); socket.close();
 })().catch(error => { console.error(error); process.exitCode = 1; socket?.close(); child?.kill(); });

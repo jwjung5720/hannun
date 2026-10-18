@@ -21,6 +21,8 @@
     <string name="privacy_body">評価・復習日・学習の途中経過は、この端末に保存されます。アカウント登録は不要で、利用状況のデータも収集しません。写真は学習用に作られた架空の場面です。発音の音声は端末内のファイルを再生します。</string>
     <!-- Temporary learning destination heading; replaced in Phase 9. -->
     <string name="learning_ready">看板を学ぶ準備ができました。</string>
+    <!-- Result destination heading. -->
+    <string name="learning_complete">今回の学習が終わりました</string>
     <!-- Return to home. -->
     <string name="action_home">ホームに戻る</string>
     <!-- Settings title and privacy link. -->

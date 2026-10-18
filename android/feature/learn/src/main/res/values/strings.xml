@@ -1,0 +1,47 @@
+<resources>
+    <!-- Learning toolbar accessibility labels. -->
+    <string name="learn_close">Save and leave session</string>
+    <string name="learn_undo">Undo last rating</string>
+    <string name="learn_zoom">Enlarge sign photo</string>
+    <string name="learn_report">Report this sign</string>
+    <string name="learn_listen">Listen</string>
+    <!-- Position: current card and planned cards excluding skipped signs. -->
+    <string name="learn_position">%1$d / %2$d</string>
+    <string name="learn_progress">%1$d of %2$d signs reviewed</string>
+    <!-- Front accessibility must contain Korean only, never the translated answer. -->
+    <string name="learn_front_accessibility">Sign: %1$s. Swipe right if you know it, left if not.</string>
+    <!-- Front prompt and tap guidance. -->
+    <string name="learn_hint">What does it mean? Swipe to check</string>
+    <string name="learn_nudge">Swipe right if you know it, left if not — the meaning pops up either way.</string>
+    <!-- Physical left and right rating actions. -->
+    <string name="learn_again">Again</string>
+    <string name="learn_got_it">Got it</string>
+    <string name="learn_not_sure">Not sure</string>
+    <string name="learn_know">I know it</string>
+    <string name="learn_stamp_again">AGAIN</string>
+    <string name="learn_stamp_known">GOT IT</string>
+    <!-- Category labels match the current prototype. -->
+    <string name="learn_daily">Everyday needs</string>
+    <string name="learn_transport">Getting around</string>
+    <string name="learn_shopping">Shopping</string>
+    <string name="learn_food">Food &amp; orders</string>
+    <string name="learn_sights">Sights &amp; culture</string>
+    <!-- Loading and recoverable failures. Never erase saved ratings. -->
+    <string name="learn_loading">Getting your signs ready…</string>
+    <string name="learn_storage_error">Your rating couldn’t be saved. Please try again.</string>
+    <string name="learn_content_error">Your signs couldn’t be loaded.</string>
+    <string name="learn_unavailable">This session is no longer available.</string>
+    <string name="learn_retry">Try again</string>
+    <string name="learn_home">Back to Home</string>
+    <string name="learn_image_error">This photo couldn’t load.</string>
+    <string name="learn_retry_image">Retry image</string>
+    <string name="learn_skip">Skip sign</string>
+    <string name="learn_no_cards">No signs are available in this session.</string>
+    <!-- Last rated answer toast: Korean and localized meaning. -->
+    <string name="learn_answer_toast">%1$s · %2$s</string>
+    <!-- Save and leave confirmation preserves the active session. -->
+    <string name="learn_leave_title">Save and leave?</string>
+    <string name="learn_leave_body">Your completed signs are saved. You can resume this session from Home.</string>
+    <string name="learn_leave_confirm">Save &amp; leave</string>
+    <string name="learn_leave_cancel">Keep learning</string>
+</resources>

@@ -53,6 +53,25 @@ val verifyLearnCoverage =
         }
     }
 tasks.named("check") { dependsOn(verifyLearnCoverage) }
+tasks.register("prepareImageDependencies") {
+    doLast {
+        listOf("debugCompileClasspath", "debugRuntimeClasspath").forEach { name ->
+            configurations
+                .getByName(name)
+                .incoming
+                .artifactView {
+                    attributes {
+                        attribute(
+                            org.gradle.api.attributes.Attribute
+                                .of("artifactType", String::class.java),
+                            "android-classes-jar",
+                        )
+                    }
+                    componentFilter { it !is org.gradle.api.artifacts.component.ProjectComponentIdentifier }
+                }.files.files
+        }
+    }
+}
 android {
     namespace = "app.hannun.feature.learn"
     compileSdk = 37
@@ -75,6 +94,9 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
+    implementation(libs.compose.material3)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.coil.compose)
     implementation(libs.androidx.lifecycle.viewmodel)
     testImplementation(project(":core:testing"))
     testRuntimeOnly(libs.junit.platform.launcher)

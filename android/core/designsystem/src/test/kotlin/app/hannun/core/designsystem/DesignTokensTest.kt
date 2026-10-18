@@ -23,6 +23,10 @@ class DesignTokensTest {
             (contrast(colors.onPrimary, colors.primary) >= 4.5) shouldBe true
             (contrast(colors.onSecondary, colors.secondary) >= 4.5) shouldBe true
             (contrast(colors.largeAccent, colors.background) >= 3.0) shouldBe true
+            (contrast(colors.onRatingAgain, colors.ratingAgain) >= 4.5) shouldBe true
+            (contrast(colors.onRatingKnown, colors.ratingKnown) >= 4.5) shouldBe true
+            (contrast(colors.audioInk, colors.audioSoft) >= 4.5) shouldBe true
+            (contrast(colors.onStudyTag, colors.studyTag) >= 4.5) shouldBe true
         }
     }
 

@@ -1,0 +1,400 @@
+package app.hannun.feature.learn
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.hannun.core.designsystem.HannunArrow
+import app.hannun.core.designsystem.HannunButton
+import app.hannun.core.designsystem.HannunSpacing
+import app.hannun.core.designsystem.HannunTextButton
+import app.hannun.core.designsystem.HannunToastHost
+import app.hannun.core.designsystem.LocalHannunPalette
+import app.hannun.core.domain.model.Category
+import app.hannun.core.domain.model.Rating
+import app.hannun.core.domain.model.SessionId
+import coil3.ImageLoader
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
+
+@Composable
+fun LearnScreen(
+    state: LearnState,
+    onIntent: (LearnIntent) -> Unit,
+    imageLoader: ImageLoader,
+    imageModel: (String) -> Any,
+    effects: Flow<LearnEffect> = emptyFlow(),
+    onResult: (SessionId) -> Unit = {},
+    onHome: () -> Unit = {},
+    onRetry: () -> Unit = {},
+    onEffect: (LearnEffect) -> Unit = {},
+    onCardComposition: () -> Unit = {},
+) {
+    val palette = LocalHannunPalette.current
+    val interactive = state.phase == LearnPhase.Idle && state.operation == null && !state.loading && !state.exitRequested
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val resources by rememberUpdatedState(LocalResources.current)
+    val focus = remember { FocusRequester() }
+    var leaveConfirmation by remember { mutableStateOf(false) }
+    var nudge by remember { mutableIntStateOf(0) }
+    var reload by remember { mutableIntStateOf(0) }
+    val latestIntent by rememberUpdatedState(onIntent)
+    val latestHome by rememberUpdatedState(onHome)
+    val latestResult by rememberUpdatedState(onResult)
+    val latestEffect by rememberUpdatedState(onEffect)
+    BackHandler { if (interactive) latestIntent(LearnIntent.LeaveClicked) }
+    LaunchedEffect(focus) { focus.requestFocus() }
+    LaunchedEffect(effects, snackbar) {
+        effects.collect { effect ->
+            when (effect) {
+                LearnEffect.Nudge -> nudge++
+                is LearnEffect.ReloadImage -> reload++
+                LearnEffect.ShowHint -> scope.launch { snackbar.showSnackbar(resources.getString(R.string.learn_nudge)) }
+                is LearnEffect.LastAnswer ->
+                    scope.launch {
+                        snackbar.showSnackbar(resources.getString(R.string.learn_answer_toast, effect.card.korean, effect.card.meaning))
+                    }
+                LearnEffect.NoCards -> scope.launch { snackbar.showSnackbar(resources.getString(R.string.learn_no_cards)) }
+                LearnEffect.ConfirmLeave -> leaveConfirmation = true
+                LearnEffect.NavigateHome -> latestHome()
+                is LearnEffect.NavigateToResult -> latestResult(effect.sessionId)
+                // Durable phase state drives flights/returns, including after UI recreation.
+                is LearnEffect.Fly, is LearnEffect.Return -> Unit
+                else -> latestEffect(effect)
+            }
+        }
+    }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(palette.background)
+            .testTag("learn-screen")
+            .focusRequester(focus)
+            .onPreviewKeyEvent { event ->
+                val rating =
+                    when (event.key) {
+                        Key.DirectionLeft -> Rating.AGAIN
+                        Key.DirectionRight -> Rating.GOT_IT
+                        else -> null
+                    }
+                if (rating != null) {
+                    if (interactive && !state.imageError && event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) {
+                        latestIntent(LearnIntent.Commit(rating, CommitSource.KEY))
+                    }
+                    true
+                } else {
+                    false
+                }
+            }.focusable(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Column(Modifier.widthIn(max = HannunSpacing.MaximumWidth).fillMaxSize()) {
+            Row(
+                Modifier.fillMaxWidth().height(HannunSpacing.Header).padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LearningIconButton(R.string.learn_close, LearnSymbol.CLOSE, interactive) { onIntent(LearnIntent.LeaveClicked) }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    val view = state.view
+                    val shown = if (view == null) 0 else minOf(view.completedCount + 1, view.plannedCount)
+                    Text(
+                        stringResource(R.string.learn_position, shown, view?.plannedCount ?: 0),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    state.front?.let {
+                        Text(
+                            categoryName(it.category),
+                            color = palette.brandInk,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+                LearningIconButton(
+                    R.string.learn_undo,
+                    LearnSymbol.UNDO,
+                    interactive && state.undoAvailable,
+                    background = palette.surfaceLow,
+                ) {
+                    onIntent(LearnIntent.UndoClicked)
+                }
+            }
+            val view = state.view
+            if (view != null && view.plannedCount > 0) SegmentedProgress(view.completedCount, view.plannedCount)
+            val front = state.front
+            if (front == null) {
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    if (state.loading) CircularProgressIndicator()
+                    Text(
+                        stringResource(
+                            when (state.error) {
+                                LearnError.STORAGE -> R.string.learn_storage_error
+                                LearnError.CONTENT -> R.string.learn_content_error
+                                LearnError.UNAVAILABLE -> R.string.learn_unavailable
+                                null -> R.string.learn_loading
+                            },
+                        ),
+                    )
+                    if (state.error != null) {
+                        HannunButton(stringResource(R.string.learn_retry), onRetry)
+                        HannunTextButton(stringResource(R.string.learn_home), onHome)
+                    }
+                }
+            } else {
+                if (state.error == LearnError.STORAGE) {
+                    Text(
+                        stringResource(R.string.learn_storage_error),
+                        Modifier.padding(horizontal = 20.dp),
+                        color = palette.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                Column(Modifier.weight(1f).fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp)) {
+                    key(front.id) {
+                        LearningCardStack(
+                            state,
+                            imageLoader,
+                            imageModel,
+                            onIntent,
+                            nudge,
+                            reload,
+                            onCardComposition,
+                            Modifier.weight(1f).fillMaxWidth(),
+                        )
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp).clearAndSetSemantics {
+                        },
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Surface(
+                            color = palette.primarySoft,
+                            contentColor = palette.onRatingAgain,
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, palette.ratingAgain),
+                        ) {
+                            Row(
+                                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                HannunArrow(Modifier.size(14.dp), back = true, color = palette.onRatingAgain)
+                                Text(
+                                    stringResource(R.string.learn_not_sure),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 16.5.sp),
+                                )
+                            }
+                        }
+                        Surface(
+                            color = palette.secondarySoft,
+                            contentColor = palette.onRatingKnown,
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, palette.ratingKnown),
+                        ) {
+                            Row(
+                                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(
+                                    stringResource(R.string.learn_know),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 16.5.sp),
+                                )
+                                HannunArrow(Modifier.size(14.dp), color = palette.onRatingKnown)
+                            }
+                        }
+                    }
+                }
+                RatingBar(interactive, !state.imageError, onIntent)
+            }
+        }
+        HannunToastHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp))
+    }
+    if (leaveConfirmation) {
+        AlertDialog(
+            onDismissRequest = { leaveConfirmation = false },
+            title = { Text(stringResource(R.string.learn_leave_title)) },
+            text = { Text(stringResource(R.string.learn_leave_body)) },
+            confirmButton = {
+                HannunTextButton(stringResource(R.string.learn_leave_confirm), {
+                    leaveConfirmation = false
+                    onIntent(LearnIntent.LeaveConfirmed)
+                })
+            },
+            dismissButton = { HannunTextButton(stringResource(R.string.learn_leave_cancel), { leaveConfirmation = false }) },
+        )
+    }
+}
+
+@Composable
+private fun SegmentedProgress(
+    completed: Int,
+    total: Int,
+) {
+    val palette = LocalHannunPalette.current
+    val label = stringResource(R.string.learn_progress, completed, total)
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp).semantics {
+            contentDescription = label
+            progressBarRangeInfo = ProgressBarRangeInfo(completed.toFloat(), 0f..total.toFloat())
+        },
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        repeat(total) { index ->
+            Spacer(Modifier.weight(1f).height(6.dp).background(if (index < completed) palette.primary else palette.border, CircleShape))
+        }
+    }
+}
+
+@Composable
+private fun RatingBar(
+    enabled: Boolean,
+    imageReady: Boolean,
+    onIntent: (LearnIntent) -> Unit,
+) {
+    val palette = LocalHannunPalette.current
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            LearningIconButton(R.string.learn_report, LearnSymbol.MORE, enabled) { onIntent(LearnIntent.ReportClicked) }
+            RatingButton(
+                R.string.learn_again,
+                LearnSymbol.CLOSE,
+                palette.ratingAgain,
+                palette.onRatingAgain,
+                enabled && imageReady,
+                Modifier.weight(1f),
+            ) { onIntent(LearnIntent.Commit(Rating.AGAIN, CommitSource.BUTTON)) }
+            LearningIconButton(R.string.learn_listen, LearnSymbol.SOUND, enabled && imageReady, palette.audioSoft, palette.audioInk) {
+                onIntent(LearnIntent.ListenClicked)
+            }
+            RatingButton(
+                R.string.learn_got_it,
+                LearnSymbol.CHECK,
+                palette.ratingKnown,
+                palette.onRatingKnown,
+                enabled && imageReady,
+                Modifier.weight(1f),
+            ) { onIntent(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON)) }
+        }
+    }
+}
+
+@Composable
+private fun RatingButton(
+    label: Int,
+    icon: LearnSymbol,
+    background: Color,
+    foreground: Color,
+    enabled: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick,
+        modifier.heightIn(min = 52.dp),
+        enabled,
+        shape = CircleShape,
+        colors = ButtonDefaults.buttonColors(containerColor = background, contentColor = foreground),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
+    ) {
+        if (LocalDensity.current.fontScale < 1.5f) {
+            LearnIcon(icon, Modifier.size(18.dp))
+            Spacer(Modifier.size(4.dp))
+        }
+        Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+internal fun LearningIconButton(
+    label: Int,
+    icon: LearnSymbol,
+    enabled: Boolean,
+    background: Color = Color.Transparent,
+    foreground: Color = LocalHannunPalette.current.onSurface,
+    onClick: () -> Unit,
+) {
+    val description = stringResource(label)
+    IconButton(onClick, Modifier.size(48.dp).background(background, CircleShape).semantics { contentDescription = description }, enabled) {
+        LearnIcon(icon, color = if (enabled) foreground else LocalHannunPalette.current.muted.copy(alpha = 0.38f))
+    }
+}
+
+@Composable
+internal fun categoryName(category: Category): String =
+    stringResource(
+        when (category) {
+            Category.DAILY -> R.string.learn_daily
+            Category.TRANSPORT -> R.string.learn_transport
+            Category.SHOPPING -> R.string.learn_shopping
+            Category.FOOD -> R.string.learn_food
+            Category.SIGHTS -> R.string.learn_sights
+        },
+    )

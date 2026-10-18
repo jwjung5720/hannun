@@ -3,6 +3,7 @@ package app.hannun.app
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -35,18 +36,20 @@ class HomeNavigationTest {
         compose.setContent { HannunTheme { HannunApp(root) } }
         waitFor("Start learning")
         compose.onNodeWithText("Start learning").performScrollTo().performClick()
-        waitFor("Ready for your signs.")
+        waitFor("1 / 10")
         val session = runBlocking { root.learningStore.transaction { it.openSession() } }!!
         session.status shouldBe SessionStatus.ACTIVE
         session.orderedCardIds.size shouldBe 10
-        compose.onNodeWithText("Back to Home").performClick()
+        compose.onNodeWithContentDescription("Save and leave session").performClick()
+        waitFor("Save and leave?")
+        compose.onNodeWithText("Save & leave").performClick()
         waitFor("Pick up where you left off.")
         compose.onNodeWithText("Start learning").performScrollTo().performClick()
         waitFor("Start a new session?")
         compose.onNodeWithText("Cancel").performClick()
         runBlocking { root.learningStore.transaction { it.openSession() } }!!.id shouldBe session.id
         compose.onNodeWithText("Continue").performScrollTo().performClick()
-        waitFor("Ready for your signs.")
+        waitFor("1 / 10")
         runBlocking { root.learningStore.transaction { it.openSession() } }!!.id shouldBe session.id
     }
 

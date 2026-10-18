@@ -1,0 +1,48 @@
+<resources>
+    <!-- Japanese UI draft. Native review remains a Phase 15 gate. -->
+    <!-- Toolbar accessibility labels. -->
+    <string name="learn_close">学習を保存して戻る</string>
+    <string name="learn_undo">直前の評価を取り消す</string>
+    <string name="learn_zoom">看板の写真を拡大</string>
+    <string name="learn_report">この看板について報告</string>
+    <string name="learn_listen">発音を聞く</string>
+    <!-- Current and planned card counts. -->
+    <string name="learn_position">%1$d / %2$d</string>
+    <string name="learn_progress">全%2$d枚のうち%1$d枚を学習済み</string>
+    <!-- Do not expose the translated answer before rating. -->
+    <string name="learn_front_accessibility">看板：%1$s。わかれば右、もう一度なら左にスワイプ。</string>
+    <!-- Front prompt and tap guidance. -->
+    <string name="learn_hint">どんな意味？ スワイプで確かめよう</string>
+    <string name="learn_nudge">わかれば右、もう一度なら左へ。どちらでも意味が表示されます。</string>
+    <!-- Physical left and right rating actions. -->
+    <string name="learn_again">もう一度</string>
+    <string name="learn_got_it">わかった</string>
+    <string name="learn_not_sure">まだあいまい</string>
+    <string name="learn_know">わかる</string>
+    <string name="learn_stamp_again">もう一度</string>
+    <string name="learn_stamp_known">わかった</string>
+    <!-- Categories. -->
+    <string name="learn_daily">暮らし</string>
+    <string name="learn_transport">交通</string>
+    <string name="learn_shopping">買い物</string>
+    <string name="learn_food">食事・注文</string>
+    <string name="learn_sights">観光・文化</string>
+    <!-- Loading and recoverable errors. -->
+    <string name="learn_loading">看板を準備しています…</string>
+    <string name="learn_storage_error">評価を保存できませんでした。もう一度お試しください。</string>
+    <string name="learn_content_error">看板を読み込めませんでした。</string>
+    <string name="learn_unavailable">この学習は現在利用できません。</string>
+    <string name="learn_retry">もう一度試す</string>
+    <string name="learn_home">ホームに戻る</string>
+    <string name="learn_image_error">写真を読み込めませんでした。</string>
+    <string name="learn_retry_image">写真を再読み込み</string>
+    <string name="learn_skip">この看板をスキップ</string>
+    <string name="learn_no_cards">この学習で利用できる看板はありません。</string>
+    <!-- Korean and localized meaning after the final rating. -->
+    <string name="learn_answer_toast">%1$s · %2$s</string>
+    <!-- Confirmation preserves the current session. -->
+    <string name="learn_leave_title">保存して戻りますか？</string>
+    <string name="learn_leave_body">これまでの評価は保存されています。ホームから続きの学習を再開できます。</string>
+    <string name="learn_leave_confirm">保存して戻る</string>
+    <string name="learn_leave_cancel">学習を続ける</string>
+</resources>

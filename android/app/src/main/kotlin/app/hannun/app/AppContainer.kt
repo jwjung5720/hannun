@@ -16,6 +16,8 @@ import app.hannun.core.domain.port.IdGenerator
 import app.hannun.core.domain.port.LearningStore
 import app.hannun.core.domain.port.Logger
 import app.hannun.core.domain.port.NoopLogger
+import coil3.ImageLoader
+import coil3.memory.MemoryCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import java.time.Clock
@@ -52,6 +54,21 @@ class AppContainer(
             ),
         ) { _, language -> logger.warn("ContentRepository") { "l10n_fallback locale=${language.tag}" } }
     }
+
+    val images: ImageLoader by lazy {
+        val appContext = requireNotNull(context).applicationContext
+        ImageLoader
+            .Builder(appContext)
+            .memoryCache {
+                MemoryCache.Builder().maxSizePercent(appContext, 0.25).build()
+            }.build()
+    }
+
+    internal val motion by lazy {
+        DeviceMotionSettings(requireNotNull(context).contentResolver, android.os.Handler(android.os.Looper.getMainLooper()))
+    }
+
+    fun imageModel(path: String): String = "file:///android_asset/content/base/$path"
 
     suspend fun resetProgress() = roomStore.resetProgress()
 }
