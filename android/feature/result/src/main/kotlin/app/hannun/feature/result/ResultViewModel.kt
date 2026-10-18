@@ -15,6 +15,7 @@ import app.hannun.core.domain.usecase.SessionResult
 import app.hannun.core.domain.usecase.StartCommand
 import app.hannun.core.domain.usecase.StartError
 import app.hannun.core.domain.usecase.StartSession
+import app.hannun.core.domain.usecase.UndoError
 import app.hannun.core.domain.usecase.UndoRating
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -59,6 +60,7 @@ class ResultViewModel(
     val effects = navigation.receiveAsFlow()
     private var cards = emptyList<Card>()
     private var version = ""
+    private var retryIntent: ResultIntent? = null
 
     init {
         accept(ResultIntent.Retry)
@@ -66,36 +68,42 @@ class ResultViewModel(
 
     fun accept(intent: ResultIntent) {
         if (state.value.busy || state.value.navigating) return
+        val action = if (intent == ResultIntent.Retry) retryIntent ?: intent else intent
         val summary = state.value.summary
-        if (intent == ResultIntent.Undo && summary?.view?.session?.undoableEventId == null) return
-        if (intent == ResultIntent.Next && (summary?.nextCount ?: 0) == 0) return
-        if (intent == ResultIntent.PracticeMissed && summary?.missedCardIds.isNullOrEmpty()) return
+        if (action == ResultIntent.Undo && summary?.view?.session?.undoableEventId == null) return
+        if (action == ResultIntent.Next && (summary?.nextCount ?: 0) == 0) return
+        if (action == ResultIntent.PracticeMissed && summary?.missedCardIds.isNullOrEmpty()) return
+        retryIntent = null
         mutableState.value = state.value.copy(busy = true, error = null)
         scope.launch {
             try {
-                when (intent) {
+                when (action) {
                     ResultIntent.Retry -> reload()
                     ResultIntent.Home ->
                         when (val finished = finalize(id)) {
                             is DomainResult.Ok -> navigate(ResultEffect.Home)
                             is DomainResult.Err ->
                                 if (finished.error == FinalizeError.StorageFailure) {
-                                    fail(ResultUiError.STORAGE)
+                                    fail(ResultUiError.STORAGE, action)
                                 } else {
                                     navigate(ResultEffect.Home)
                                 }
                         }
                     ResultIntent.Undo ->
-                        when (undo(id)) {
+                        when (val undone = undo(id)) {
                             is DomainResult.Ok -> navigate(ResultEffect.Learn(id))
                             is DomainResult.Err -> {
-                                reload()
-                                fail(ResultUiError.STORAGE)
+                                if (undone.error == UndoError.StorageFailure) {
+                                    fail(ResultUiError.STORAGE, action)
+                                } else {
+                                    reload()
+                                    fail(ResultUiError.UNAVAILABLE)
+                                }
                             }
                         }
                     ResultIntent.Next, ResultIntent.PracticeMissed -> {
                         val previous = requireNotNull(summary)
-                        val missed = intent == ResultIntent.PracticeMissed
+                        val missed = action == ResultIntent.PracticeMissed
                         when (
                             val started =
                                 start(
@@ -119,6 +127,7 @@ class ResultViewModel(
                                     } else {
                                         ResultUiError.UNAVAILABLE
                                     },
+                                    if (started.error == StartError.StorageFailure) action else null,
                                 )
                         }
                     }
@@ -126,7 +135,7 @@ class ResultViewModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                fail(ResultUiError.STORAGE)
+                fail(ResultUiError.STORAGE, action)
             } finally {
                 mutableState.value = state.value.copy(busy = false)
             }
@@ -145,7 +154,10 @@ class ResultViewModel(
         }
         when (val loaded = result(id, cards)) {
             is DomainResult.Ok -> mutableState.value = state.value.copy(summary = loaded.value)
-            is DomainResult.Err ->
+            is DomainResult.Err -> {
+                if (loaded.error != ResultError.StorageFailure) {
+                    mutableState.value = state.value.copy(summary = null)
+                }
                 fail(
                     if (loaded.error ==
                         ResultError.StorageFailure
@@ -155,10 +167,15 @@ class ResultViewModel(
                         ResultUiError.UNAVAILABLE
                     },
                 )
+            }
         }
     }
 
-    private fun fail(error: ResultUiError) {
+    private fun fail(
+        error: ResultUiError,
+        retry: ResultIntent? = null,
+    ) {
+        retryIntent = retry
         mutableState.value = state.value.copy(error = error)
     }
 

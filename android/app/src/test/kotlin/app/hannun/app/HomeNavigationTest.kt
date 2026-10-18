@@ -3,6 +3,7 @@ package app.hannun.app
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -296,7 +297,7 @@ class HomeNavigationTest {
     }
 
     @Test
-    fun `home starts a persisted session and returns through resume confirmation`() {
+    fun `E2E-02 rating undo rerating and resume preserve progress through the home confirmation`() {
         val root = AppContainer(compose.activity, testPublishedSource())
         runBlocking { root.settings.update { it.copy(onboarded = true) } }
         compose.setContent { HannunTheme { HannunApp(root) } }
@@ -306,6 +307,12 @@ class HomeNavigationTest {
         val session = runBlocking { root.learningStore.transaction { it.openSession() } }!!
         session.status shouldBe SessionStatus.ACTIVE
         session.orderedCardIds.size shouldBe 10
+        compose.onNodeWithText("Got it").performClick()
+        waitFor("2 / 10")
+        compose.onNodeWithContentDescription("Undo last rating").performClick()
+        waitFor("1 / 10")
+        compose.onNodeWithText("Again").performClick()
+        waitFor("2 / 10")
         compose.onNodeWithContentDescription("Save and leave session").performClick()
         waitFor("Save and leave?")
         compose.onNodeWithText("Save & leave").performClick()
@@ -315,8 +322,10 @@ class HomeNavigationTest {
         compose.onNodeWithText("Cancel").performClick()
         runBlocking { root.learningStore.transaction { it.openSession() } }!!.id shouldBe session.id
         compose.onNodeWithText("Continue").performScrollTo().performClick()
-        waitFor("1 / 10")
+        waitFor("2 / 10")
         runBlocking { root.learningStore.transaction { it.openSession() } }!!.id shouldBe session.id
+        compose.onNodeWithContentDescription("Undo last rating").assertIsNotEnabled()
+        runBlocking { root.learningStore.transaction { it.events(session.id).count { event -> event.isValid } } } shouldBe 1
     }
 
     private fun waitFor(text: String) {

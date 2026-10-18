@@ -30,6 +30,100 @@ import org.junit.jupiter.api.Test
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class ResultViewModelTest {
+    @Test
+    fun `failed next practice preserves undo and retry creates only one new session`(): Unit =
+        runTest {
+            finish(Rating.AGAIN)
+            val model = model(this)
+            runCurrent()
+            faulty.failOn = FaultInjectingLearningStore.Operation.SAVE_SESSION
+            model.accept(ResultIntent.PracticeMissed)
+            runCurrent()
+            store
+                .snapshot()
+                .sessions
+                .getValue(session.id)
+                .status shouldBe SessionStatus.RESULT_PENDING
+            store
+                .snapshot()
+                .sessions
+                .getValue(session.id)
+                .undoableEventId shouldBe
+                app.hannun.core.domain.model
+                    .EventId("rating")
+            store.snapshot().sessions.size shouldBe 1
+            faulty.failOn = null
+            model.accept(ResultIntent.Retry)
+            model.accept(ResultIntent.Retry)
+            runCurrent()
+            store.snapshot().sessions.size shouldBe 2
+            store.transaction { it.openSession() }!!.mode shouldBe SessionMode.PRACTICE
+        }
+
+    @Test
+    fun `failed undo keeps the result and retry reverses the saved rating`(): Unit =
+        runTest {
+            finish()
+            val model = model(this)
+            runCurrent()
+            faulty.failOn = FaultInjectingLearningStore.Operation.SAVE_EVENT
+            model.accept(ResultIntent.Undo)
+            runCurrent()
+            store.snapshot().events.count { it.isValid } shouldBe 1
+            faulty.failOn = null
+            model.accept(ResultIntent.Retry)
+            runCurrent()
+            store.snapshot().events.count { it.isValid } shouldBe 0
+            model.state.value.navigating shouldBe true
+        }
+
+    @Test
+    fun `retry after a failed exit repeats finalization instead of only refreshing the result`(): Unit =
+        runTest {
+            finish()
+            val model = model(this)
+            runCurrent()
+            faulty.failOn = FaultInjectingLearningStore.Operation.SAVE_SESSION
+            model.accept(ResultIntent.Home)
+            runCurrent()
+            faulty.failOn = null
+            model.accept(ResultIntent.Retry)
+            runCurrent()
+            store
+                .snapshot()
+                .sessions
+                .getValue(session.id)
+                .status shouldBe SessionStatus.COMPLETED
+            model.state.value.navigating shouldBe true
+        }
+
+    @Test
+    fun `a result undone by another caller is removed when refreshed`(): Unit =
+        runTest {
+            finish()
+            val model = model(this)
+            runCurrent()
+            UndoRating(store, time)(session.id)
+            model.accept(ResultIntent.Retry)
+            runCurrent()
+            model.state.value.summary shouldBe null
+            model.state.value.error shouldBe ResultUiError.UNAVAILABLE
+        }
+
+    @Test
+    fun `expired undo is reported as unavailable rather than storage failure`(): Unit =
+        runTest {
+            finish()
+            val model = model(this)
+            runCurrent()
+            FinalizeSession(store, time)(session.id)
+            model.accept(ResultIntent.Undo)
+            runCurrent()
+            model.state.value.error shouldBe ResultUiError.UNAVAILABLE
+            model.state.value.summary!!
+                .view.session.undoableEventId shouldBe null
+        }
+
     private val store = InMemoryLearningStore()
     private val faulty = FaultInjectingLearningStore(store)
     private val time = CurrentTime(FakeClock())
