@@ -1,13 +1,24 @@
 package app.hannun.app
 
+import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import app.hannun.core.designsystem.HannunTheme
 import app.hannun.core.domain.model.AppSettings
+import app.hannun.feature.settings.PrivacyScreen
 import app.hannun.feature.settings.SettingsIntent
 import app.hannun.feature.settings.SettingsScreen
 import app.hannun.feature.settings.SettingsState
@@ -18,12 +29,34 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "en-w360dp-h800dp-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SettingsScreenTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test
+    fun `privacy header remains fully readable with double size text`() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                HannunTheme { PrivacyScreen {} }
+            }
+        }
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText("Privacy information").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        layouts.single().hasVisualOverflow shouldBe false
+        val output = File(requireNotNull(System.getProperty("hannun.snapshotOutput")), "privacy-large.png")
+        output.parentFile!!.mkdirs()
+        output.outputStream().use {
+            compose
+                .onRoot()
+                .captureToImage()
+                .asAndroidBitmap()
+                .compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
 
     @Test
     fun `settings exposes offline details and asks for reset confirmation`() {

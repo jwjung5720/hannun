@@ -127,7 +127,8 @@ class SettingsViewModel(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    mutableState.value = state.value.copy(loading = false, error = SettingsError.PREFERENCES)
+                    mutableState.value = state.value.copy(loading = false)
+                    backgroundError(SettingsError.PREFERENCES)
                 }
             }
         metadataJob =
@@ -139,8 +140,16 @@ class SettingsViewModel(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    mutableState.value = state.value.copy(error = SettingsError.CONTENT)
+                    backgroundError(SettingsError.CONTENT)
                 }
             }
+    }
+
+    private fun backgroundError(error: SettingsError) {
+        // Optional refresh failures must not relabel an actionable foreground failure or its retry.
+        if (state.value.error == null && !state.value.busy && state.value.notice == null) {
+            retry = null
+            mutableState.value = state.value.copy(error = error)
+        }
     }
 }

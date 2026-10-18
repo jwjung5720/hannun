@@ -32,6 +32,7 @@ class ConsentAnalyticsTracker(
     override suspend fun setConsent(enabled: Boolean) {
         mutex.withLock {
             if (enabled) {
+                if (blocked) queue.clear()
                 settings.update { it.copy(analyticsConsent = true) }
                 blocked = false
             } else {

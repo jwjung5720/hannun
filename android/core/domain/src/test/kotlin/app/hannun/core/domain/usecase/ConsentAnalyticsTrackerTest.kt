@@ -10,6 +10,66 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 
 class ConsentAnalyticsTrackerTest {
+    @Test
+    fun `optional queue failures do not break learning but cancellation still propagates`(): Unit =
+        runTest {
+            var cancelled = false
+            val unreliable =
+                object : AnalyticsQueue {
+                    override suspend fun enqueue(event: AnalyticsEvent) {
+                        if (cancelled) throw kotlinx.coroutines.CancellationException("route closed")
+                        error("queue unavailable")
+                    }
+
+                    override suspend fun clear() = Unit
+                }
+            val tracker = ConsentAnalyticsTracker(settings, unreliable)
+            tracker.setConsent(true)
+            tracker.track(event)
+            cancelled = true
+            try {
+                tracker.track(event)
+                error("Cancellation was consumed")
+            } catch (failure: kotlinx.coroutines.CancellationException) {
+                failure.message shouldBe "route closed"
+            }
+        }
+
+    @Test
+    fun `failed queue deletion must succeed before withdrawn tracking can be enabled again`(): Unit =
+        runTest {
+            var clearFails = false
+            val unreliable =
+                object : AnalyticsQueue {
+                    override suspend fun enqueue(event: AnalyticsEvent) {
+                        events += event
+                    }
+
+                    override suspend fun clear() {
+                        check(!clearFails)
+                        events.clear()
+                    }
+                }
+            val tracker = ConsentAnalyticsTracker(settings, unreliable)
+            tracker.setConsent(true)
+            tracker.track(event)
+            clearFails = true
+            try {
+                tracker.setConsent(false)
+            } catch (_: IllegalStateException) {
+            }
+            try {
+                tracker.setConsent(true)
+            } catch (_: IllegalStateException) {
+            }
+            settings.values.value.analyticsConsent shouldBe false
+            clearFails = false
+            tracker.setConsent(true)
+            events.size shouldBe 0
+            tracker.track(event)
+            events shouldBe listOf(event)
+        }
+
     private val settings = InMemorySettingsStore()
     private val events = mutableListOf<AnalyticsEvent>()
     private val queue =

@@ -20,9 +20,15 @@ class SettingsViewModelTest {
     private val saved = AppSettings(onboarded = true, selectedCategory = "FOOD", appLanguage = "ja", analyticsConsent = true)
     private val settings = InMemorySettingsStore(saved)
     private val analytics = ConsentAnalyticsTracker(settings, NoopAnalyticsQueue)
+    private var metadataBarrier: CompletableDeferred<Unit>? = null
+    private var metadataFails = false
     private val content =
         object : ContentRepository {
-            override suspend fun version() = "base-1"
+            override suspend fun version(): String {
+                metadataBarrier?.await()
+                check(!metadataFails)
+                return "base-1"
+            }
 
             override suspend fun cards(language: AppLanguage): List<LocalizedCard> = emptyList()
         }
@@ -39,6 +45,23 @@ class SettingsViewModelTest {
         }
 
     private fun model(scope: CoroutineScope) = SettingsViewModel(settings, content, analytics, resetter, AppLanguage.EN, scope)
+
+    @Test
+    fun `late optional metadata failure cannot replace the failed reset error and its retry meaning`(): Unit =
+        runTest {
+            metadataBarrier = CompletableDeferred()
+            val model = model(backgroundScope)
+            runCurrent()
+            failReset = true
+            model.accept(SettingsIntent.RequestReset)
+            model.accept(SettingsIntent.ConfirmReset)
+            runCurrent()
+            model.state.value.error shouldBe SettingsError.RESET
+            metadataFails = true
+            metadataBarrier!!.complete(Unit)
+            runCurrent()
+            model.state.value.error shouldBe SettingsError.RESET
+        }
 
     @Test
     fun `reset requires confirmation locks duplicate taps and preserves preferences`(): Unit =
