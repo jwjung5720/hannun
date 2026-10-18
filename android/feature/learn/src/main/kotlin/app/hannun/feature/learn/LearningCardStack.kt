@@ -84,8 +84,13 @@ internal fun LearningCardStack(
     modifier: Modifier,
     zoomFocus: FocusRequester,
     interactionEnabled: Boolean = true,
+    showJapaneseReading: Boolean = false,
 ) {
     val front = state.front ?: return
+    val japanese =
+        MaterialTheme.typography.bodyMedium.localeList
+            ?.get(0)
+            ?.language == "ja"
     val palette = LocalHannunPalette.current
     val density = LocalDensity.current.density
     val canRecover = interactionEnabled && state.phase == LearnPhase.Idle && state.operation == null && !state.exitRequested
@@ -303,7 +308,7 @@ internal fun LearningCardStack(
                             Text(
                                 categoryName(front.category),
                                 Modifier.padding(horizontal = 13.dp, vertical = 6.dp),
-                                style = MaterialTheme.typography.labelMedium.copy(lineHeight = 18.sp),
+                                style = MaterialTheme.typography.labelMedium.copy(lineHeight = if (japanese) 19.2.sp else 18.sp),
                             )
                         }
                         LearningIconButton(
@@ -362,8 +367,15 @@ internal fun LearningCardStack(
                         Text(
                             stringResource(R.string.learn_hint),
                             color = palette.muted,
-                            style = MaterialTheme.typography.labelMedium.copy(lineHeight = 18.sp),
+                            style = MaterialTheme.typography.labelMedium.copy(lineHeight = if (japanese) 19.2.sp else 18.sp),
                         )
+                        if (showJapaneseReading && front.reading != null) {
+                            Text(
+                                front.reading,
+                                style = MaterialTheme.typography.bodySmall.copy(localeList = LocaleList("ja")),
+                                color = palette.muted,
+                            )
+                        }
                     }
                 }
                 listOf(Rating.AGAIN, Rating.GOT_IT).forEach { rating ->

@@ -28,6 +28,8 @@ data class CardUi(
     val reading: String? = null,
     val note: String? = null,
     val revision: Int = 1,
+    val contentLanguage: app.hannun.core.domain.model.AppLanguage = app.hannun.core.domain.model.AppLanguage.EN,
+    val fellBack: Boolean = false,
 )
 
 /** A defensive copy with no mutable collection exposed to Compose or callers. */
@@ -104,6 +106,7 @@ data class LearnState(
     val token: Long = 0,
     val exitRequested: Boolean = false,
     val retry: LearnRetry? = null,
+    val localizing: Boolean = false,
 )
 
 sealed interface LearnIntent {

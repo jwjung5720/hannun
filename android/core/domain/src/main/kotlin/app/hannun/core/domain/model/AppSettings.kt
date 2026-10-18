@@ -6,4 +6,5 @@ data class AppSettings(
     val selectedCategory: String = "ALL",
     val appLanguage: String? = null,
     val analyticsConsent: Boolean = false,
+    val showJapaneseReading: Boolean = true,
 )

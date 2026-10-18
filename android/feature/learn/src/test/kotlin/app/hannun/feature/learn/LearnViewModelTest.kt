@@ -73,7 +73,16 @@ class LearnViewModelTest {
                 check(!contentFails)
                 return session.orderedCardIds.map { id ->
                     val text =
-                        CardTranslation("meaning ${id.value}", "context", "문장", "phrase", "sign", null, null, PublicationStatus.PUBLISHED)
+                        CardTranslation(
+                            "${language.tag} meaning ${id.value}",
+                            "context",
+                            "문장",
+                            "phrase",
+                            "sign",
+                            null,
+                            null,
+                            PublicationStatus.PUBLISHED,
+                        )
                     LocalizedCard(
                         ContentCard(
                             id,
@@ -85,7 +94,7 @@ class LearnViewModelTest {
                             FocusRegion(0.0, 0.0, 1.0, 1.0),
                             mapOf("en" to text),
                         ),
-                        LocalizedContent(text, AppLanguage.EN, false),
+                        LocalizedContent(text, language, false),
                     )
                 }
             }
@@ -103,6 +112,49 @@ class LearnViewModelTest {
             SequentialIdGenerator("rating"),
             scope,
         )
+
+    @Test
+    fun `E2E-09 language replacement preserves a saved rating waiting for its animation and subsequent undo`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+            runCurrent()
+            val committed = model.state.value
+            model.updateLanguage(AppLanguage.JA)
+            runCurrent()
+            model.state.value.phase shouldBe committed.phase
+            model.state.value.token shouldBe committed.token
+            model.state.value.front!!
+                .meaning shouldBe "ja meaning a"
+            model.state.value.stack
+                .map { it.meaning } shouldBe listOf("ja meaning b", "ja meaning c")
+            model.accept(LearnIntent.FlightFinished(committed.token))
+            model.state.value.strip!!
+                .card.meaning shouldBe "ja meaning a"
+            model.updateLanguage(AppLanguage.EN)
+            runCurrent()
+            model.state.value.strip!!
+                .card.meaning shouldBe "en meaning a"
+            model.state.value.undoAvailable shouldBe true
+            model.accept(LearnIntent.UndoClicked)
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("a")
+            store.snapshot().events.count { it.undoneAt == null } shouldBe 0
+        }
+
+    @Test
+    fun `a language choice during initial load uses the final requested catalog`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            model.updateLanguage(AppLanguage.JA)
+            runCurrent()
+            model.state.value.front!!
+                .meaning shouldBe "ja meaning a"
+        }
 
     @Test
     fun `a stale front reloads the committed session instead of repeatedly retrying the wrong card`(): Unit =

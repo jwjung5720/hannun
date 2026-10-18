@@ -1,12 +1,19 @@
 package app.hannun.app
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -44,6 +51,63 @@ import java.security.MessageDigest
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun `E2E-09 a platform configuration change preserves the native learning session and undo`() {
+        val root =
+            AppContainer(
+                compose.activity,
+                testPublishedSource(publishJapanese = true),
+                clock =
+                    app.hannun.core.testing
+                        .FakeClock(),
+            )
+        runBlocking { root.settings.update { it.copy(onboarded = true) } }
+        val language = mutableStateOf("en")
+        compose.setContent {
+            val localized =
+                remember(language.value) {
+                    val configuration = android.content.res.Configuration(compose.activity.resources.configuration)
+                    configuration.setLocales(android.os.LocaleList.forLanguageTags(language.value))
+                    compose.activity.createConfigurationContext(configuration)
+                }
+            CompositionLocalProvider(
+                LocalContext provides localized,
+                LocalConfiguration provides localized.resources.configuration,
+                LocalResources provides localized.resources,
+            ) { HannunTheme(japanese = language.value == "ja") { HannunApp(root) } }
+        }
+        waitFor("Start learning")
+        compose.onNodeWithText("Start learning").performScrollTo().performClick()
+        waitFor("1 / 10")
+        compose.onNodeWithText("Got it").performSemanticsAction(SemanticsActions.OnClick) { it() }
+        waitFor("2 / 10")
+        val before = runBlocking { root.learningStore.transaction { it.openSession() } }!!
+        val japanese =
+            compose.activity.createConfigurationContext(
+                android.content.res.Configuration(compose.activity.resources.configuration).apply {
+                    setLocales(android.os.LocaleList.forLanguageTags("ja"))
+                },
+            )
+        compose.runOnIdle { language.value = "ja" }
+        val known = japanese.getString(app.hannun.feature.learn.R.string.learn_got_it)
+        waitFor(known)
+        compose.onNodeWithText("Got it").assertDoesNotExist()
+        runBlocking { root.learningStore.transaction { it.openSession() } } shouldBe before
+        val undo = japanese.getString(app.hannun.feature.learn.R.string.learn_undo)
+        compose.waitUntil(15_000) {
+            !compose
+                .onNodeWithContentDescription(
+                    undo,
+                ).fetchSemanticsNode()
+                .config
+                .contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled)
+        }
+        compose.onNodeWithContentDescription(undo).performSemanticsAction(SemanticsActions.OnClick) { it() }
+        waitFor(japanese.getString(app.hannun.feature.learn.R.string.learn_position, 1, 10))
+        runBlocking { root.learningStore.transaction { it.events(before.id).count { event -> event.isValid } } } shouldBe 0
+        runBlocking { root.learningStore.transaction { it.openSession() } }!!.id shouldBe before.id
+    }
 
     @Test
     fun `missed only practice and tomorrow review follow the same card through native navigation`() {
@@ -99,8 +163,9 @@ class HomeNavigationTest {
         compose.waitUntil(15_000) { compose.onAllNodes(hasText("Got it") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(hasText("Got it") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick) { it() }
         waitFor("Practice complete")
-        waitFor("Back to Home")
-        compose.onNodeWithText("Back to Home").performScrollTo().performSemanticsAction(SemanticsActions.OnClick) { it() }
+        val back = hasText("Back to Home") and hasClickAction() and isEnabled()
+        compose.waitUntil(15_000) { compose.onAllNodes(back).fetchSemanticsNodes().size == 1 }
+        compose.onNode(back).performScrollTo().performSemanticsAction(SemanticsActions.OnClick) { it() }
         waitFor("Practice again")
         runBlocking {
             root.learningStore.transaction { tx ->
@@ -337,11 +402,20 @@ class HomeNavigationTest {
     }
 
     /** Only this in-memory test fixture is marked published; production assets remain drafts. */
-    private fun testPublishedSource(): PackSource {
+    private fun testPublishedSource(publishJapanese: Boolean = false): PackSource {
         val original = AssetPackSource(compose.activity.assets)
         val cards = JSONObject(original.read("cards.json", PackValidator.MAX_FILE).toString(Charsets.UTF_8))
         val rows = cards.getJSONArray("cards")
         repeat(rows.length()) { index ->
+            val row = rows.getJSONObject(index).getJSONObject("l10n")
+            if (publishJapanese) {
+                row
+                    .getJSONObject(
+                        "ja",
+                    ).put("status", "published")
+                    .put("reviewed_by", "test-only-reviewer")
+                    .put("reviewed_at", "2026-10-17")
+            }
             rows
                 .getJSONObject(index)
                 .getJSONObject("l10n")

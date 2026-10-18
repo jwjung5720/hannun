@@ -4,6 +4,8 @@
     <string name="settings_back">戻る</string>
     <string name="settings_learning">学習</string>
     <string name="settings_language">解説の言語</string>
+    <string name="settings_reading">カタカナの読み方</string>
+    <string name="settings_reading_detail">読み方の目安です。正確な発音は音声でも確認できます。</string>
     <string name="settings_introduction">使い方を見る</string>
     <string name="settings_privacy">プライバシー</string>
     <string name="settings_analytics">利用状況の共有</string>

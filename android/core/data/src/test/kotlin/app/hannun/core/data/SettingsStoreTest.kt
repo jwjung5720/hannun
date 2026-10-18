@@ -23,14 +23,15 @@ class SettingsStoreTest {
     val temporaryFolder = TemporaryFolder()
 
     @Test
-    fun `settings defaults and all five fields survive reopen and learning reset`(): Unit =
+    fun `settings defaults and reading choice survive reopen and learning reset`(): Unit =
         runBlocking {
             val file = File(temporaryFolder.root, "settings.preferences_pb")
             val job = SupervisorJob()
             val settings =
                 SettingsStore(PreferenceDataStoreFactory.create(scope = CoroutineScope(job + Dispatchers.IO), produceFile = { file }))
             settings.values.first() shouldBe AppSettings()
-            val saved = AppSettings(3, true, "FOOD", "ja", true)
+            settings.values.first().showJapaneseReading shouldBe true
+            val saved = AppSettings(3, true, "FOOD", "ja", true, showJapaneseReading = false)
             settings.update { saved }
             val context = RuntimeEnvironment.getApplication()
             val pack = File(temporaryFolder.root, "packs/base/manifest.json")

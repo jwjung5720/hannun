@@ -54,6 +54,9 @@ class AppContainer(
     val learningStore: LearningStore get() = roomStore
     val progressResetter: ProgressResetter get() = roomStore
     val analytics: AnalyticsTracker by lazy { ConsentAnalyticsTracker(settings, NoopAnalyticsQueue) }
+    internal val appLanguageController by lazy {
+        AndroidAppLanguageController(settings, dispatchers, logger, SystemAppLanguagePlatform(requireNotNull(context)))
+    }
     val settings: SettingsStore by lazy {
         SettingsStore.open(requireNotNull(context), CoroutineScope(SupervisorJob() + dispatchers.io))
     }

@@ -21,10 +21,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlin.coroutines.coroutineContext
 
 const val ANSWER_STRIP_DURATION_MS = 4_000L
 
@@ -32,7 +34,7 @@ const val ANSWER_STRIP_DURATION_MS = 4_000L
 class LearnViewModel(
     private val sessionId: SessionId,
     private val content: ContentRepository,
-    private val language: AppLanguage,
+    language: AppLanguage,
     private val loadSession: LoadSession,
     private val rate: RateCard,
     private val undo: UndoRating,
@@ -47,6 +49,9 @@ class LearnViewModel(
     private var reducer: LearnReducer? = null
     private var loadJob: Job? = null
     private var stripJob: Job? = null
+    private var language = language
+    private var renderedLanguage: AppLanguage? = null
+    private var localeJob: Job? = null
 
     init {
         load()
@@ -54,7 +59,11 @@ class LearnViewModel(
 
     @MainThread
     fun load() {
-        if (loadJob?.isActive == true || state.value.view != null) return
+        if (state.value.view != null) {
+            updateLanguage(language)
+            return
+        }
+        if (loadJob?.isActive == true) return
         mutableState.value = state.value.copy(loading = true, error = null)
         loadJob =
             scope.launch {
@@ -67,7 +76,7 @@ class LearnViewModel(
                             )
                     is DomainResult.Ok -> {
                         try {
-                            val next = LearnReducer(content.cards(language).map { it.toUi() })
+                            val next = LearnReducer(loadCurrentCatalog())
                             val initial = next.initial(loaded.value, motion = state.value.motion)
                             if (initial.state.error == LearnError.CONTENT) {
                                 mutableState.value = state.value.copy(loading = false, error = LearnError.CONTENT)
@@ -83,6 +92,53 @@ class LearnViewModel(
                     }
                 }
             }
+    }
+
+    /** Replace presentation only: an in-flight save, its animation barrier and undo token remain owned by this model. */
+    @MainThread
+    fun updateLanguage(next: AppLanguage) {
+        if (next == language && (renderedLanguage == next || localeJob?.isActive == true)) return
+        language = next
+        if (state.value.view == null) return
+        localeJob?.cancel()
+        mutableState.value = state.value.copy(localizing = true)
+        localeJob =
+            scope.launch {
+                try {
+                    val cards = loadCurrentCatalog()
+                    val catalog = cards.associateBy { it.id }
+                    val current = state.value
+
+                    fun translated(card: CardUi): CardUi = requireNotNull(catalog[card.id])
+                    val translated =
+                        current.copy(
+                            front = current.front?.let(::translated),
+                            stack = CardQueue(current.stack.map(::translated)),
+                            strip = current.strip?.let { it.copy(card = translated(it.card)) },
+                            localizing = false,
+                            error = if (current.error == LearnError.CONTENT) null else current.error,
+                        )
+                    reducer = LearnReducer(cards)
+                    mutableState.value = translated
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    renderedLanguage = null
+                    mutableState.value = state.value.copy(localizing = false, error = LearnError.CONTENT)
+                }
+            }
+    }
+
+    private suspend fun loadCurrentCatalog(): List<CardUi> {
+        while (true) {
+            val requested = language
+            val cards = content.cards(requested).map { it.toUi() }
+            coroutineContext.ensureActive()
+            if (requested == language) {
+                renderedLanguage = requested
+                return cards
+            }
+        }
     }
 
     @MainThread
@@ -181,5 +237,7 @@ private fun LocalizedCard.toUi(): CardUi {
         text.reading,
         text.note,
         card.revision,
+        content.language,
+        content.fellBack,
     )
 }

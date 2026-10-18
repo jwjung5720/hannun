@@ -132,6 +132,8 @@ private fun AppNavigation(
     val nav = rememberNavController()
     val initialRoute = remember { if (onboarded) "home" else "onboarding" }
     val snackbar = remember { SnackbarHostState() }
+    val localeTag = LocalConfiguration.current.locales.toLanguageTags()
+    LaunchedEffect(localeTag) { snackbar.currentSnackbarData?.dismiss() }
     val scope = rememberCoroutineScope()
     Box(Modifier.fillMaxSize()) {
         NavHost(navController = nav, startDestination = initialRoute) {
@@ -187,6 +189,8 @@ private fun LearningRoute(
             }
         }
     val model: LearnViewModel = viewModel(key = "learn-${sessionId.value}", factory = factory)
+    LaunchedEffect(model, language) { model.updateLanguage(language) }
+    val learningSettings by container.settings.values.collectAsStateWithLifecycle(initialValue = null)
     val state by model.state.collectAsStateWithLifecycle()
     val audioPlayer = remember(container, sessionId) { container.createAudioPlayer() }
     val packVersion by produceState<String?>(null, container) {
@@ -223,6 +227,7 @@ private fun LearningRoute(
         onGlobalMessage = onGlobalMessage,
         audio = audio,
         reportContext = ReportContext(BuildConfig.VERSION_NAME, packVersion, language.tag, container.supportEmail),
+        showJapaneseReading = language == app.hannun.core.domain.model.AppLanguage.JA && learningSettings?.showJapaneseReading != false,
         reportActions = container.reportActions,
         onEffect = { effect ->
             when (effect) {
@@ -260,6 +265,7 @@ private fun SettingsRoute(
                         container.progressResetter,
                         language,
                         CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                        container.appLanguageController,
                     )
                 }
             }

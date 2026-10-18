@@ -83,6 +83,24 @@ class LearnScreenTest {
     private val initial = LearnReducer(cards).initial(SessionRules.view(aSession(cardIds = listOf("a", "b", "c")), emptyList())).state
 
     @Test
+    fun `a language refresh cannot dispose the animation that releases a saved rating`() {
+        compose.mainClock.autoAdvance = false
+        val state = mutableStateOf(initial.copy(phase = LearnPhase.Committing(1, Rating.GOT_IT), token = 1))
+        val events = mutableListOf<LearnIntent>()
+        compose.setContent {
+            HannunTheme {
+                LearnScreen(state.value, {
+                    events += it
+                }, ImageLoader.Builder(LocalContext.current).build(), { app.hannun.feature.home.R.drawable.home_cover })
+            }
+        }
+        compose.mainClock.advanceTimeBy(32)
+        compose.runOnIdle { state.value = state.value.copy(localizing = true) }
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.runOnIdle { events.count { it == LearnIntent.FlightFinished(1) } shouldBe 1 }
+    }
+
+    @Test
     fun `UI-20 saving ignores back instead of opening a leave confirmation`() {
         val events = mutableListOf<LearnIntent>()
         lateinit var back: androidx.activity.OnBackPressedDispatcher

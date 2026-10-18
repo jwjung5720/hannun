@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import app.hannun.core.domain.model.AppLanguage
 import app.hannun.core.domain.model.AppSettings
 import app.hannun.core.domain.port.AnalyticsTracker
+import app.hannun.core.domain.port.AppLanguageController
 import app.hannun.core.domain.port.ContentRepository
 import app.hannun.core.domain.port.ProgressResetter
 import app.hannun.core.domain.port.SettingsRepository
@@ -19,6 +20,18 @@ enum class SettingsNotice { RESET_DONE }
 enum class SettingsError { PREFERENCES, RESET, CONTENT }
 
 sealed interface SettingsIntent {
+    data object RequestLanguage : SettingsIntent
+
+    data object CancelLanguage : SettingsIntent
+
+    data class ChooseLanguage(
+        val language: AppLanguage,
+    ) : SettingsIntent
+
+    data class JapaneseReading(
+        val enabled: Boolean,
+    ) : SettingsIntent
+
     data object RequestReset : SettingsIntent
 
     data object CancelReset : SettingsIntent
@@ -39,6 +52,7 @@ data class SettingsState(
     val loading: Boolean = true,
     val busy: Boolean = false,
     val confirmReset: Boolean = false,
+    val chooseLanguage: Boolean = false,
     val notice: SettingsNotice? = null,
     val error: SettingsError? = null,
     val packVersion: String? = null,
@@ -52,6 +66,7 @@ class SettingsViewModel(
     private val resetter: ProgressResetter,
     private val language: AppLanguage,
     private val scope: CoroutineScope,
+    private val languageController: AppLanguageController,
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow(SettingsState())
     val state: StateFlow<SettingsState> = mutableState
@@ -72,6 +87,7 @@ class SettingsViewModel(
                 load()
             } else {
                 if (failed == SettingsIntent.ConfirmReset) mutableState.value = state.value.copy(confirmReset = true)
+                if (failed is SettingsIntent.ChooseLanguage) mutableState.value = state.value.copy(chooseLanguage = true)
                 accept(failed)
             }
             return
@@ -82,7 +98,25 @@ class SettingsViewModel(
         }
         if (state.value.loading || state.value.settings == null) return
         when (intent) {
-            SettingsIntent.RequestReset -> mutableState.value = state.value.copy(confirmReset = true, notice = null, error = null)
+            SettingsIntent.RequestLanguage -> if (!state.value.confirmReset) mutableState.value = state.value.copy(chooseLanguage = true)
+            SettingsIntent.CancelLanguage -> mutableState.value = state.value.copy(chooseLanguage = false)
+            is SettingsIntent.ChooseLanguage ->
+                if (state.value.chooseLanguage) {
+                    work(
+                        intent,
+                    ) { languageController.setLanguage(intent.language) }
+                }
+            is SettingsIntent.JapaneseReading ->
+                if (!state.value.confirmReset && !state.value.chooseLanguage) {
+                    work(intent) {
+                        settings.update { it.copy(showJapaneseReading = intent.enabled) }
+                    }
+                }
+            SettingsIntent.RequestReset ->
+                if (!state.value.chooseLanguage) {
+                    mutableState.value =
+                        state.value.copy(confirmReset = true, notice = null, error = null)
+                }
             SettingsIntent.CancelReset -> mutableState.value = state.value.copy(confirmReset = false)
             SettingsIntent.ConfirmReset ->
                 if (state.value.confirmReset) {
@@ -91,7 +125,12 @@ class SettingsViewModel(
                         mutableState.value = state.value.copy(notice = SettingsNotice.RESET_DONE)
                     }
                 }
-            is SettingsIntent.Consent -> if (!state.value.confirmReset) work(intent) { analytics.setConsent(intent.enabled) }
+            is SettingsIntent.Consent ->
+                if (!state.value.confirmReset &&
+                    !state.value.chooseLanguage
+                ) {
+                    work(intent) { analytics.setConsent(intent.enabled) }
+                }
         }
     }
 
@@ -100,7 +139,7 @@ class SettingsViewModel(
         action: suspend () -> Unit,
     ) {
         retry = null
-        mutableState.value = state.value.copy(busy = true, confirmReset = false, error = null, notice = null)
+        mutableState.value = state.value.copy(busy = true, confirmReset = false, chooseLanguage = false, error = null, notice = null)
         scope.launch {
             try {
                 action()

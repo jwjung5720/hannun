@@ -3,6 +3,7 @@ package app.hannun.feature.settings
 import app.hannun.core.domain.model.AppLanguage
 import app.hannun.core.domain.model.AppSettings
 import app.hannun.core.domain.model.LocalizedCard
+import app.hannun.core.domain.port.AppLanguageController
 import app.hannun.core.domain.port.ContentRepository
 import app.hannun.core.domain.port.NoopAnalyticsQueue
 import app.hannun.core.domain.port.ProgressResetter
@@ -44,7 +45,62 @@ class SettingsViewModelTest {
             }
         }
 
-    private fun model(scope: CoroutineScope) = SettingsViewModel(settings, content, analytics, resetter, AppLanguage.EN, scope)
+    private val choices = mutableListOf<AppLanguage>()
+    private var failLanguage = false
+    private val languageController =
+        object : AppLanguageController {
+            override suspend fun setLanguage(language: AppLanguage) {
+                check(!failLanguage)
+                choices += language
+                settings.update { it.copy(appLanguage = language.tag) }
+            }
+        }
+
+    private fun model(scope: CoroutineScope) =
+        SettingsViewModel(settings, content, analytics, resetter, AppLanguage.EN, scope, languageController)
+
+    @Test
+    fun `L10N-14 language choice requires a picker and retries the original failed choice`(): Unit =
+        runTest {
+            val model = model(backgroundScope)
+            runCurrent()
+            model.accept(SettingsIntent.ChooseLanguage(AppLanguage.JA))
+            runCurrent()
+            choices shouldBe emptyList()
+            model.accept(SettingsIntent.RequestLanguage)
+            model.state.value.chooseLanguage shouldBe true
+            failLanguage = true
+            model.accept(SettingsIntent.ChooseLanguage(AppLanguage.JA))
+            runCurrent()
+            model.state.value.error shouldBe SettingsError.PREFERENCES
+            failLanguage = false
+            model.accept(SettingsIntent.Retry)
+            runCurrent()
+            choices shouldBe listOf(AppLanguage.JA)
+            settings.values.value.selectedCategory shouldBe "FOOD"
+            model.state.value.chooseLanguage shouldBe false
+        }
+
+    @Test
+    fun `cancelling the language picker changes no preference`(): Unit =
+        runTest {
+            val model = model(backgroundScope)
+            runCurrent()
+            model.accept(SettingsIntent.RequestLanguage)
+            model.accept(SettingsIntent.CancelLanguage)
+            model.state.value.chooseLanguage shouldBe false
+            settings.values.value shouldBe saved
+        }
+
+    @Test
+    fun `the optional Japanese reading preference changes without resetting learning preferences`(): Unit =
+        runTest {
+            val model = model(backgroundScope)
+            runCurrent()
+            model.accept(SettingsIntent.JapaneseReading(false))
+            runCurrent()
+            settings.values.value shouldBe saved.copy(showJapaneseReading = false)
+        }
 
     @Test
     fun `late optional metadata failure cannot replace the failed reset error and its retry meaning`(): Unit =

@@ -153,7 +153,18 @@ private fun AnswerPill(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(strip.card.meaning, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (strip.card.fellBack) {
+                        Text(
+                            stringResource(R.string.learn_english_fallback),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                    Text(
+                        strip.card.meaning,
+                        style = MaterialTheme.typography.labelMedium.forCard(strip.card),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             LearningIconButton(

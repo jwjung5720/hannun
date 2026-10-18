@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -102,13 +103,20 @@ fun LearnScreen(
     audio: AudioState = AudioState(),
     reportContext: ReportContext = ReportContext(),
     reportActions: ReportActions? = null,
+    showJapaneseReading: Boolean = false,
 ) {
     val palette = LocalHannunPalette.current
+    val japanese =
+        MaterialTheme.typography.bodyMedium.localeList
+            ?.get(0)
+            ?.language == "ja"
     val largeFont = LocalDensity.current.fontScale >= 1.5f
-    val available = state.phase == LearnPhase.Idle && state.operation == null && !state.loading && !state.exitRequested
+    val localeBlocked = state.localizing || state.error == LearnError.CONTENT
+    val available = state.phase == LearnPhase.Idle && state.operation == null && !state.loading && !localeBlocked && !state.exitRequested
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val resources by rememberUpdatedState(LocalResources.current)
+    val localeTag = resources.configuration.locales.toLanguageTags()
     val focus = remember { FocusRequester() }
     val zoomFocus = remember { FocusRequester() }
     var zoomId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -117,6 +125,10 @@ fun LearnScreen(
     var nudge by remember { mutableIntStateOf(0) }
     var reload by remember { mutableIntStateOf(0) }
     var phrase by remember { mutableStateOf<CardUi?>(null) }
+    LaunchedEffect(localeTag) {
+        phrase = null
+        snackbar.currentSnackbarData?.dismiss()
+    }
     val latestState by rememberUpdatedState(state)
     val latestIntent by rememberUpdatedState(onIntent)
     val latestHome by rememberUpdatedState(onHome)
@@ -266,7 +278,7 @@ fun LearnScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    if (state.loading) CircularProgressIndicator()
+                    if (state.loading || state.localizing) CircularProgressIndicator()
                     Text(
                         stringResource(
                             when (state.error) {
@@ -306,7 +318,22 @@ fun LearnScreen(
                         }
                     }
                 }
-                Column(Modifier.weight(1f).fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp)) {
+                if (localeBlocked) {
+                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (state.localizing) CircularProgressIndicator()
+                        Text(stringResource(if (state.localizing) R.string.learn_loading else R.string.learn_content_error))
+                        if (!state.localizing) HannunButton(stringResource(R.string.learn_retry), onRetry)
+                    }
+                }
+                // Keep the motion coroutine alive while masking stale-language content and semantics.
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp)
+                        .alpha(if (localeBlocked) 0f else 1f)
+                        .then(if (localeBlocked) Modifier.clearAndSetSemantics {} else Modifier),
+                ) {
                     key(front.id) {
                         LearningCardStack(
                             state,
@@ -318,7 +345,8 @@ fun LearnScreen(
                             onCardComposition,
                             Modifier.weight(1f).fillMaxWidth(),
                             zoomFocus,
-                            !overlayOpen,
+                            !overlayOpen && !localeBlocked,
+                            showJapaneseReading && japanese,
                         )
                     }
                     LearningAnswerArea(state, audio, imageLoader, imageModel, onIntent) {
@@ -341,7 +369,11 @@ fun LearnScreen(
                                     HannunArrow(Modifier.size(14.dp), back = true, color = palette.onRatingAgain)
                                     Text(
                                         stringResource(R.string.learn_not_sure),
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 16.5.sp),
+                                        style =
+                                            MaterialTheme.typography.labelSmall.copy(
+                                                fontSize = 11.sp,
+                                                lineHeight = if (japanese) 17.6.sp else 16.5.sp,
+                                            ),
                                     )
                                 }
                             }
@@ -358,7 +390,11 @@ fun LearnScreen(
                                 ) {
                                     Text(
                                         stringResource(R.string.learn_know),
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 16.5.sp),
+                                        style =
+                                            MaterialTheme.typography.labelSmall.copy(
+                                                fontSize = 11.sp,
+                                                lineHeight = if (japanese) 17.6.sp else 16.5.sp,
+                                            ),
                                     )
                                     HannunArrow(Modifier.size(14.dp), color = palette.onRatingKnown)
                                 }
@@ -392,13 +428,15 @@ fun LearnScreen(
             title = { Text(stringResource(R.string.learn_phrase_title)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (card.context.isNotBlank()) Text(card.context)
+                    if (card.fellBack) Text(stringResource(R.string.learn_english_fallback))
+                    if (card.context.isNotBlank()) Text(card.context, style = MaterialTheme.typography.bodyMedium.forCard(card))
+                    card.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall.forCard(card)) }
                     Text(
                         card.phraseKorean,
                         fontFamily = HannunKorean,
                         style = MaterialTheme.typography.bodyLarge.copy(localeList = LocaleList("ko")),
                     )
-                    Text(card.phraseText)
+                    Text(card.phraseText, style = MaterialTheme.typography.bodyMedium.forCard(card))
                 }
             },
             confirmButton = { HannunTextButton(stringResource(R.string.learn_phrase_close), { phrase = null }) },
@@ -448,38 +486,80 @@ private fun RatingBar(
     onIntent: (LearnIntent) -> Unit,
 ) {
     val palette = LocalHannunPalette.current
+    val expandedJapanese =
+        LocalDensity.current.fontScale >= 1.2f &&
+            MaterialTheme.typography.bodyMedium.localeList
+                ?.get(0)
+                ?.language == "ja"
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            LearningIconButton(R.string.learn_report, LearnSymbol.MORE, enabled) { onIntent(LearnIntent.ReportClicked) }
-            RatingButton(
-                R.string.learn_again,
-                LearnSymbol.CLOSE,
-                palette.ratingAgain,
-                palette.onRatingAgain,
-                enabled && imageReady,
-                Modifier.weight(1f),
-            ) { onIntent(LearnIntent.Commit(Rating.AGAIN, CommitSource.BUTTON)) }
-            LearningIconButton(
-                if (playing) R.string.learn_stop else R.string.learn_listen,
-                if (playing) LearnSymbol.STOP else LearnSymbol.SOUND,
-                enabled && imageReady,
-                background = palette.audioSoft,
-                foreground = palette.audioInk,
-            ) {
-                onIntent(LearnIntent.ListenClicked)
+        if (expandedJapanese) {
+            Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    LearningIconButton(R.string.learn_report, LearnSymbol.MORE, enabled) { onIntent(LearnIntent.ReportClicked) }
+                    LearningIconButton(
+                        if (playing) R.string.learn_stop else R.string.learn_listen,
+                        if (playing) LearnSymbol.STOP else LearnSymbol.SOUND,
+                        enabled && imageReady,
+                        background = palette.audioSoft,
+                        foreground = palette.audioInk,
+                    ) { onIntent(LearnIntent.ListenClicked) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RatingButton(
+                        R.string.learn_again,
+                        LearnSymbol.CLOSE,
+                        palette.ratingAgain,
+                        palette.onRatingAgain,
+                        enabled && imageReady,
+                        Modifier.weight(1f),
+                    ) {
+                        onIntent(LearnIntent.Commit(Rating.AGAIN, CommitSource.BUTTON))
+                    }
+                    RatingButton(
+                        R.string.learn_got_it,
+                        LearnSymbol.CHECK,
+                        palette.ratingKnown,
+                        palette.onRatingKnown,
+                        enabled && imageReady,
+                        Modifier.weight(1f),
+                    ) {
+                        onIntent(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+                    }
+                }
             }
-            RatingButton(
-                R.string.learn_got_it,
-                LearnSymbol.CHECK,
-                palette.ratingKnown,
-                palette.onRatingKnown,
-                enabled && imageReady,
-                Modifier.weight(1f),
-            ) { onIntent(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON)) }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LearningIconButton(R.string.learn_report, LearnSymbol.MORE, enabled) { onIntent(LearnIntent.ReportClicked) }
+                RatingButton(
+                    R.string.learn_again,
+                    LearnSymbol.CLOSE,
+                    palette.ratingAgain,
+                    palette.onRatingAgain,
+                    enabled && imageReady,
+                    Modifier.weight(1f),
+                ) { onIntent(LearnIntent.Commit(Rating.AGAIN, CommitSource.BUTTON)) }
+                LearningIconButton(
+                    if (playing) R.string.learn_stop else R.string.learn_listen,
+                    if (playing) LearnSymbol.STOP else LearnSymbol.SOUND,
+                    enabled && imageReady,
+                    background = palette.audioSoft,
+                    foreground = palette.audioInk,
+                ) {
+                    onIntent(LearnIntent.ListenClicked)
+                }
+                RatingButton(
+                    R.string.learn_got_it,
+                    LearnSymbol.CHECK,
+                    palette.ratingKnown,
+                    palette.onRatingKnown,
+                    enabled && imageReady,
+                    Modifier.weight(1f),
+                ) { onIntent(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON)) }
+            }
         }
     }
 }

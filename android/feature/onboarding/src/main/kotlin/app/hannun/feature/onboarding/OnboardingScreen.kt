@@ -114,7 +114,16 @@ fun OnboardingScreen(
                         }
                     Text(
                         stringResource(overline),
-                        style = MaterialTheme.typography.labelSmall.copy(lineHeight = 15.sp, letterSpacing = 1.7.sp),
+                        style =
+                            if (MaterialTheme.typography.bodyMedium.localeList
+                                    ?.get(0)
+                                    ?.language ==
+                                "ja"
+                            ) {
+                                MaterialTheme.typography.labelSmall
+                            } else {
+                                MaterialTheme.typography.labelSmall.copy(lineHeight = 15.sp, letterSpacing = 1.7.sp)
+                            },
                         color = colors.muted,
                     )
                     Spacer(Modifier.height(20.dp))
@@ -216,7 +225,13 @@ private fun Instruction(
 ) {
     val colors = LocalHannunPalette.current
     Row(Modifier.fillMaxWidth().padding(vertical = 22.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(stringResource(number), Modifier.width(28.dp), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = colors.largeAccent)
+        Text(
+            stringResource(number),
+            Modifier.widthIn(min = 28.dp),
+            fontSize = 22.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = colors.largeAccent,
+        )
         Column {
             Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
             Text(stringResource(body), style = MaterialTheme.typography.bodySmall, color = colors.muted)

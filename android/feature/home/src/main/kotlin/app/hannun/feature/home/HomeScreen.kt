@@ -213,16 +213,20 @@ fun HomeScreen(
 @Composable
 private fun Greeting() {
     val colors = LocalHannunPalette.current
+    val japanese =
+        MaterialTheme.typography.bodyMedium.localeList
+            ?.get(0)
+            ?.language == "ja"
     Column(Modifier.padding(top = 8.dp, bottom = 24.dp)) {
         Text(
             stringResource(R.string.home_overline),
             color = colors.muted,
-            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.5.sp),
+            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = if (japanese) 0.sp else 1.5.sp),
         )
         Text(
             stringResource(R.string.home_title),
             Modifier.padding(vertical = 10.dp).semantics { heading() },
-            style = MaterialTheme.typography.displaySmall.copy(fontSize = 38.sp, lineHeight = 41.8.sp),
+            style = MaterialTheme.typography.displaySmall.copy(fontSize = 38.sp, lineHeight = if (japanese) 60.8.sp else 41.8.sp),
         )
         Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyMedium, color = colors.muted)
     }
@@ -288,7 +292,19 @@ private fun Cover(
                     Text(
                         stringResource(if (summary.todayCount > 0) R.string.home_cover_start else R.string.home_cover_practice),
                         Modifier.padding(top = 10.dp, bottom = 16.dp),
-                        style = MaterialTheme.typography.headlineSmall.copy(lineHeight = 30.sp),
+                        style =
+                            MaterialTheme.typography.headlineSmall.copy(
+                                lineHeight =
+                                    if (MaterialTheme.typography.bodyMedium.localeList
+                                            ?.get(0)
+                                            ?.language ==
+                                        "ja"
+                                    ) {
+                                        38.4.sp
+                                    } else {
+                                        30.sp
+                                    },
+                            ),
                     )
                 }
                 HannunButton(

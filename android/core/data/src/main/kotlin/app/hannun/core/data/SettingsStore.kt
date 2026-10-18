@@ -30,6 +30,7 @@ class SettingsStore(
             val language = next.appLanguage
             if (language == null) preferences.remove(APP_LANGUAGE) else preferences[APP_LANGUAGE] = language
             preferences[ANALYTICS_CONSENT] = next.analyticsConsent
+            preferences[SHOW_JAPANESE_READING] = next.showJapaneseReading
         }
     }
 
@@ -40,6 +41,7 @@ class SettingsStore(
             preferences[SELECTED_CATEGORY] ?: "ALL",
             preferences[APP_LANGUAGE],
             preferences[ANALYTICS_CONSENT] ?: false,
+            preferences[SHOW_JAPANESE_READING] ?: true,
         )
 
     companion object {
@@ -60,5 +62,6 @@ class SettingsStore(
         private val SELECTED_CATEGORY = stringPreferencesKey("selected_category")
         private val APP_LANGUAGE = stringPreferencesKey("app_language")
         private val ANALYTICS_CONSENT = booleanPreferencesKey("analytics_consent")
+        private val SHOW_JAPANESE_READING = booleanPreferencesKey("show_japanese_reading")
     }
 }

@@ -1,4 +1,5 @@
 <resources>
+    <string name="learn_english_fallback">英語の解説</string>
     <!-- Reporting copy, Japanese native review pending. -->
     <string name="report_title">内容の誤りを報告</string>
     <string name="report_intro_copy">看板の情報をコピーして、問題の内容を控えられます。</string>

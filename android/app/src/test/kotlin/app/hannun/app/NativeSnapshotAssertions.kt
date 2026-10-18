@@ -10,12 +10,12 @@ import androidx.compose.ui.text.TextLayoutResult
 import java.io.File
 import kotlin.math.abs
 
-/** Paragraph constraint width can exceed a wrap-content Text node even when every drawn line fits. */
+/** Wrap-content paragraphs retain the parent's constraint width, including RTL alignment offsets. */
 internal fun textFitsLayout(layout: TextLayoutResult): Boolean =
     !layout.multiParagraph.didExceedMaxLines &&
         layout.multiParagraph.height <= layout.size.height + 1f &&
         (0 until layout.lineCount).all { line ->
-            !layout.isLineEllipsized(line) && layout.getLineLeft(line) >= -1f && layout.getLineRight(line) <= layout.size.width + 1f
+            !layout.isLineEllipsized(line) && layout.getLineRight(line) - layout.getLineLeft(line) <= layout.size.width + 1f
         }
 
 internal fun verifyNativeSnapshot(

@@ -60,10 +60,12 @@ fun SettingsScreen(
     tools: @Composable () -> Unit = {},
 ) {
     val colors = LocalHannunPalette.current
-    val enabled = !state.loading && !state.busy && !state.confirmReset && state.settings != null
+    val enabled = !state.loading && !state.busy && !state.confirmReset && !state.chooseLanguage && state.settings != null
     BackHandler {
         if (state.confirmReset) {
             onIntent(SettingsIntent.CancelReset)
+        } else if (state.chooseLanguage) {
+            onIntent(SettingsIntent.CancelLanguage)
         } else if (!state.busy) {
             onBack()
         }
@@ -105,6 +107,8 @@ fun SettingsScreen(
                 SettingsGroup(stringResource(R.string.settings_learning)) {
                     SettingsRow(
                         stringResource(R.string.settings_language),
+                        enabled = enabled,
+                        onClick = { onIntent(SettingsIntent.RequestLanguage) },
                         value =
                             stringResource(
                                 if (language ==
@@ -118,6 +122,31 @@ fun SettingsScreen(
                     )
                     SettingsDivider()
                     SettingsRow(stringResource(R.string.settings_introduction), enabled = enabled, onClick = onIntroduction)
+                    if (language == AppLanguage.JA) {
+                        SettingsDivider()
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .toggleable(
+                                    state.settings?.showJapaneseReading != false,
+                                    enabled = enabled,
+                                    role = Role.Switch,
+                                    onValueChange = { onIntent(SettingsIntent.JapaneseReading(it)) },
+                                ).padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.settings_reading), style = MaterialTheme.typography.bodyMedium)
+                                Text(
+                                    stringResource(R.string.settings_reading_detail),
+                                    color = colors.muted,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                            Switch(state.settings?.showJapaneseReading != false, null, enabled = enabled)
+                        }
+                    }
                 }
                 SettingsGroup(stringResource(R.string.settings_privacy)) {
                     Row(
@@ -192,6 +221,25 @@ fun SettingsScreen(
             dismissButton = { HannunTextButton(stringResource(R.string.settings_cancel), { onIntent(SettingsIntent.CancelReset) }) },
         )
     }
+    if (state.chooseLanguage) {
+        AlertDialog(
+            onDismissRequest = { onIntent(SettingsIntent.CancelLanguage) },
+            title = { Text(stringResource(R.string.settings_language)) },
+            text = {
+                Column {
+                    AppLanguage.entries.forEach { choice ->
+                        SettingsRow(
+                            stringResource(if (choice == AppLanguage.JA) R.string.settings_language_ja else R.string.settings_language_en),
+                            enabled = !state.busy,
+                            onClick = { onIntent(SettingsIntent.ChooseLanguage(choice)) },
+                        )
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { HannunTextButton(stringResource(R.string.settings_cancel), { onIntent(SettingsIntent.CancelLanguage) }) },
+        )
+    }
 }
 
 @Composable
@@ -219,7 +267,23 @@ internal fun SettingsGroup(
 ) {
     val colors = LocalHannunPalette.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(title, color = colors.muted, style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.5.sp))
+        Text(
+            title,
+            color = colors.muted,
+            style =
+                MaterialTheme.typography.labelSmall.copy(
+                    letterSpacing =
+                        if (MaterialTheme.typography.bodyMedium.localeList
+                                ?.get(0)
+                                ?.language ==
+                            "ja"
+                        ) {
+                            0.sp
+                        } else {
+                            1.5.sp
+                        },
+                ),
+        )
         Surface(shape = RoundedCornerShape(24.dp), color = colors.surface, border = BorderStroke(1.dp, colors.border)) {
             Column(Modifier.fillMaxWidth(), content = content)
         }

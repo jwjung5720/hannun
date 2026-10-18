@@ -50,6 +50,10 @@ fun ResultScreen(
     onIntent: (ResultIntent) -> Unit,
 ) {
     val palette = LocalHannunPalette.current
+    val japanese =
+        MaterialTheme.typography.bodyMedium.localeList
+            ?.get(0)
+            ?.language == "ja"
     val enabled = !state.busy && !state.navigating
     BackHandler { if (enabled) onIntent(ResultIntent.Home) }
     Box(Modifier.fillMaxSize().background(palette.background), contentAlignment = Alignment.TopCenter) {
@@ -91,7 +95,11 @@ fun ResultScreen(
                     Column(Modifier.padding(top = 12.dp, bottom = 28.dp)) {
                         Text(
                             stringResource(R.string.result_today),
-                            style = MaterialTheme.typography.labelSmall.copy(lineHeight = 15.sp, letterSpacing = 1.4.sp),
+                            style =
+                                MaterialTheme.typography.labelSmall.copy(
+                                    lineHeight = if (japanese) 16.sp else 15.sp,
+                                    letterSpacing = if (japanese) 0.sp else 1.4.sp,
+                                ),
                             color = palette.brandInk,
                         )
                         Text(
@@ -107,7 +115,7 @@ fun ResultScreen(
                                 MaterialTheme.typography.displayLarge.copy(
                                     fontSize = 72.sp,
                                     lineHeight = 79.2.sp,
-                                    letterSpacing = (-3).sp,
+                                    letterSpacing = if (japanese) 0.sp else (-3).sp,
                                     lineHeightStyle =
                                         LineHeightStyle(
                                             LineHeightStyle.Alignment.Center,
@@ -119,7 +127,11 @@ fun ResultScreen(
                         )
                         Text(
                             stringResource(R.string.result_reviewed),
-                            style = MaterialTheme.typography.labelSmall.copy(lineHeight = 15.sp, letterSpacing = 1.4.sp),
+                            style =
+                                MaterialTheme.typography.labelSmall.copy(
+                                    lineHeight = if (japanese) 16.sp else 15.sp,
+                                    letterSpacing = if (japanese) 0.sp else 1.4.sp,
+                                ),
                             color = palette.brandInk,
                         )
                     }
@@ -129,8 +141,8 @@ fun ResultScreen(
                         style =
                             MaterialTheme.typography.headlineLarge.copy(
                                 fontSize = 36.sp,
-                                lineHeight = 39.6.sp,
-                                letterSpacing = (-1.08).sp,
+                                lineHeight = if (japanese) 57.6.sp else 39.6.sp,
+                                letterSpacing = if (japanese) 0.sp else (-1.08).sp,
                                 lineHeightStyle =
                                     LineHeightStyle(
                                         LineHeightStyle.Alignment.Center,
@@ -142,7 +154,7 @@ fun ResultScreen(
                     Spacer(Modifier.height(12.dp))
                     Text(
                         pluralStringResource(R.plurals.result_explored, view.completedCount, view.completedCount),
-                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp),
+                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = if (japanese) 22.4.sp else 21.sp),
                         color = palette.muted,
                     )
                     Spacer(Modifier.height(24.dp))
@@ -164,11 +176,11 @@ fun ResultScreen(
                                 } else {
                                     stringResource(R.string.result_scheduled)
                                 },
-                                style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
+                                style = MaterialTheme.typography.bodySmall.copy(lineHeight = if (japanese) 19.2.sp else 18.sp),
                             )
                             Text(
                                 stringResource(R.string.result_familiar),
-                                style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
+                                style = MaterialTheme.typography.bodySmall.copy(lineHeight = if (japanese) 19.2.sp else 18.sp),
                             )
                         }
                     }

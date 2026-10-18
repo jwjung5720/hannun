@@ -1,4 +1,5 @@
 <resources>
+    <string name="learn_english_fallback">English explanation</string>
     <!-- Reporting opens a user-editable email only when an owner-supplied support address exists. -->
     <string name="report_title">Report a problem</string>
     <string name="report_intro_copy">Copy a card reference to keep the details of this problem.</string>
