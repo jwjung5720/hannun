@@ -67,7 +67,7 @@ class LearnViewModel(
                     is DomainResult.Ok -> {
                         try {
                             val next = LearnReducer(content.cards(language).map { it.toUi() })
-                            val initial = next.initial(loaded.value)
+                            val initial = next.initial(loaded.value, motion = state.value.motion)
                             if (initial.state.error == LearnError.CONTENT) {
                                 mutableState.value = state.value.copy(loading = false, error = LearnError.CONTENT)
                             } else {
@@ -86,7 +86,11 @@ class LearnViewModel(
 
     @MainThread
     fun accept(intent: LearnIntent) {
-        val current = reducer ?: return
+        val current = reducer
+        if (current == null) {
+            if (intent is LearnIntent.MotionChanged) mutableState.value = state.value.copy(motion = intent.mode)
+            return
+        }
         apply(current.reduce(state.value, intent))
     }
 

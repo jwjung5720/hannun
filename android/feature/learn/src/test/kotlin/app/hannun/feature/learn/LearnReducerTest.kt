@@ -222,6 +222,20 @@ class LearnReducerTest {
     }
 
     @Test
+    fun `exit requests lock further actions before the host consumes navigation`() {
+        val leaving = reducer.reduce(initial, LearnIntent.LeaveConfirmed)
+        leaving.effects.shouldContain(LearnEffect.NavigateHome)
+        val result = reducer.initial(outcome(session.copy(orderedCardIds = listOf(CardId("a")))).view)
+        listOf(leaving.state, result.state).forEach { exiting ->
+            val actions = listOf(LearnIntent.Commit(Rating.AGAIN, CommitSource.KEY), LearnIntent.LeaveConfirmed, LearnIntent.LeaveClicked)
+            actions.forEach { intent ->
+                reducer.reduce(exiting, intent).state shouldBe exiting
+                reducer.reduce(exiting, intent).effects shouldBe emptyList()
+            }
+        }
+    }
+
+    @Test
     fun `closed sessions cannot expose an interactive front card`() {
         listOf(SessionStatus.COMPLETED, SessionStatus.ABANDONED, SessionStatus.UNAVAILABLE).forEach { status ->
             val closed = reducer.initial(SessionRules.view(session.copy(status = status), emptyList()))

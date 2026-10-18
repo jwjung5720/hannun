@@ -229,6 +229,21 @@ class LearnViewModelTest {
         }
 
     @Test
+    fun `system reduced motion arriving during initial load survives initialization`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            val effects = mutableListOf<LearnEffect>()
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.effects.collect { effects += it } }
+            model.accept(LearnIntent.MotionChanged(MotionMode.REDUCED))
+            runCurrent()
+            model.state.value.motion shouldBe MotionMode.REDUCED
+            model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+            runCurrent()
+            effects.shouldContain(LearnEffect.Fly(1, Rating.GOT_IT, MotionMode.REDUCED))
+        }
+
+    @Test
     fun `content load failure can retry without mutating the existing session`(): Unit =
         runTest {
             store.transaction { it.saveSession(session) }

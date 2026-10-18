@@ -91,6 +91,7 @@ data class LearnState(
     val motion: MotionMode = MotionMode.FULL,
     val operation: PendingOperation? = null,
     val token: Long = 0,
+    val exitRequested: Boolean = false,
 )
 
 sealed interface LearnIntent {

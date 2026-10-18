@@ -10,11 +10,18 @@ class LearnReducer(
 ) {
     private val catalog = cards.associateBy { it.id }
 
-    fun initial(view: SessionView): LearnTransition {
-        val state = present(LearnState(view.session.id), view)
+    fun initial(
+        view: SessionView,
+        motion: MotionMode = MotionMode.FULL,
+    ): LearnTransition {
+        val state = present(LearnState(view.session.id, motion = motion), view)
         return when (view.session.status) {
             SessionStatus.ACTIVE -> LearnTransition(state)
-            SessionStatus.RESULT_PENDING -> LearnTransition(state, listOf(LearnEffect.NavigateToResult(view.session.id)))
+            SessionStatus.RESULT_PENDING ->
+                LearnTransition(
+                    state.copy(exitRequested = true),
+                    listOf(LearnEffect.NavigateToResult(view.session.id)),
+                )
             else -> LearnTransition(state.copy(front = null, stack = CardQueue(), error = LearnError.UNAVAILABLE))
         }
     }
@@ -23,6 +30,7 @@ class LearnReducer(
         state: LearnState,
         intent: LearnIntent,
     ): LearnTransition {
+        if (state.exitRequested) return LearnTransition(state)
         val phase = state.phase
         when (intent) {
             is LearnIntent.StripExpired -> return LearnTransition(
@@ -98,8 +106,9 @@ class LearnReducer(
             }
             is LearnIntent.SkipSucceeded -> {
                 if (state.operation == PendingOperation(OperationKind.SKIP, intent.token)) {
-                    val updated = present(state, intent.outcome.view).copy(strip = null)
-                    return LearnTransition(updated, listOf(LearnEffect.CancelStripTimer) + endEffects(intent.outcome.view))
+                    val end = endEffects(intent.outcome.view)
+                    val updated = present(state, intent.outcome.view).copy(strip = null, exitRequested = end.isNotEmpty())
+                    return LearnTransition(updated, listOf(LearnEffect.CancelStripTimer) + end)
                 }
             }
             is LearnIntent.OperationFailed -> {
@@ -192,7 +201,7 @@ class LearnReducer(
             LearnIntent.LeaveClicked -> LearnTransition(state, listOf(LearnEffect.StopAudio, LearnEffect.ConfirmLeave))
             LearnIntent.LeaveConfirmed ->
                 LearnTransition(
-                    state.copy(strip = null, undoAvailable = false),
+                    state.copy(strip = null, undoAvailable = false, exitRequested = true),
                     listOf(LearnEffect.CancelStripTimer, LearnEffect.StopAudio, LearnEffect.NavigateHome),
                 )
             else -> LearnTransition(state)
@@ -208,7 +217,7 @@ class LearnReducer(
         val updated = present(state, outcome.view).copy(undoAvailable = true)
         return if (outcome.view.remainingCount == 0) {
             LearnTransition(
-                updated.copy(strip = null),
+                updated.copy(strip = null, exitRequested = true),
                 listOf(LearnEffect.CancelStripTimer, LearnEffect.LastAnswer(previous)) + endEffects(outcome.view),
             )
         } else {
