@@ -332,4 +332,6 @@ practice 모드는 다음 세션에서 이전 세션의 카드를 다시 포함�
 
 ### 화면의 시각 표현 — Neo-Seoul Pastel Pop
 
+2026-10-19 Android 적용: 설정 갱신은 확인/다운로드/준비/완료/실패·재시도를 en/ja로 안내하고 배포 주소 미설정 시 오프라인 유지 안내를 제공한다. S00 오류는 Retry·문의만 제공하고 진도를 자동 삭제하지 않는다. 카드 접근성 평가 액션·한국어 낭독 로케일·시스템 권장 답 띠 표시 시간을 적용한다. Places to visit은 발행 SIGHTS 카드가 있을 때 표시한다. 실제 콘텐츠/실기기 출시 승인은 [출시 점검](release/README.md)·[나란히 비교](release/visual-review.md)와 구분한다.
+
 홈: `Find your way.` / `Signs for the places you need.`, 사진 표지 카드와 피치색 `Start learning`, 알약형 범주 칩(선택 시 `#FFE6DE`), 흰 복습 카드, 민트→피치 그라데이션 진도 바. 학습: 분할 진행 바, 쌓인 흰 카드, 라벤더 듣기 버튼, 피치 Again·민트 Got it. 결과: 72sp 숫자, Got it/Again 집계, 버터색 안내 박스. 카드·시트는 24~28dp, 버튼·칩은 완전한 알약형. 기능과 저장·음성 규칙은 PRD-SRS 1.0을 따른다.

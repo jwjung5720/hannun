@@ -26,9 +26,9 @@
 | 17 | 접근성·복원력 | ✅ 구현·자동 검증(TalkBack·실기기 게이트 대기) |
 | 18 | 성능·보안·분석 이벤트 | ✅ 보안·분석·측정 도구 구현(성능 수치·프로파일·몽키 기기 게이트 대기) |
 | 19 | 콘텐츠 파이프라인·20장 초안 | ✅ 도구·범주·초안 검증(실제 20장 자산·발행/검수 게이트 대기) |
-| **20** | **출시 준비·회귀** | **← 다음 작업** |
+| 20 | 출시 준비·회귀 | 준비 자동화·회귀·리뷰 완료, 실제 출시 보류(게이트 3/14) |
 
-- 최신 구현 커밋: `d615307` (브랜치 `design/fullscreen-immersive-ui`). **Android/JVM 552개 + 외부 팩 검증 1개, 실패·건너뜀 0. Python 11개 통과**, LearnReducer 실제 분기 184/184(전체 build에서 100% 강제). Phase 4~19 실행 결과는 IMPLEMENTATION-PLAN.md 참조. 실제 콘텐츠·원어민 검수·배포 주소와 TalkBack·시스템 언어·프레임·음성·통화·E2E·몽키의 기기 게이트는 미완료다. 실제 출시 기준은 PRD의 검수 100장·범주별 15장이다.
+- 최신 구현 커밋: `6b235e6` (브랜치 `design/fullscreen-immersive-ui`). **Android/JVM 552개 + 외부 팩 검증 1개 + Python 19개, 총 572개 실패·건너뜀 0**, LearnReducer 실제 분기 184/184(전체 build에서 100% 강제). Phase 4~20 기록은 IMPLEMENTATION-PLAN.md, 산출물·출시 보류 근거는 release/README.md·report.json·build-info.json 참조. 실제 콘텐츠·원어민 검수·배포 주소·실기기·성능·서명/Play 게이트는 미완료다. 실제 출시 기준은 PRD의 검수 100장·범주별 15장이다.
 - 세부 계획: [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) (Phase별 Red 테스트·작업·완료 조건, Phase 1~3 실행 결과 포함).
 
 ## 2. 기준 문서와 우선순위
@@ -36,7 +36,7 @@
 충돌하면 위가 이긴다.
 1. **HTML 프로토타입의 동작** — `design/index.html`(단독본 `HANNUN.html`). 사용자가 "CP-002 HTML"이라 부르는 것이 이것.
 2. [PRD-SRS.md](PRD-SRS.md) (v1.0, Android 기준)
-3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~25).
+3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~31).
 4. [SCREEN-SPEC.md](SCREEN-SPEC.md), [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md)
 
 ## 3. 저장소 구조
@@ -100,9 +100,11 @@ cd android
 8. 도메인 모델 생성자가 잘못된 값을 거부한다(`Progress`의 음수, 빈 `CardId`, 빈 카드 목록의 `Session` 등). **DB 매퍼는 예외로 앱이 죽지 않게 해당 행을 건너뛰고 로그만 남겨야 한다.**
 9. Compose/Robolectric에서 화면 제목만 보고 즉시 `runBlocking`으로 DB를 읽으면 진행 중인 메인 코루틴이 저장소 잠금을 놓지 못해 교착될 수 있다. 데이터 로딩이 끝난 행동·상태를 기다리거나 비동기 결과의 완료 플래그를 `waitUntil`로 확인한다. 전환 중에는 이전 화면도 남으므로 행동 레이블뿐 아니라 클릭 가능·활성 상태까지 선택한다.
 
-## 7. 다음 작업: Phase 16 — 콘텐츠 갱신
+## 7. 현재 인수인계: Phase 20 준비까지 진행, 실제 출시 게이트 대기
 
-Phase 4~15의 기술 구현·리뷰·수정·전체 빌드와 커밋을 마쳤다. 다음은 manifest 조회·10초 제한·다운로드·안전한 ZIP 해제·검증 후 원자적 활성화·세션이 쓰는 팩 보호·철회 카드 건너뜀·WorkManager·설정 갱신 UI를 TDD로 구현한다. 실제 배포 URL·지원 주소를 만들어 넣지 않으며, 사람 검수 없이 카드 발행·출시 준비 완료를 표시하지 않는다(ADR-22).
+Phase 4~20의 가능한 기술 구현·자동 검증·커밋→리뷰→수정→커밋과 문서를 정리했다. 실제 20장 발행·기기 성능·출시 DoD 충족으로 표시하지 않는다. `python tools/release/check_release.py --output release/report.json`은 현재 14개 중 3개 통과·11개 보류다. 실제 기기는 연결되지 않았으며 콘텐츠 100장/범주별 15장·원어민/권리 검수·기기/성능/사용성/파일럿·문의/배포 주소·소유자 서명/Play가 필요하다.
+
+팩 빌더/병합은 tools/content, 추가 10장 en/ja 초안은 content/pending, 실제 Android 후보 검증은 :core:data:verifyExternalPack이다. 기본 10장도 draft여서 실제 발행 카탈로그는 0장이다(ADR-22). SIGHTS 발행 시 Places to visit 칩이 나타난다. 갱신 주소 미설정 시 요청·정기 예약은 하지 않는다. 팩 버전은 불변·active는 예약 이름, 콜드 시작 정리는 활성/진행 팩을 보존한다(ADR-26~28). DB 손상은 비파괴 오류로 중단하고(ADR-30), 백업 복원으로 팩이 없으면 평가·진도·원래 계획을 보존하며 미평가 카드만 스킵해 세션을 닫는다(ADR-31). docs/accessibility-review.md·performance-validation.md와 release/README.md를 따른다.
 
 언어 원본은 API 33+ LocaleManager와 이전 버전 AppCompat 저장소이며 DataStore는 사본이다(ADR-24). MainActivity는 AppCompatActivity/Theme.AppCompat, locale_config.xml은 en/ja만 선언한다. 홈·결과·설정·학습 ViewModel 키에 언어를 넣지 않는다. 앞의 세 화면은 동일한 카드 ID·개수만 계산하며, 학습은 표시 카탈로그만 바꾼다(ADR-25). localeReady는 저장 오류와 독립적으로 유지하고 첫 구성의 답 띠 언어까지 확인한다. 애니메이션은 취소하지 않고 이전 해설·접근성 트리만 가린다. 실패 후 늦은 콜백·저장 재시도·이전 언어 토스트·Room 쓰기 중 이동/초기화 알림의 회귀가 있다.
 
@@ -124,7 +126,7 @@ Phase 11은 확대 1~4배·구성 변경 보존·뒤로가기 우선순위·명�
 
 학습 상태의 저장·비행·복귀 콜백에는 시도 토큰이 있고, `saved`는 성공 결과에서 계산한다. `exitRequested` 이후 입력을 차단한다. `LearnViewModel`은 UI 디스패처 스코프를 주입하고 초기 로딩 중 MotionChanged를 보존한다. `verifyLearnCoverage`는 Reducer 분기 100%를 전체 빌드에서 강제하므로 상태 전이 변경 시 갱신된 분기까지 검증한다.
 
-홈은 실제 세션을 저장하고 `learn/{sessionId}`의 실제 카드 화면으로 이동한다. 마지막 답 토스트는 내비게이션 밖 호스트가 소유해 결과 이동 후에도 남는다. `ResumeSession`의 `availableCardIds`를 제공하면 철회 카드가 있는 세션의 재개를 도메인에서 거부한다.
+홈은 실제 세션을 저장하고 `learn/{sessionId}`의 실제 카드 화면으로 이동한다. 마지막 답 토스트는 내비게이션 밖 호스트가 소유해 결과 이동 후에도 남는다. `ResumeSession`·`LoadSession`의 `availableCardIds`는 철회된 미평가 카드만 공통 도메인 규칙으로 스킵한다. 진행 세션의 해설·미디어는 원래 packVersion에 고정한다.
 
 실제 영·일 콘텐츠는 사람 검수 기록이 없어 `draft`이며 학습 카드가 0장이다(ADR-22). 실제 검수자·날짜를 꾸며 발행하지 않고 후속 기술 구현을 계속 진행한다. 테스트용 검수 정보는 테스트 메모리에만 둔다.
 
@@ -153,7 +155,7 @@ Compose UI 테스트는 경고가 없는 `androidx.compose.ui.test.junit4.v2` AP
 
 ## 9. 열린 결정 (사용자 확인 필요, 기본값으로 진행 가능)
 
-[IMPLEMENTATION-DESIGN.md 18장](IMPLEMENTATION-DESIGN.md) Q1~Q12. 요약: 일본어 가타카나 읽기 표시(기본 ON-ja), 일본어 앱 이름 표기, **일본어 원어민 검수자 확보(Phase 15 선행)**, Gemini 음성 채택 여부(기본 미채택, Typecast 지선 단일), 자동 백업 포함 범위, 패키지명(`app.hannun` 가칭).
+[IMPLEMENTATION-DESIGN.md 18장](IMPLEMENTATION-DESIGN.md) Q1~Q12. 가타카나 읽기 기본 ON-ja·설정 저장과 DB/설정 포함·팩 제외 백업 범위는 구현했다(ADR-31). 일본어 앱 이름·실제 원어민 검수자·Gemini 채택(기본 미채택, Typecast 단일)·백업 정책 승인·패키지명(`app.hannun` 가칭)은 실제 출시 전에 확인한다.
 
 ## 10. 커밋 규칙
 
