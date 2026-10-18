@@ -7,6 +7,7 @@ import app.hannun.core.domain.model.Category
 import app.hannun.core.domain.model.CategoryFilter
 import app.hannun.core.domain.model.SessionId
 import app.hannun.core.domain.model.SessionMode
+import app.hannun.core.domain.port.AnalyticsTracker
 import app.hannun.core.domain.port.ContentRepository
 import app.hannun.core.domain.port.SettingsRepository
 import app.hannun.core.domain.result.DomainResult
@@ -17,6 +18,8 @@ import app.hannun.core.domain.usecase.SessionError
 import app.hannun.core.domain.usecase.StartCommand
 import app.hannun.core.domain.usecase.StartError
 import app.hannun.core.domain.usecase.StartSession
+import app.hannun.core.domain.usecase.reportAnalytics
+import app.hannun.core.domain.usecase.startedAnalytics
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -69,6 +72,8 @@ class HomeViewModel(
     private val start: StartSession,
     private val resume: ResumeSession,
     private val scope: CoroutineScope,
+    private val analytics: AnalyticsTracker? = null,
+    private val telemetryLanguage: () -> AppLanguage = { language },
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = mutableState
@@ -171,7 +176,10 @@ class HomeViewModel(
         replace: Boolean,
     ) {
         when (val result = start(StartCommand(mode, state.value.category, cards, null, version, replace))) {
-            is DomainResult.Ok -> navigate(result.value.session.id)
+            is DomainResult.Ok -> {
+                scope.reportAnalytics(analytics, result.value.session.startedAnalytics(telemetryLanguage()))
+                navigate(result.value.session.id)
+            }
             is DomainResult.Err ->
                 when (result.error) {
                     is StartError.ActiveSessionExists -> {

@@ -82,7 +82,16 @@ class ConsentAnalyticsTrackerTest {
                 events.clear()
             }
         }
-    private val event = AnalyticsEvent("session_completed", AppLanguage.EN)
+    private val event =
+        AnalyticsEvent(
+            "session_completed",
+            AppLanguage.EN,
+            mapOf(
+                "session_id" to "s1",
+                "valid_count" to "1",
+                "duration_ms" to "1000",
+            ),
+        )
 
     @Test
     fun `default off creates no queue and explicit consent permits localized events`(): Unit =

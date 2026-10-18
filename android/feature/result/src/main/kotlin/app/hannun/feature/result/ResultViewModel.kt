@@ -1,10 +1,12 @@
 package app.hannun.feature.result
 
 import androidx.lifecycle.ViewModel
+import app.hannun.core.domain.model.AnalyticsEvent
 import app.hannun.core.domain.model.AppLanguage
 import app.hannun.core.domain.model.Card
 import app.hannun.core.domain.model.SessionId
 import app.hannun.core.domain.model.SessionMode
+import app.hannun.core.domain.port.AnalyticsTracker
 import app.hannun.core.domain.port.ContentRepository
 import app.hannun.core.domain.result.DomainResult
 import app.hannun.core.domain.usecase.FinalizeError
@@ -17,6 +19,9 @@ import app.hannun.core.domain.usecase.StartError
 import app.hannun.core.domain.usecase.StartSession
 import app.hannun.core.domain.usecase.UndoError
 import app.hannun.core.domain.usecase.UndoRating
+import app.hannun.core.domain.usecase.completedAnalytics
+import app.hannun.core.domain.usecase.reportAnalytics
+import app.hannun.core.domain.usecase.startedAnalytics
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -53,6 +58,8 @@ class ResultViewModel(
     private val undo: UndoRating,
     private val start: StartSession,
     private val scope: CoroutineScope,
+    private val analytics: AnalyticsTracker? = null,
+    private val telemetryLanguage: () -> AppLanguage = { language },
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow(ResultState())
     val state: StateFlow<ResultState> = mutableState
@@ -81,7 +88,18 @@ class ResultViewModel(
                     ResultIntent.Retry -> reload()
                     ResultIntent.Home ->
                         when (val finished = finalize(id)) {
-                            is DomainResult.Ok -> navigate(ResultEffect.Home)
+                            is DomainResult.Ok -> {
+                                if (finished.value.newlyCompleted) {
+                                    scope.reportAnalytics(
+                                        analytics,
+                                        finished.value.session.completedAnalytics(
+                                            telemetryLanguage(),
+                                            summary?.view?.completedCount ?: 0,
+                                        ),
+                                    )
+                                }
+                                navigate(ResultEffect.Home)
+                            }
                             is DomainResult.Err ->
                                 if (finished.error == FinalizeError.StorageFailure) {
                                     fail(ResultUiError.STORAGE, action)
@@ -91,7 +109,22 @@ class ResultViewModel(
                         }
                     ResultIntent.Undo ->
                         when (val undone = undo(id)) {
-                            is DomainResult.Ok -> navigate(ResultEffect.Learn(id))
+                            is DomainResult.Ok -> {
+                                summary?.view?.session?.undoableEventId?.let { event ->
+                                    scope.reportAnalytics(
+                                        analytics,
+                                        AnalyticsEvent(
+                                            "rating_undone",
+                                            telemetryLanguage(),
+                                            mapOf(
+                                                "event_id" to event.value,
+                                                "session_id" to id.value,
+                                            ),
+                                        ),
+                                    )
+                                }
+                                navigate(ResultEffect.Learn(id))
+                            }
                             is DomainResult.Err -> {
                                 if (undone.error == UndoError.StorageFailure) {
                                     fail(ResultUiError.STORAGE, action)
@@ -117,7 +150,19 @@ class ResultViewModel(
                                     ),
                                 )
                         ) {
-                            is DomainResult.Ok -> navigate(ResultEffect.Learn(started.value.session.id))
+                            is DomainResult.Ok -> {
+                                if (started.value.completedPrevious == previous.view.session.id) {
+                                    scope.reportAnalytics(
+                                        analytics,
+                                        previous.view.session
+                                            .copy(
+                                                completedAt = started.value.session.startedAt,
+                                            ).completedAnalytics(telemetryLanguage(), previous.view.completedCount),
+                                    )
+                                }
+                                scope.reportAnalytics(analytics, started.value.session.startedAnalytics(telemetryLanguage()))
+                                navigate(ResultEffect.Learn(started.value.session.id))
+                            }
                             is DomainResult.Err ->
                                 fail(
                                     if (started.error ==

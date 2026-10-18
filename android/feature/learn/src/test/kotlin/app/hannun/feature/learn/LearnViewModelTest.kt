@@ -40,6 +40,50 @@ import org.junit.jupiter.api.Test
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class LearnViewModelTest {
+    private val telemetry = mutableListOf<app.hannun.core.domain.model.AnalyticsEvent>()
+
+    @Test
+    fun `content failure telemetry contains a bounded code and no exception or card text`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            contentFails = true
+            model(this)
+            runCurrent()
+            telemetry.single { it.name == "content_error" }.properties shouldBe
+                mapOf("pack_version" to "unknown", "error_code" to "CONTENT")
+        }
+
+    private val tracker =
+        object : app.hannun.core.domain.port.AnalyticsTracker {
+            override suspend fun track(event: app.hannun.core.domain.model.AnalyticsEvent) {
+                telemetry += event
+            }
+
+            override suspend fun setConsent(enabled: Boolean) = Unit
+        }
+
+    @Test
+    fun `card telemetry is emitted only after a successful save and preserves retry input and current locale`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            model.updateLanguage(AppLanguage.JA)
+            runCurrent()
+            faulty.failOn = FaultInjectingLearningStore.Operation.SAVE_PROGRESS
+            model.accept(LearnIntent.Commit(Rating.AGAIN, CommitSource.KEY))
+            runCurrent()
+            telemetry.filter { it.name == "card_rated" } shouldBe emptyList()
+            model.accept(LearnIntent.ReturnFinished(model.state.value.token))
+            faulty.failOn = null
+            model.accept(LearnIntent.RetryFailed)
+            runCurrent()
+            val rated = telemetry.single { it.name == "card_rated" }
+            rated.uiLocale shouldBe AppLanguage.JA
+            rated.properties["input"] shouldBe "key"
+            rated.properties["direction"] shouldBe "AGAIN"
+        }
+
     @Test
     fun `A11Y-03 answer controls respect the accessibility recommended timeout`(): Unit =
         runTest {
@@ -171,6 +215,7 @@ class LearnViewModelTest {
             SequentialIdGenerator("rating"),
             scope,
             answerStripDurationMillis = { stripTimeout },
+            analytics = tracker,
         )
 
     @Test

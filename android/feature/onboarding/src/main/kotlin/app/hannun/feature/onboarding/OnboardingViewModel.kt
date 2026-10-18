@@ -23,6 +23,7 @@ class OnboardingViewModel(
     private val settings: SettingsRepository,
     private val scope: CoroutineScope,
     private val replay: Boolean = false,
+    private val onCompleted: () -> Unit = {},
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow(OnboardingState())
     val state: StateFlow<OnboardingState> = mutableState
@@ -73,6 +74,7 @@ class OnboardingViewModel(
             try {
                 settings.update { it.copy(onboardingStep = step, onboarded = it.onboarded || finish) }
                 mutableState.value = before.copy(step = step, finished = finish, saving = false, saveFailed = false)
+                if (finish && !replay) onCompleted()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

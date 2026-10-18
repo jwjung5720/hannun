@@ -6,6 +6,11 @@ import androidx.work.Configuration
 class HannunApplication :
     Application(),
     Configuration.Provider {
+    override fun onCreate() {
+        super.onCreate()
+        installBuildDiagnostics()
+    }
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(container.contentWorkerFactory).build()
 

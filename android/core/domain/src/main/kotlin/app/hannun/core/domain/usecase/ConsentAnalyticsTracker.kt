@@ -4,6 +4,7 @@ import app.hannun.core.domain.model.AnalyticsEvent
 import app.hannun.core.domain.port.AnalyticsQueue
 import app.hannun.core.domain.port.AnalyticsTracker
 import app.hannun.core.domain.port.SettingsRepository
+import app.hannun.core.domain.rules.AnalyticsPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -20,7 +21,8 @@ class ConsentAnalyticsTracker(
     override suspend fun track(event: AnalyticsEvent) {
         try {
             mutex.withLock {
-                if (!blocked && settings.values.first().analyticsConsent) queue.enqueue(event)
+                val snapshot = event.copy(properties = event.properties.toMap())
+                if (!blocked && settings.values.first().analyticsConsent && AnalyticsPolicy.accepts(snapshot)) queue.enqueue(snapshot)
             }
         } catch (cancelled: CancellationException) {
             throw cancelled

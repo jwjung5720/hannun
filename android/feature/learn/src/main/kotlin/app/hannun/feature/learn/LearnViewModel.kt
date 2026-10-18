@@ -2,10 +2,12 @@ package app.hannun.feature.learn
 
 import androidx.annotation.MainThread
 import androidx.lifecycle.ViewModel
+import app.hannun.core.domain.model.AnalyticsEvent
 import app.hannun.core.domain.model.AppLanguage
 import app.hannun.core.domain.model.EventId
 import app.hannun.core.domain.model.LocalizedCard
 import app.hannun.core.domain.model.SessionId
+import app.hannun.core.domain.port.AnalyticsTracker
 import app.hannun.core.domain.port.ContentRepository
 import app.hannun.core.domain.port.IdGenerator
 import app.hannun.core.domain.result.DomainResult
@@ -16,6 +18,7 @@ import app.hannun.core.domain.usecase.RateCommand
 import app.hannun.core.domain.usecase.RateError
 import app.hannun.core.domain.usecase.SkipCard
 import app.hannun.core.domain.usecase.UndoRating
+import app.hannun.core.domain.usecase.reportAnalytics
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -42,6 +45,7 @@ class LearnViewModel(
     private val ids: IdGenerator,
     private val scope: CoroutineScope,
     private val answerStripDurationMillis: () -> Long = { ANSWER_STRIP_DURATION_MS },
+    private val analytics: AnalyticsTracker? = null,
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow(LearnState(sessionId))
     val state: StateFlow<LearnState> = mutableState
@@ -57,6 +61,14 @@ class LearnViewModel(
     private var contentJob: Job? = null
     private var refreshRequested = false
     private var refreshGeneration = 0L
+    private var ratingInput = "button"
+
+    private fun report(
+        name: String,
+        properties: Map<String, String>,
+    ) {
+        scope.reportAnalytics(analytics, AnalyticsEvent(name, language, properties + ("session_id" to sessionId.value)))
+    }
 
     init {
         load()
@@ -74,8 +86,7 @@ class LearnViewModel(
             scope.launch {
                 try {
                     val available =
-                        content
-                            .catalog(AppLanguage.EN)
+                        loadCatalog(AppLanguage.EN)
                             .cards
                             .map { it.card.id }
                             .toSet()
@@ -179,8 +190,7 @@ class LearnViewModel(
             scope.launch {
                 try {
                     val available =
-                        content
-                            .catalog(AppLanguage.EN)
+                        loadCatalog(AppLanguage.EN)
                             .cards
                             .map { it.card.id }
                             .toSet()
@@ -245,12 +255,36 @@ class LearnViewModel(
     private suspend fun loadCurrentCatalog(): List<CardUi> {
         while (true) {
             val requested = language
-            val cards = content.catalog(requested, packVersion).cards.map { it.toUi() }
+            val cards = loadCatalog(requested, packVersion).cards.map { it.toUi() }
             coroutineContext.ensureActive()
             if (requested == language) {
                 renderedLanguage = requested
                 return cards
             }
+        }
+    }
+
+    private suspend fun loadCatalog(
+        requested: AppLanguage,
+        version: String? = null,
+    ): app.hannun.core.domain.model.ContentCatalog {
+        try {
+            return content.catalog(requested, version)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            scope.reportAnalytics(
+                analytics,
+                AnalyticsEvent(
+                    "content_error",
+                    language,
+                    mapOf(
+                        "pack_version" to (packVersion ?: "unknown"),
+                        "error_code" to "CONTENT",
+                    ),
+                ),
+            )
+            throw failure
         }
     }
 
@@ -276,7 +310,13 @@ class LearnViewModel(
             }
             return
         }
-        apply(current.reduce(state.value, intent))
+        val transition = current.reduce(state.value, intent)
+        if (intent is LearnIntent.Commit &&
+            transition.effects.any { it is LearnEffect.Rate }
+        ) {
+            ratingInput = intent.source.name.lowercase(java.util.Locale.ROOT)
+        }
+        apply(transition)
     }
 
     private fun apply(transition: LearnTransition) {
@@ -290,7 +330,18 @@ class LearnViewModel(
                     scope.launch {
                         try {
                             when (val result = rate(RateCommand(sessionId, effect.cardId, effect.rating, EventId(ids.newId())))) {
-                                is DomainResult.Ok -> accept(LearnIntent.SaveSucceeded(effect.token, result.value))
+                                is DomainResult.Ok -> {
+                                    report(
+                                        "card_rated",
+                                        mapOf(
+                                            "event_id" to result.value.event.id.value,
+                                            "card_id" to effect.cardId.value,
+                                            "direction" to effect.rating.name,
+                                            "input" to ratingInput,
+                                        ),
+                                    )
+                                    accept(LearnIntent.SaveSucceeded(effect.token, result.value))
+                                }
                                 is DomainResult.Err -> {
                                     if (result.error is RateError.CardMismatch) {
                                         when (val refreshed = loadSession(sessionId)) {
@@ -315,8 +366,15 @@ class LearnViewModel(
                     }
                 is LearnEffect.Undo ->
                     scope.launch {
+                        val undone =
+                            state.value.view
+                                ?.session
+                                ?.undoableEventId
                         when (val result = undo(sessionId)) {
-                            is DomainResult.Ok -> accept(LearnIntent.UndoSucceeded(effect.token, result.value))
+                            is DomainResult.Ok -> {
+                                undone?.let { report("rating_undone", mapOf("event_id" to it.value)) }
+                                accept(LearnIntent.UndoSucceeded(effect.token, result.value))
+                            }
                             is DomainResult.Err -> accept(LearnIntent.OperationFailed(effect.token))
                         }
                     }
@@ -339,7 +397,23 @@ class LearnViewModel(
                     stripJob?.cancel()
                     stripJob = null
                 }
-                else -> uiEffects.trySend(effect)
+                else -> {
+                    if (effect ==
+                        LearnEffect.ShowHint
+                    ) {
+                        state.value.front?.let { report("card_tapped_hint", mapOf("card_id" to it.id.value)) }
+                    }
+                    if (effect is LearnEffect.OpenPhrase) {
+                        report(
+                            "answer_strip_action",
+                            mapOf(
+                                "card_id" to effect.cardId.value,
+                                "action" to "phrase",
+                            ),
+                        )
+                    }
+                    uiEffects.trySend(effect)
+                }
             }
         }
         refreshWhenIdle()

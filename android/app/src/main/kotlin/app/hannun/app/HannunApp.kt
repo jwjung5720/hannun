@@ -45,6 +45,7 @@ import app.hannun.core.designsystem.HannunButton
 import app.hannun.core.designsystem.HannunSpacing
 import app.hannun.core.designsystem.HannunToastHost
 import app.hannun.core.designsystem.LocalHannunPalette
+import app.hannun.core.domain.model.AnalyticsEvent
 import app.hannun.core.domain.model.AudioClip
 import app.hannun.core.domain.model.AudioStatus
 import app.hannun.core.domain.model.SessionId
@@ -59,6 +60,7 @@ import app.hannun.core.domain.usecase.ResumeSession
 import app.hannun.core.domain.usecase.SkipCard
 import app.hannun.core.domain.usecase.StartSession
 import app.hannun.core.domain.usecase.UndoRating
+import app.hannun.core.domain.usecase.reportAnalytics
 import app.hannun.feature.home.HomeIntent
 import app.hannun.feature.home.HomeScreen
 import app.hannun.feature.home.HomeViewModel
@@ -205,6 +207,7 @@ private fun LearningRoute(
                                 containsControls = true,
                             ) ?: app.hannun.feature.learn.ANSWER_STRIP_DURATION_MS
                         },
+                        analytics = container.analytics,
                     )
                 }
             }
@@ -221,6 +224,34 @@ private fun LearningRoute(
         value = optionalReportVersion { container.content.version() }
     }
     val audio by audioPlayer.state.collectAsStateWithLifecycle()
+    val telemetryScope = androidx.compose.runtime.rememberCoroutineScope()
+    val currentLocale = androidx.compose.runtime.rememberUpdatedState(language)
+    val audioSource = remember { mutableStateOf("card") }
+    LaunchedEffect(audioPlayer, sessionId) {
+        var previous =
+            app.hannun.core.domain.model
+                .AudioState()
+        audioPlayer.state.collect { next ->
+            if (next.status == AudioStatus.PLAYING &&
+                next.cardId != null &&
+                (previous.status != AudioStatus.PLAYING || previous.cardId != next.cardId)
+            ) {
+                telemetryScope.reportAnalytics(
+                    container.analytics,
+                    AnalyticsEvent(
+                        "audio_played",
+                        currentLocale.value,
+                        mapOf(
+                            "session_id" to sessionId.value,
+                            "card_id" to next.cardId!!.value,
+                            "source" to audioSource.value,
+                        ),
+                    ),
+                )
+            }
+            previous = next
+        }
+    }
     DisposableEffect(audioPlayer) { onDispose { audioPlayer.close() } }
     val nextCard = state.stack.firstOrNull()
     LaunchedEffect(audioPlayer, nextCard?.id) {
@@ -262,6 +293,23 @@ private fun LearningRoute(
                         audioPlayer.stop()
                     } else {
                         (listOfNotNull(state.front, state.strip?.card) + state.stack).firstOrNull { it.id == effect.cardId }?.let {
+                            audioSource.value = if (state.strip?.card?.id == effect.cardId) "strip" else "card"
+                            if (audioSource.value ==
+                                "strip"
+                            ) {
+                                telemetryScope.reportAnalytics(
+                                    container.analytics,
+                                    AnalyticsEvent(
+                                        "answer_strip_action",
+                                        language,
+                                        mapOf(
+                                            "session_id" to sessionId.value,
+                                            "card_id" to it.id.value,
+                                            "action" to "listen",
+                                        ),
+                                    ),
+                                )
+                            }
                             audioPlayer.play(AudioClip(it.id, it.audio))
                         }
                     }
@@ -325,6 +373,7 @@ private fun ResultRoute(
     sessionId: SessionId,
 ) {
     val language = LocalConfiguration.current.resolveAppLanguage()
+    val telemetryLanguage = androidx.compose.runtime.rememberUpdatedState(language)
     val factory =
         remember(container, sessionId, language) {
             viewModelFactory {
@@ -338,6 +387,8 @@ private fun ResultRoute(
                         UndoRating(container.learningStore, container.currentTime),
                         StartSession(container.learningStore, SessionPlanner(), container.idGenerator, container.currentTime),
                         CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                        analytics = container.analytics,
+                        telemetryLanguage = { telemetryLanguage.value },
                     )
                 }
             }
@@ -365,6 +416,7 @@ private fun HomeRoute(
     nav: NavHostController,
 ) {
     val language = LocalConfiguration.current.resolveAppLanguage()
+    val telemetryLanguage = androidx.compose.runtime.rememberUpdatedState(language)
     val factory =
         remember(container, language) {
             viewModelFactory {
@@ -377,6 +429,8 @@ private fun HomeRoute(
                         StartSession(container.learningStore, SessionPlanner(), container.idGenerator, container.currentTime),
                         ResumeSession(container.learningStore),
                         CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                        analytics = container.analytics,
+                        telemetryLanguage = { telemetryLanguage.value },
                     )
                 }
             }
@@ -401,14 +455,37 @@ private fun OnboardingRoute(
     nav: NavHostController,
     replay: Boolean = false,
 ) {
+    val locale = androidx.compose.runtime.rememberUpdatedState(LocalConfiguration.current.resolveAppLanguage())
     val factory =
         remember(container, replay) {
             viewModelFactory {
                 initializer {
+                    val started = container.currentTime.now()
+                    val scope = CoroutineScope(SupervisorJob() + container.dispatchers.main)
                     OnboardingViewModel(
                         container.settings,
-                        CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                        scope,
                         replay,
+                        onCompleted = {
+                            scope.reportAnalytics(
+                                container.analytics,
+                                AnalyticsEvent(
+                                    "onboarding_completed",
+                                    locale.value,
+                                    mapOf(
+                                        "app_version" to BuildConfig.VERSION_NAME,
+                                        "elapsed_ms" to
+                                            java.time.Duration
+                                                .between(
+                                                    started,
+                                                    container.currentTime.now(),
+                                                ).toMillis()
+                                                .coerceAtLeast(0)
+                                                .toString(),
+                                    ),
+                                ),
+                            )
+                        },
                     )
                 }
             }
