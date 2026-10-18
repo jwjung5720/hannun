@@ -41,6 +41,7 @@ class LearnViewModel(
     private val skip: SkipCard,
     private val ids: IdGenerator,
     private val scope: CoroutineScope,
+    private val answerStripDurationMillis: () -> Long = { ANSWER_STRIP_DURATION_MS },
 ) : ViewModel(scope) {
     private val mutableState = MutableStateFlow(LearnState(sessionId))
     val state: StateFlow<LearnState> = mutableState
@@ -330,7 +331,7 @@ class LearnViewModel(
                     stripJob?.cancel()
                     stripJob =
                         scope.launch {
-                            delay(ANSWER_STRIP_DURATION_MS)
+                            delay(answerStripDurationMillis().coerceAtLeast(ANSWER_STRIP_DURATION_MS))
                             accept(LearnIntent.StripExpired(effect.token))
                         }
                 }

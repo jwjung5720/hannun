@@ -41,6 +41,24 @@ import org.junit.jupiter.api.Test
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class LearnViewModelTest {
     @Test
+    fun `A11Y-03 answer controls respect the accessibility recommended timeout`(): Unit =
+        runTest {
+            stripTimeout = 12_000
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            model.accept(LearnIntent.Commit(Rating.GOT_IT, CommitSource.BUTTON))
+            model.accept(LearnIntent.FlightFinished(model.state.value.token))
+            runCurrent()
+            advanceTimeBy(4_001)
+            runCurrent()
+            (model.state.value.strip != null) shouldBe true
+            advanceTimeBy(7_999)
+            runCurrent()
+            model.state.value.strip shouldBe null
+        }
+
+    @Test
     fun `withdrawing a failed undo target also clears its obsolete retry and storage error`(): Unit =
         runTest {
             store.transaction { it.saveSession(session) }
@@ -94,6 +112,7 @@ class LearnViewModelTest {
     private val time = CurrentTime(FakeClock())
     private val session = aSession(cardIds = listOf("a", "b", "c"))
     private var contentFails = false
+    private var stripTimeout = ANSWER_STRIP_DURATION_MS
     private var activeVersion = "pack-1"
     private var withdrawn = emptySet<CardId>()
     private val content =
@@ -151,6 +170,7 @@ class LearnViewModelTest {
             SkipCard(faulty),
             SequentialIdGenerator("rating"),
             scope,
+            answerStripDurationMillis = { stripTimeout },
         )
 
     @Test

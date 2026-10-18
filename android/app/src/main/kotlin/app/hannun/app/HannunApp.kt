@@ -181,6 +181,7 @@ private fun LearningRoute(
     sessionId: SessionId,
     onGlobalMessage: (String) -> Unit,
 ) {
+    val accessibility = androidx.compose.runtime.rememberUpdatedState(androidx.compose.ui.platform.LocalAccessibilityManager.current)
     val language = LocalConfiguration.current.resolveAppLanguage()
     val factory =
         remember(container, sessionId, language) {
@@ -196,6 +197,14 @@ private fun LearningRoute(
                         SkipCard(container.learningStore),
                         container.idGenerator,
                         CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                        answerStripDurationMillis = {
+                            accessibility.value?.calculateRecommendedTimeoutMillis(
+                                app.hannun.feature.learn.ANSWER_STRIP_DURATION_MS,
+                                containsIcons = true,
+                                containsText = true,
+                                containsControls = true,
+                            ) ?: app.hannun.feature.learn.ANSWER_STRIP_DURATION_MS
+                        },
                     )
                 }
             }
