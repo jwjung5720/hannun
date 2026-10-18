@@ -5,6 +5,35 @@ import org.junit.jupiter.api.Test
 
 class LocalizationValidatorTest {
     @Test
+    fun `valid dates padded integers escaped percent and explicit literal percent remain supported`() {
+        val en = strings(text("line", "On %2\$tF: %1\$02d%%"))
+        val ja = strings(text("line", "%2\$tF：%1\$02d%%"))
+        validator.validate(en, ja).size shouldBe 0
+        validator
+            .validate(
+                strings("""<string name="literal" formatted="false">100% ready</string>"""),
+                strings("""<string name="literal" formatted="false">100%準備完了</string>"""),
+            ).size shouldBe 0
+    }
+
+    @Test
+    fun `keys can move between XML files while cross-file duplicates still fail`() {
+        val en = listOf(strings(text("hello", "Hello")), strings(text("bye", "Bye")))
+        val ja = listOf(strings(text("hello", "こんにちは") + text("bye", "またね")))
+        validator.validate(en, ja).size shouldBe 0
+        validator.validate(en + en.first(), ja).any { it.rule == "L10N-06" } shouldBe true
+    }
+
+    @Test
+    fun `invalid or incomplete format strings cannot pass merely because both locales repeat the same mistake`() {
+        listOf("%1\$q", "%1\$+s", "%1\$.2d", "%1\$", "%1\$999999999d").forEach { token ->
+            validator
+                .validate(strings(text("line", "Value $token")), strings(text("line", "値：$token")))
+                .any { it.rule == "L10N-07" } shouldBe true
+        }
+    }
+
+    @Test
     fun `length budgets warn without turning natural localized copy into a translation error`() {
         val bounded = LocalizationValidator(englishBudgets = mapOf("action" to 8), japaneseBudgets = mapOf("action" to 4))
         val en = strings(text("action", "Keep learning"))

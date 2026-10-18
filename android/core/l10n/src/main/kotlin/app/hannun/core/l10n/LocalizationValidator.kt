@@ -5,6 +5,8 @@ import org.xml.sax.InputSource
 import org.xml.sax.SAXParseException
 import org.xml.sax.helpers.DefaultHandler
 import java.io.StringReader
+import java.util.IllegalFormatException
+import java.util.Locale
 import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 
@@ -143,17 +145,53 @@ class LocalizationValidator(
         value: String,
         key: String,
         issues: MutableList<LocalizationIssue>,
-    ): List<String> =
-        argument
-            .findAll(value)
+    ): List<String> {
+        val matches = argument.findAll(value).toList()
+        if (value.indices.any { value[it] == '%' && matches.none { match -> it in match.range } }) {
+            issues +=
+                LocalizationIssue("L10N-07", key, "Incomplete format or unescaped percent; use %% or formatted=false for literal copy")
+        }
+        return matches
             .mapNotNull { match ->
                 val type = match.groupValues[2]
+                if (!validFormat(match.value, type)) {
+                    issues +=
+                        LocalizationIssue("L10N-07", key, "Invalid or unbounded format: ${match.value}")
+                }
                 if (type == "%" || type == "n") return@mapNotNull null
                 val index = match.groupValues[1]
                 if (index.isEmpty()) issues += LocalizationIssue("L10N-07", key, "Use explicit numbered arguments")
                 "$index:$type"
             }.sorted()
-            .toList()
+    }
+
+    private fun validFormat(
+        token: String,
+        type: String,
+    ): Boolean {
+        val prefix = Regex("""^%\d+[$]""")
+        val withoutIndex = prefix.replace(token, "%")
+        // Probe only bounded formats; a malicious or mistaken width must not allocate huge buffers.
+        if (Regex("\\d+").findAll(withoutIndex).any { (it.value.toIntOrNull() ?: Int.MAX_VALUE) > 1_000 }) return false
+        val index = Regex("""^%(\d+)[$]""").find(token)?.groupValues?.get(1)
+        if (index != null && (index.toIntOrNull() ?: 0) < 1) return false
+        val normalized = prefix.replace(token) { "%1${'$'}" }
+        val sample: Any =
+            when {
+                type.startsWith("t", ignoreCase = true) -> 0L
+                type.lowercase() in setOf("d", "o", "x") -> 0L
+                type.lowercase() in setOf("e", "f", "g", "a") -> 0.0
+                type.equals("c", ignoreCase = true) -> 'a'
+                type.equals("b", ignoreCase = true) -> false
+                else -> ""
+            }
+        return try {
+            String.format(Locale.ROOT, normalized, sample)
+            true
+        } catch (_: IllegalFormatException) {
+            false
+        }
+    }
 
     private fun parseAll(
         files: List<String>,

@@ -2,10 +2,36 @@ package app.hannun.core.l10n
 
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
 
 class RepositoryLocalizationTest {
+    @TempDir lateinit var fixture: Path
+
+    @Test
+    fun `test resource fixtures do not become release translation catalogs`() {
+        fun write(
+            relative: String,
+            xml: String,
+        ) {
+            val file = fixture.resolve(relative)
+            Files.createDirectories(file.parent)
+            Files.writeString(file, xml)
+        }
+        write("app/src/main/res/values/strings.xml", """<resources><string name="hello">Hello</string></resources>""")
+        write("app/src/main/res/values-ja/strings.xml", """<resources><string name="hello">こんにちは</string></resources>""")
+        write(
+            "app/src/test/res/values/strings.xml",
+            """<resources><string name="fixture">Intentionally untranslated fixture</string></resources>""",
+        )
+        val root = Path.of(requireNotNull(System.getProperty("hannun.androidRoot")))
+        RepositoryLocalizationVerifier(fixture, root.parent.resolve("l10n")).verify().size shouldBe 0
+        write("app/src/demo/res/values/strings.xml", """<resources><string name="flavor">Flavor text</string></resources>""")
+        RepositoryLocalizationVerifier(fixture, root.parent.resolve("l10n")).verify().any { it.contains("Missing Japanese key") } shouldBe
+            true
+    }
+
     @Test
     fun `glossary rejects review jargon without rejecting the distinct preview word`() {
         val root = Path.of(requireNotNull(System.getProperty("hannun.androidRoot")))

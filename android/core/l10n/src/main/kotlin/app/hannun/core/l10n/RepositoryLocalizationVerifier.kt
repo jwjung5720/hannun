@@ -46,6 +46,11 @@ class RepositoryLocalizationVerifier(
                     attrs: BasicFileAttributes,
                 ): FileVisitResult {
                     if (dir.fileName.toString() in setOf("build", ".gradle", ".tmp", ".git")) return FileVisitResult.SKIP_SUBTREE
+                    if (dir.parent?.fileName?.toString() == "src" &&
+                        (dir.fileName.toString().startsWith("test") || dir.fileName.toString().startsWith("androidTest"))
+                    ) {
+                        return FileVisitResult.SKIP_SUBTREE
+                    }
                     if (dir.fileName.toString() in setOf("values", "values-ja") &&
                         dir.parent.fileName.toString() == "res" &&
                         dir.any { it.toString() == "src" }
