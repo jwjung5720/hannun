@@ -39,6 +39,28 @@ class HomeNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
+    fun `UI-19 undo restores the previous card and removes its answer without another rating`() {
+        val root = AppContainer(compose.activity, testPublishedSource())
+        runBlocking { root.settings.update { it.copy(onboarded = true) } }
+        compose.setContent { HannunTheme { HannunApp(root) } }
+        waitFor("Start learning")
+        compose.onNodeWithText("Start learning").performScrollTo().performClick()
+        waitFor("1 / 10")
+        compose.onNodeWithText("Got it").performClick()
+        waitFor("2 / 10")
+        compose.onNodeWithContentDescription("Undo last rating").performClick()
+        waitFor("1 / 10")
+        compose.onNodeWithContentDescription("Listen to the previous sign").assertDoesNotExist()
+        runBlocking {
+            root.learningStore.transaction { tx ->
+                val session = tx.openSession()!!
+                tx.events(session.id).count { it.isValid } shouldBe 0
+                session.undoableEventId shouldBe null
+            }
+        }
+    }
+
+    @Test
     fun `listening to the previous answer makes the current audio button stop rather than replace playback`() {
         val audio = RecordingAudio()
         val root = AppContainer(compose.activity, testPublishedSource(), audioFactory = { audio })

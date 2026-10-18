@@ -31,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,6 +95,7 @@ internal fun LearningCardStack(
     val rotation = remember { Animatable(0f) }
     val opacity = remember { Animatable(1f) }
     val rise = remember { Animatable(1f) }
+    val motionScope = rememberCoroutineScope()
     val shake = remember { Animatable(0f) }
     SideEffect(onComposition)
     LaunchedEffect(front.id) {
@@ -211,7 +213,6 @@ internal fun LearningCardStack(
                 .testTag("learn-card")
                 .pointerInput(front.id, interactive) {
                     coroutineScope {
-                        val motionScope = this
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
                             gesture.down(down.id.value, down.position.x / density, down.position.y / density, down.isConsumed, interactive)
@@ -254,7 +255,11 @@ internal fun LearningCardStack(
                                     if (!change.pressed) break
                                 }
                             } finally {
-                                if (gesture.phase != GesturePhase.COMMITTED) gesture.cancel(down.id.value)
+                                if (gesture.phase != GesturePhase.COMMITTED && gesture.cancel(down.id.value) == GestureOutput.SnapBack) {
+                                    motionScope.launch {
+                                        offset.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = 400f))
+                                    }
+                                }
                             }
                         }
                     }

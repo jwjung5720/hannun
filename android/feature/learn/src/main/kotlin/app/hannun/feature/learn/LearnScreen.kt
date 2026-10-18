@@ -126,9 +126,17 @@ fun LearnScreen(
     val canLeave = state.phase == LearnPhase.Idle && state.operation == null && !state.exitRequested
     val overlayOpen = zoomId != null || reportId != null || phrase != null || leaveConfirmation
     val interactive = available && !overlayOpen
+    val closeZoom = {
+        zoomId = null
+        scope.launch {
+            withFrameNanos { }
+            zoomFocus.requestFocus()
+        }
+        Unit
+    }
     BackHandler {
         when {
-            zoomId != null -> zoomId = null
+            zoomId != null -> closeZoom()
             reportId != null -> reportId = null
             phrase != null -> phrase = null
             leaveConfirmation -> leaveConfirmation = false
@@ -376,13 +384,7 @@ fun LearnScreen(
         ReportSheet(card, reportContext, reportActions) { reportId = null }
     }
     state.front?.takeIf { it.id.value == zoomId }?.let { card ->
-        PhotoZoomDialog(card, imageLoader, imageModel) {
-            zoomId = null
-            scope.launch {
-                withFrameNanos { }
-                zoomFocus.requestFocus()
-            }
-        }
+        PhotoZoomDialog(card, imageLoader, imageModel, closeZoom)
     }
     phrase?.let { card ->
         AlertDialog(

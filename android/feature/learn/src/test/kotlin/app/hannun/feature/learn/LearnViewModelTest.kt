@@ -39,6 +39,27 @@ import org.junit.jupiter.api.Test
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class LearnViewModelTest {
+    @Test
+    fun `E2E-06 skipping a failed photo decreases the denominator without creating a rating`(): Unit =
+        runTest {
+            store.transaction { it.saveSession(session) }
+            val model = model(this)
+            runCurrent()
+            model.accept(LearnIntent.ImageFailed(CardId("a")))
+            model.accept(LearnIntent.SkipCard)
+            runCurrent()
+            model.state.value.front!!
+                .id shouldBe CardId("b")
+            model.state.value.view!!
+                .plannedCount shouldBe 2
+            model.state.value.view!!
+                .completedCount shouldBe 0
+            model.state.value.view!!
+                .skippedCount shouldBe 1
+            store.snapshot().events.size shouldBe 0
+            model.state.value.strip shouldBe null
+        }
+
     private val store = InMemoryLearningStore()
     private val faulty = FaultInjectingLearningStore(store)
     private val time = CurrentTime(FakeClock())

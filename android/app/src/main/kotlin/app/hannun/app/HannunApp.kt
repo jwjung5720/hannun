@@ -185,7 +185,7 @@ private fun LearningRoute(
     val state by model.state.collectAsStateWithLifecycle()
     val audioPlayer = remember(container, sessionId) { container.createAudioPlayer() }
     val packVersion by produceState<String?>(null, container) {
-        value = container.content.version()
+        value = optionalReportVersion { container.content.version() }
     }
     val audio by audioPlayer.state.collectAsStateWithLifecycle()
     DisposableEffect(audioPlayer) { onDispose { audioPlayer.close() } }

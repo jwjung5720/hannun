@@ -83,6 +83,53 @@ class LearnScreenTest {
     private val initial = LearnReducer(cards).initial(SessionRules.view(aSession(cardIds = listOf("a", "b", "c")), emptyList())).state
 
     @Test
+    fun `UI-20 saving ignores back instead of opening a leave confirmation`() {
+        val events = mutableListOf<LearnIntent>()
+        lateinit var back: androidx.activity.OnBackPressedDispatcher
+        compose.setContent {
+            back =
+                androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current!!
+                    .onBackPressedDispatcher
+            HannunTheme {
+                LearnScreen(
+                    initial.copy(phase = LearnPhase.Committing(1, Rating.GOT_IT)),
+                    { events += it },
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                )
+            }
+        }
+        compose.runOnIdle { back.onBackPressed() }
+        events.filterIsInstance<LearnIntent.LeaveClicked>().size shouldBe 0
+        compose.onNodeWithContentDescription("Save and leave session").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `opening zoom during an unfinished drag restores the card after closing`() {
+        val effects = kotlinx.coroutines.flow.MutableSharedFlow<LearnEffect>(extraBufferCapacity = 1)
+        compose.setContent {
+            HannunTheme {
+                LearnScreen(
+                    initial,
+                    {},
+                    ImageLoader.Builder(LocalContext.current).build(),
+                    { app.hannun.feature.home.R.drawable.home_cover },
+                    effects,
+                )
+            }
+        }
+        val origin = compose.onNodeWithText("표지a", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        compose.onNodeWithTag("learn-card").performTouchInput {
+            down(center)
+            moveBy(Offset(100f, 0f))
+        }
+        compose.runOnIdle { effects.tryEmit(LearnEffect.OpenZoom(cards.first().id)) }
+        compose.onNodeWithContentDescription("Close photo").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("표지a", useUnmergedTree = true).getUnclippedBoundsInRoot() shouldBe origin
+    }
+
+    @Test
     fun `back closes zoom before requesting to leave and blocks background ratings`() {
         val events = mutableListOf<LearnIntent>()
         lateinit var back: androidx.activity.OnBackPressedDispatcher
@@ -105,6 +152,7 @@ class LearnScreenTest {
         compose.waitForIdle()
         compose.onNodeWithText("Look a little closer.").assertDoesNotExist()
         events.filterIsInstance<LearnIntent.LeaveClicked>().size shouldBe 0
+        compose.onNodeWithContentDescription("Enlarge sign photo").assertIsFocused()
     }
 
     @Test
