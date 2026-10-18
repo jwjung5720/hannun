@@ -12,12 +12,14 @@ import app.hannun.core.domain.port.LearningStore
 import app.hannun.core.domain.port.LearningTransaction
 import app.hannun.core.domain.port.Logger
 import app.hannun.core.domain.port.NoopLogger
+import app.hannun.core.domain.port.ProgressResetter
 import kotlinx.coroutines.sync.withLock
 
 class RoomLearningStore(
     private val database: LearningDatabase,
     logger: Logger = NoopLogger,
-) : LearningStore {
+) : LearningStore,
+    ProgressResetter {
     private val mapper = RowMapper(logger)
 
     override suspend fun <T> transaction(block: suspend (LearningTransaction) -> T): T =
@@ -26,7 +28,7 @@ class RoomLearningStore(
         }
 
     /** Only learning tables belong to reset; settings and installed packs are independent stores. */
-    suspend fun resetProgress() =
+    override suspend fun resetProgress() =
         database.writeMutex.withLock {
             database.withTransaction {
                 database.learningDao().deleteEvents()

@@ -1,0 +1,94 @@
+package app.hannun.feature.settings
+
+import app.hannun.core.domain.model.AppLanguage
+import app.hannun.core.domain.model.AppSettings
+import app.hannun.core.domain.model.LocalizedCard
+import app.hannun.core.domain.port.ContentRepository
+import app.hannun.core.domain.port.NoopAnalyticsQueue
+import app.hannun.core.domain.port.ProgressResetter
+import app.hannun.core.domain.usecase.ConsentAnalyticsTracker
+import app.hannun.core.testing.InMemorySettingsStore
+import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Test
+
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+class SettingsViewModelTest {
+    private val saved = AppSettings(onboarded = true, selectedCategory = "FOOD", appLanguage = "ja", analyticsConsent = true)
+    private val settings = InMemorySettingsStore(saved)
+    private val analytics = ConsentAnalyticsTracker(settings, NoopAnalyticsQueue)
+    private val content =
+        object : ContentRepository {
+            override suspend fun version() = "base-1"
+
+            override suspend fun cards(language: AppLanguage): List<LocalizedCard> = emptyList()
+        }
+    private var resets = 0
+    private var failReset = false
+    private var resetBarrier: CompletableDeferred<Unit>? = null
+    private val resetter =
+        object : ProgressResetter {
+            override suspend fun resetProgress() {
+                resets++
+                resetBarrier?.await()
+                check(!failReset)
+            }
+        }
+
+    private fun model(scope: CoroutineScope) = SettingsViewModel(settings, content, analytics, resetter, AppLanguage.EN, scope)
+
+    @Test
+    fun `reset requires confirmation locks duplicate taps and preserves preferences`(): Unit =
+        runTest {
+            val model = model(backgroundScope)
+            runCurrent()
+            model.accept(SettingsIntent.ConfirmReset)
+            resets shouldBe 0
+            model.accept(SettingsIntent.RequestReset)
+            model.state.value.confirmReset shouldBe true
+            resetBarrier = CompletableDeferred()
+            model.accept(SettingsIntent.ConfirmReset)
+            model.accept(SettingsIntent.ConfirmReset)
+            runCurrent()
+            resets shouldBe 1
+            model.state.value.busy shouldBe true
+            resetBarrier!!.complete(Unit)
+            runCurrent()
+            model.state.value.notice shouldBe SettingsNotice.RESET_DONE
+            model.state.value.confirmReset shouldBe false
+            settings.values.value shouldBe saved
+        }
+
+    @Test
+    fun `failed reset gives an explicit retry without claiming success`(): Unit =
+        runTest {
+            val model = model(backgroundScope)
+            runCurrent()
+            failReset = true
+            model.accept(SettingsIntent.RequestReset)
+            model.accept(SettingsIntent.ConfirmReset)
+            runCurrent()
+            model.state.value.error shouldBe SettingsError.RESET
+            model.state.value.notice shouldBe null
+            failReset = false
+            model.accept(SettingsIntent.Retry)
+            runCurrent()
+            resets shouldBe 2
+            model.state.value.notice shouldBe SettingsNotice.RESET_DONE
+        }
+
+    @Test
+    fun `analytics choice is persisted through the consent gate`(): Unit =
+        runTest {
+            val model = model(backgroundScope)
+            runCurrent()
+            model.accept(SettingsIntent.Consent(false))
+            runCurrent()
+            model.state.value.settings!!
+                .analyticsConsent shouldBe false
+            settings.values.value.selectedCategory shouldBe "FOOD"
+        }
+}

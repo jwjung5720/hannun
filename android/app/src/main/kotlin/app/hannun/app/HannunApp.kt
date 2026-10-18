@@ -1,6 +1,7 @@
 package app.hannun.app
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,9 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -39,7 +43,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import app.hannun.core.designsystem.HannunButton
 import app.hannun.core.designsystem.HannunSpacing
-import app.hannun.core.designsystem.HannunTextButton
 import app.hannun.core.designsystem.HannunToastHost
 import app.hannun.core.designsystem.LocalHannunPalette
 import app.hannun.core.domain.model.AudioClip
@@ -69,6 +72,10 @@ import app.hannun.feature.onboarding.OnboardingViewModel
 import app.hannun.feature.result.ResultEffect
 import app.hannun.feature.result.ResultScreen
 import app.hannun.feature.result.ResultViewModel
+import app.hannun.feature.settings.ContactDialog
+import app.hannun.feature.settings.PrivacyScreen
+import app.hannun.feature.settings.SettingsScreen
+import app.hannun.feature.settings.SettingsViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
@@ -134,12 +141,7 @@ private fun AppNavigation(
                 HomeRoute(container, nav)
             }
             composable("settings") {
-                CenteredContent {
-                    Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineLarge)
-                    HannunTextButton(stringResource(R.string.home_introduction), { nav.navigate("introduction") })
-                    HannunTextButton(stringResource(R.string.privacy_link), { nav.navigate("privacy") })
-                    HannunTextButton(stringResource(R.string.action_back), { nav.popBackStack() })
-                }
+                SettingsRoute(container, nav)
             }
             composable("learn/{sessionId}") { entry ->
                 LearningRoute(container, nav, SessionId(requireNotNull(entry.arguments?.getString("sessionId")))) { message ->
@@ -152,6 +154,7 @@ private fun AppNavigation(
             composable("privacy") {
                 PrivacyInformation { nav.popBackStack() }
             }
+            installBuildRoutes(container, nav)
         }
         HannunToastHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
     }
@@ -241,6 +244,50 @@ private fun LearningRoute(
 }
 
 @Composable
+private fun SettingsRoute(
+    container: AppContainer,
+    nav: NavHostController,
+) {
+    val language = LocalConfiguration.current.resolveAppLanguage()
+    val factory =
+        remember(container, language) {
+            viewModelFactory {
+                initializer {
+                    SettingsViewModel(
+                        container.settings,
+                        container.content,
+                        container.analytics,
+                        container.progressResetter,
+                        language,
+                        CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                    )
+                }
+            }
+        }
+    val model: SettingsViewModel = viewModel(key = "settings-${language.tag}", factory = factory)
+    val state by model.state.collectAsStateWithLifecycle()
+    var contact by rememberSaveable { mutableStateOf(false) }
+    SettingsScreen(
+        state,
+        model::accept,
+        BuildConfig.VERSION_NAME,
+        { nav.popBackStack() },
+        { nav.navigate("introduction") },
+        { nav.navigate("privacy") },
+        { contact = true },
+        language,
+        tools = { BuildToolsSection(container, nav) },
+    )
+    BackHandler(enabled = contact) { contact = false }
+    if (contact) {
+        ContactDialog(BuildConfig.VERSION_NAME, state.packVersion, language, container.supportEmail, container.reportActions) {
+            contact =
+                false
+        }
+    }
+}
+
+@Composable
 private fun ResultRoute(
     container: AppContainer,
     nav: NavHostController,
@@ -314,11 +361,7 @@ private fun HomeRoute(
 
 @Composable
 internal fun PrivacyInformation(onBack: () -> Unit) {
-    CenteredContent {
-        Text(stringResource(R.string.privacy_title), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.privacy_body), style = MaterialTheme.typography.bodyMedium)
-        HannunTextButton(stringResource(R.string.action_back), onBack)
-    }
+    PrivacyScreen(onBack)
 }
 
 @Composable

@@ -1,0 +1,62 @@
+<resources>
+    <!-- Settings headings and row labels. Native app storage replaces browser-only prototype copy. -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_learning">LEARNING</string>
+    <string name="settings_language">Explanation language</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_ja">日本語</string>
+    <string name="settings_introduction">View introduction</string>
+    <string name="settings_privacy">PRIVACY</string>
+    <string name="settings_analytics">Usage analytics</string>
+    <string name="settings_analytics_detail">Optional. No usage statistics are sent in this version.</string>
+    <string name="settings_privacy_information">Privacy information</string>
+    <string name="settings_progress">YOUR PROGRESS</string>
+    <string name="settings_reset">Reset progress</string>
+    <string name="settings_progress_detail">Your learning progress stays on this device. Removing the app may remove your progress.</string>
+    <string name="settings_content">CONTENT</string>
+    <string name="settings_signs">Learning signs</string>
+    <string name="settings_content_pending">Unavailable</string>
+    <string name="settings_offline">Available offline</string>
+    <string name="settings_offline_detail">Included photos and pronunciation files work without a connection.</string>
+    <string name="settings_help">HELP &amp; ABOUT</string>
+    <string name="settings_contact">Contact support</string>
+    <string name="settings_app">Hannun</string>
+    <string name="settings_retry">Try again</string>
+    <string name="settings_reset_title">Reset your progress?</string>
+    <string name="settings_reset_body">Your ratings, review schedule and saved sessions will be removed. Settings and downloaded signs will stay.</string>
+    <string name="settings_reset_confirm">Reset</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_reset_done">Your progress has been reset. Your settings and signs are still here.</string>
+    <string name="settings_reset_error">Your progress could not be reset. Try again.</string>
+    <string name="settings_preferences_error">Your settings could not be saved or opened. Try again.</string>
+    <string name="settings_content_error">Content details could not be opened. You can still use your other settings.</string>
+    <plurals name="settings_sign_count"><item quantity="one">%1$d sign ready to study.</item><item quantity="other">%1$d signs ready to study.</item></plurals>
+    <!-- Offline privacy text; never promises a configured analytics or support service. -->
+    <string name="privacy_storage_title">A little learning, on your device.</string>
+    <string name="privacy_storage_body">Your sign ratings, review dates, selected category and saved sessions are stored on this device. Your device’s backup and restore settings may also apply.</string>
+    <string name="privacy_analytics_title">No account needed.</string>
+    <string name="privacy_analytics_body">Usage analytics are optional and off by default. This version sends no usage statistics. Turning the option off removes unsent events. No location, camera, microphone or contact access is requested.</string>
+    <string name="privacy_audio_title">Listen to the included audio.</string>
+    <string name="privacy_audio_body">Prepared pronunciation files play locally. Your voice is never recorded. The app does not send requests or credentials to a speech generation service.</string>
+    <string name="privacy_reset_title">Reset your progress.</string>
+    <string name="privacy_reset_body">Reset progress removes your ratings, review schedule and saved sessions. Your settings and sign files stay. Removing the app may remove your progress.</string>
+    <string name="privacy_reports_title">Your report stays in your hands.</string>
+    <string name="privacy_reports_body">Copy a sign reference to keep with your question. When a support address is available, you can open an email draft and choose whether to send it in your email app. No report is sent automatically.</string>
+    <string name="privacy_photos_title">About the photographs.</string>
+    <string name="privacy_photos_body">The included photographs are fictional AI-generated examples for learning. They are not photographs of verified real places.</string>
+    <!-- Contact dialog: no invented support address; details can always be copied manually. -->
+    <string name="contact_subject">Hannun support question</string>
+    <string name="contact_no_address">Support contact details will be added before release. You can copy your app details to keep with your question.</string>
+    <string name="contact_email_hint">Open an email draft to add your question. You choose whether to send it.</string>
+    <string name="contact_app_line">App version: %1$s</string>
+    <string name="contact_pack_line">Sign pack: %1$s</string>
+    <string name="contact_language_line">Language: %1$s</string>
+    <string name="contact_address_line">Support: %1$s</string>
+    <string name="contact_email">Create email</string>
+    <string name="contact_copy">Copy app details</string>
+    <string name="contact_copied">App details copied.</string>
+    <string name="contact_copy_failed">Copying was not available. Select the details above to copy them.</string>
+    <string name="contact_no_email">No email app is available. Copy the address and details above.</string>
+    <string name="contact_close">Close</string>
+</resources>

@@ -1,0 +1,62 @@
+<resources>
+    <!-- 設定。端末に保存するAndroidアプリ向けの説明。 -->
+    <string name="settings_title">設定</string>
+    <string name="settings_back">戻る</string>
+    <string name="settings_learning">学習</string>
+    <string name="settings_language">解説の言語</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_ja">日本語</string>
+    <string name="settings_introduction">使い方を見る</string>
+    <string name="settings_privacy">プライバシー</string>
+    <string name="settings_analytics">利用状況の共有</string>
+    <string name="settings_analytics_detail">任意です。このバージョンでは利用統計を送信しません。</string>
+    <string name="settings_privacy_information">プライバシーについて</string>
+    <string name="settings_progress">学習の記録</string>
+    <string name="settings_reset">学習記録をリセット</string>
+    <string name="settings_progress_detail">学習記録はこの端末に保存されます。アプリを削除すると、記録も失われることがあります。</string>
+    <string name="settings_content">コンテンツ</string>
+    <string name="settings_signs">学習する看板</string>
+    <string name="settings_content_pending">表示できません</string>
+    <string name="settings_offline">オフラインで利用可能</string>
+    <string name="settings_offline_detail">写真と発音音声は、インターネットに接続せず利用できます。</string>
+    <string name="settings_help">ヘルプ・アプリ情報</string>
+    <string name="settings_contact">お問い合わせ</string>
+    <string name="settings_app">Hannun</string>
+    <string name="settings_retry">再試行</string>
+    <string name="settings_reset_title">学習記録をリセットしますか？</string>
+    <string name="settings_reset_body">評価・復習予定・保存中の学習を削除します。設定とダウンロードした看板は残ります。</string>
+    <string name="settings_reset_confirm">リセットする</string>
+    <string name="settings_cancel">キャンセル</string>
+    <string name="settings_reset_done">学習記録をリセットしました。設定と看板はそのままです。</string>
+    <string name="settings_reset_error">学習記録をリセットできませんでした。もう一度お試しください。</string>
+    <string name="settings_preferences_error">設定を保存または読み込みできませんでした。もう一度お試しください。</string>
+    <string name="settings_content_error">コンテンツ情報を開けませんでした。ほかの設定は引き続き利用できます。</string>
+    <plurals name="settings_sign_count"><item quantity="other">%1$d枚の看板を学習できます。</item></plurals>
+    <!-- オフラインのプライバシー案内。未設定のサービスについて断言しない。 -->
+    <string name="privacy_storage_title">学びの記録は、この端末に。</string>
+    <string name="privacy_storage_body">評価・復習予定・選んだカテゴリ・保存中の学習は、この端末に保存されます。端末のバックアップと復元の設定も適用される場合があります。</string>
+    <string name="privacy_analytics_title">アカウントは不要です。</string>
+    <string name="privacy_analytics_body">利用状況の共有は任意で、最初はオフになっています。このバージョンでは利用統計を送信しません。オフにすると未送信の記録を削除します。位置情報・カメラ・マイク・連絡先へのアクセスは求めません。</string>
+    <string name="privacy_audio_title">用意された音声で発音を確認。</string>
+    <string name="privacy_audio_body">発音音声は端末内で再生します。声を録音することはありません。音声生成サービスにリクエストや認証情報を送信しません。</string>
+    <string name="privacy_reset_title">学習記録をリセットするには。</string>
+    <string name="privacy_reset_body">リセットすると評価・復習予定・保存中の学習を削除します。設定と看板ファイルは残ります。アプリを削除すると記録も失われることがあります。</string>
+    <string name="privacy_reports_title">報告の送信は、ご自身で。</string>
+    <string name="privacy_reports_body">看板の情報をコピーして、問い合わせに添えられます。サポート窓口が用意されたらメールの下書きを開けます。送信するかどうかは、メールアプリでご自身で決められます。自動送信はしません。</string>
+    <string name="privacy_photos_title">写真について。</string>
+    <string name="privacy_photos_body">収録写真は学習用にAIで生成した架空の例です。実在の場所を確認して撮影した写真ではありません。</string>
+    <!-- お問い合わせ。架空の窓口を表示しない。情報は手動でもコピー可能。 -->
+    <string name="contact_subject">Hannunへのお問い合わせ</string>
+    <string name="contact_no_address">サポート窓口は正式公開までにご案内します。問い合わせに備えてアプリ情報をコピーできます。</string>
+    <string name="contact_email_hint">メールの下書きに質問を追加できます。送信するかどうかはご自身で決められます。</string>
+    <string name="contact_app_line">アプリのバージョン：%1$s</string>
+    <string name="contact_pack_line">看板パック：%1$s</string>
+    <string name="contact_language_line">言語：%1$s</string>
+    <string name="contact_address_line">窓口：%1$s</string>
+    <string name="contact_email">メールの下書きを開く</string>
+    <string name="contact_copy">アプリ情報をコピー</string>
+    <string name="contact_copied">アプリ情報をコピーしました。</string>
+    <string name="contact_copy_failed">コピーできませんでした。上の情報を選択してコピーしてください。</string>
+    <string name="contact_no_email">メールアプリが見つかりません。上のアドレスと情報をコピーしてください。</string>
+    <string name="contact_close">閉じる</string>
+</resources>

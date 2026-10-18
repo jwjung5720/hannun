@@ -80,6 +80,7 @@ dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:learn"))
     implementation(project(":feature:result"))
+    implementation(project(":feature:settings"))
     implementation(libs.coil.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -105,3 +106,36 @@ dependencies {
     testImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.test.manifest)
 }
+
+val verifyReleaseTools by tasks.registering {
+    group = "verification"
+    description = "Prove debug tools and their resource keys are absent from compiled release outputs."
+    dependsOn("compileDebugKotlin", "compileReleaseKotlin", "processDebugResources", "processReleaseResources")
+    doLast {
+        fun classes(variant: String) =
+            fileTree(
+                layout.buildDirectory.dir(
+                    "intermediates/built_in_kotlinc/$variant/compile${variant.replaceFirstChar { it.uppercase() }}Kotlin/classes",
+                ),
+            ) {
+                include("**/*.class")
+            }.files
+        val debug = classes("debug")
+        val release = classes("release")
+        check(debug.any { it.name == "DebugClock.class" }) { "Debug fixture class is missing; audit path is invalid" }
+        check(release.any { it.name == "AppContainer.class" }) { "Compiled release classes are missing; audit path is invalid" }
+        val forbidden = Regex("Debug(Clock|Menu|Preview|Tools|Options).*\\.class")
+        check(release.none { forbidden.matches(it.name) }) { "Debug classes leaked into the release variant" }
+
+        fun symbols(variant: String) =
+            layout.buildDirectory
+                .file(
+                    "intermediates/runtime_symbol_list/$variant/process${variant.replaceFirstChar { it.uppercase() }}Resources/R.txt",
+                ).get()
+                .asFile
+                .readText()
+        check("string tools_title " in symbols("debug")) { "Debug resource fixture is missing" }
+        check(!Regex("string tools_\\w+ ").containsMatchIn(symbols("release"))) { "Debug resource keys leaked into release" }
+    }
+}
+tasks.named("check") { dependsOn(verifyReleaseTools) }

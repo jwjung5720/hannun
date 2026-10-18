@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             HannunTheme(
-                ink = BuildConfig.DEBUG && BuildConfig.HANNUN_INK_THEME,
+                ink = currentInkTheme(),
                 japanese = LocalConfiguration.current.resolveAppLanguage() == AppLanguage.JA,
             ) {
                 HannunApp((application as HannunApplication).container)

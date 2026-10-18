@@ -11,14 +11,18 @@ import app.hannun.core.data.content.PackLoader
 import app.hannun.core.data.content.PackSource
 import app.hannun.core.data.content.PackValidator
 import app.hannun.core.domain.CurrentTime
+import app.hannun.core.domain.port.AnalyticsTracker
 import app.hannun.core.domain.port.AppDispatchers
 import app.hannun.core.domain.port.AudioPlayer
 import app.hannun.core.domain.port.ContentRepository
 import app.hannun.core.domain.port.IdGenerator
 import app.hannun.core.domain.port.LearningStore
 import app.hannun.core.domain.port.Logger
+import app.hannun.core.domain.port.NoopAnalyticsQueue
 import app.hannun.core.domain.port.NoopLogger
+import app.hannun.core.domain.port.ProgressResetter
 import app.hannun.core.domain.port.ReportActions
+import app.hannun.core.domain.usecase.ConsentAnalyticsTracker
 import coil3.ImageLoader
 import coil3.memory.MemoryCache
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +52,8 @@ class AppContainer(
     private val database by lazy { LearningDatabase.open(requireNotNull(context)) }
     private val roomStore by lazy { RoomLearningStore(database, logger) }
     val learningStore: LearningStore get() = roomStore
+    val progressResetter: ProgressResetter get() = roomStore
+    val analytics: AnalyticsTracker by lazy { ConsentAnalyticsTracker(settings, NoopAnalyticsQueue) }
     val settings: SettingsStore by lazy {
         SettingsStore.open(requireNotNull(context), CoroutineScope(SupervisorJob() + dispatchers.io))
     }
@@ -74,7 +80,7 @@ class AppContainer(
         DeviceMotionSettings(requireNotNull(context).contentResolver, android.os.Handler(android.os.Looper.getMainLooper()))
     }
 
-    fun imageModel(path: String): String = "file:///android_asset/content/base/$path"
+    fun imageModel(path: String): String = imageModelForBuild("file:///android_asset/content/base/$path")
 
     fun createAudioPlayer(): AudioPlayer = audioFactory?.invoke() ?: createSpeechAudioPlayer(requireNotNull(context), dispatchers.io)
 
