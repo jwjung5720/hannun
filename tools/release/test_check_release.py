@@ -56,6 +56,32 @@ class ReleaseGateTest(unittest.TestCase):
         report_file.write_text('<testsuite tests="1" failures="1" errors="0" skipped="0"/>')
         self.assertFalse(assess(self.root, evidence)["ready"])
 
+    def test_null_or_non_text_content_reviewers_cannot_satisfy_the_human_review_gate(self):
+        evidence = self.fixture()
+        path = self.root / "android/app/src/main/assets/content/base/cards.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for invalid in (None, False, 123):
+            with self.subTest(reviewer=invalid):
+                data["cards"][0]["l10n"]["en"]["reviewed_by"] = invalid
+                path.write_text(json.dumps(data), encoding="utf-8")
+                self.assertFalse(assess(self.root, evidence)["ready"])
+
+    def test_withdrawn_cards_do_not_satisfy_the_hundred_active_sign_release_requirement(self):
+        evidence = self.fixture()
+        manifest = self.root / "android/app/src/main/assets/content/base/manifest.json"
+        manifest.write_text(json.dumps({"withdrawn": ["c0"]}), encoding="utf-8")
+        self.assertFalse(assess(self.root, evidence)["ready"])
+
+    def test_malformed_test_counts_fail_closed_instead_of_crashing_the_report(self):
+        evidence = self.fixture()
+        path = self.root / "android/app/build/test-results/testDebugUnitTest/TEST-fixture.xml"
+        path.write_text('<testsuite name="ContentValidationTest" tests="many" failures="0"/>')
+        self.assertFalse(assess(self.root, evidence)["ready"])
+
+    def test_malformed_evidence_containers_remain_pending(self):
+        self.fixture()
+        self.assertFalse(assess(self.root, {"gates": None})["ready"])
+
 
 if __name__ == "__main__":
     unittest.main()

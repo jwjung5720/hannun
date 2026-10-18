@@ -17,25 +17,33 @@ MANUAL_GATES = (
 
 def _reviewed(record):
     try:
-        return bool(str(record.get("reviewed_by", "")).strip()) and date.fromisoformat(record["reviewed_at"]) <= date.today()
-    except (ValueError, KeyError, TypeError):
+        reviewer = record.get("reviewed_by")
+        return isinstance(reviewer, str) and bool(reviewer.strip()) and date.fromisoformat(record["reviewed_at"]) <= date.today()
+    except (ValueError, KeyError, TypeError, AttributeError):
         return False
 
 
 def assess(root, evidence):
     root = Path(root).resolve()
+    evidence = evidence if isinstance(evidence, dict) else {}
+    attestations = evidence.get("gates")
+    attestations = attestations if isinstance(attestations, dict) else {}
     gates = []
     def add(identifier, passed, detail):
         gates.append({"id": identifier, "passed": bool(passed), "detail": detail})
 
     try:
         rows = json.loads((root / "android/app/src/main/assets/content/base/cards.json").read_text(encoding="utf-8"))["cards"]
-        published = [row for row in rows if all(row["l10n"].get(lang, {}).get("status") == "published" and _reviewed(row["l10n"][lang]) for lang in ("en", "ja"))]
+        manifest_path = root / "android/app/src/main/assets/content/base/manifest.json"
+        withdrawn = json.loads(manifest_path.read_text(encoding="utf-8")).get("withdrawn", []) if manifest_path.is_file() else []
+        if not isinstance(withdrawn, list) or not all(isinstance(value, str) for value in withdrawn):
+            raise ValueError("Invalid withdrawal list")
+        published = [row for row in rows if row["id"] not in withdrawn and all(row["l10n"].get(lang, {}).get("status") == "published" and _reviewed(row["l10n"][lang]) for lang in ("en", "ja"))]
         unique = {unicodedata.normalize("NFC", row["korean_text"]).strip() for row in published}
         counts = Counter(row["category"] for row in published)
-        valid_content = len(unique) >= 100 and len(unique) == len(published) and all(counts[category] >= 15 for category in ("DAILY", "TRANSPORT", "SHOPPING", "FOOD", "SIGHTS"))
+        valid_content = len(unique) >= 100 and len(unique) == len(published) == len({row["id"] for row in published}) and all(counts[category] >= 15 for category in ("DAILY", "TRANSPORT", "SHOPPING", "FOOD", "SIGHTS"))
         add("published_content", valid_content, f"en/ja reviewed distinct signs: {len(unique)}; PRD requires 100 and 15 per category")
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         add("published_content", False, "Published content or review metadata is unavailable")
 
     suites = []
@@ -48,7 +56,10 @@ def assess(root, evidence):
         except (OSError, ET.ParseError):
             malformed = True
     def clean(suite):
-        return int(suite.get("tests", 0)) > 0 and all(int(suite.get(key, 0)) == 0 for key in ("failures", "errors", "skipped"))
+        try:
+            return int(suite.get("tests", 0)) > 0 and all(int(suite.get(key, 0)) == 0 for key in ("failures", "errors", "skipped"))
+        except (ValueError, TypeError):
+            return False
     build_log = root / "android/phase20-build.log"
     built = build_log.is_file() and "BUILD SUCCESSFUL" in build_log.read_text(encoding="utf-8", errors="replace")
     add("unit_tests", built and bool(suites) and not malformed and all(clean(suite) for suite in suites), "Requires the Phase20 full build log and clean JUnit reports")
@@ -60,12 +71,13 @@ def assess(root, evidence):
     add("baseline_profile", profile_valid, "Requires a generated and reviewed baseline profile")
 
     for identifier in MANUAL_GATES:
-        record = evidence.get("gates", {}).get(identifier, {})
+        record = attestations.get(identifier, {})
+        record = record if isinstance(record, dict) else {}
         approved = False
         try:
             reviewer = record.get("reviewer")
             path = (root / record["evidence_path"]).resolve()
-            approved = record.get("status") == "passed" and bool(reviewer and reviewer.strip()) and date.fromisoformat(record["reviewed_at"]) <= date.today() and path.is_relative_to(root) and path.is_file() and path.stat().st_size > 0
+            approved = record.get("status") == "passed" and isinstance(reviewer, str) and bool(reviewer.strip()) and date.fromisoformat(record["reviewed_at"]) <= date.today() and path.is_relative_to(root) and path.is_file() and path.stat().st_size > 0
         except (ValueError, KeyError, TypeError, OSError):
             pass
         add(identifier, approved, "Requires a dated reviewer and nonempty local evidence; pending is not passed")
