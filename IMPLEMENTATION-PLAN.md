@@ -377,6 +377,20 @@ Phase 20만 2 MD(총 59 MD). 버퍼는 Phase 단위 초과를 **다음 Phase로 
 | DoD | Reducer 전이표 분기 커버리지 100%, 가상 시간으로 4초 타이머 결정론 검증 |
 | 위험 | 상태 폭증 → 드래그 `dx`를 상태에 넣지 않는다(설계서 7.1) |
 
+**Phase 8 실행 결과 (2026-10-18) — ✅ 완료**
+
+| 항목 | 결과 |
+|---|---|
+| 구현 | `:feature:learn`의 순수 `CardGestureStateMachine`·`LearnReducer`·`LearnState/Intent/Effect`, UI 스코프 주입 ViewModel과 기존 평가·Undo·스킵 유스케이스 연결 |
+| TDD | GES 거리·1.3배 방향 잠금·물리 방향·다중 포인터·소비/비활성 입력·확정 후 잠금, 저장×비행 배리어·중복/오래된 콜백·실패 복귀·Undo·스킵·부가 동작·전이 조합 불변식. 실제 저장 롤백/재시도, 가상 시간 4초·새 띠 교체·백그라운드·라우트 정리 |
+| 커버리지 | JaCoCo 0.8.14로 최종 **LearnReducer 분기 170/170 = 100%** 측정. `verifyLearnCoverage`를 전체 `check`에 연결하고 클래스가 없는 빈 보고서 차단. 전체 모듈 커버리지와 구분 |
+| 의존성 검증 | 공식 릴리스에서 JDK 25 지원 확인, 실행 전 SHA-256 고정, Maven Central 게시 체크섬과 JaCoCo 9개 아티팩트 대조. 도구는 테스트 전용 |
+| 1차 커밋 | `35e2d04` Implement deterministic learning gestures and state transitions |
+| 코드 리뷰·수정 | 초기 로딩 중 시스템 동작 줄이기 유실과 이동 요청 직후 새 평가/중복 이동 허용을 재현 테스트 후 수정. 종료 세션 카드 노출도 선행 테스트로 차단 |
+| 수정 커밋 | `97a2151` Preserve motion settings and lock pending learning exits |
+| 최종 검증 | `ktlintFormat` 별도 실행 후 `./gradlew build` 성공. Android 279개·기존 Python 2개 테스트 통과. 분기 기준도 전체 빌드에서 통과 |
+| 다음 범위 | Phase 9의 실제 Compose 카드 더미·포인터 소비·애니메이션·키보드·하단 버튼. GES-15 실제 자식 버튼 소비는 네이티브 UI에서 추가 검증. 현재 학습 라우트는 자리표시 화면 |
+
 ### Phase 9 — 카드 더미·애니메이션 (3 MD)
 
 | 항목 | 내용 |

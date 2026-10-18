@@ -14,10 +14,11 @@
 | 5 | 콘텐츠 팩·로케일 해석 | ✅ 구현 완료(영·일 사람 검수·발행 대기) |
 | 6 | 디자인 시스템·내비게이션·시작·온보딩 | ✅ |
 | 7 | 홈 | ✅ |
-| **8** | **학습 상태·제스처 상태 기계** | **← 다음 작업** |
-| 9~20 | 카드 더미·학습 화면, 결과, 설정, 다국어(en/ja), 갱신, 접근성, 성능, 출시 | 계획 |
+| 8 | 학습 상태·제스처 상태 기계 | ✅ |
+| **9** | **카드 더미·애니메이션·학습 화면** | **← 다음 작업** |
+| 10~20 | 답 띠·음성, 학습 화면 완성, 결과, 설정, 다국어(en/ja), 갱신, 접근성, 성능, 출시 | 계획 |
 
-- 최신 구현 커밋: `e0c4cbf` (브랜치 `design/fullscreen-immersive-ui`). **Android 247개 + Python 2개 테스트 통과**(`./gradlew build`, 콘텐츠·폰트 도구 회귀 테스트). Phase 4~7 실행 결과는 IMPLEMENTATION-PLAN.md 참조.
+- 최신 구현 커밋: `97a2151` (브랜치 `design/fullscreen-immersive-ui`). **Android 279개 + Python 2개 테스트 통과**, LearnReducer 실제 분기 170/170(`./gradlew build`에서 100% 강제). Phase 4~8 실행 결과는 IMPLEMENTATION-PLAN.md 참조.
 - 세부 계획: [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) (Phase별 Red 테스트·작업·완료 조건, Phase 1~3 실행 결과 포함).
 
 ## 2. 기준 문서와 우선순위
@@ -38,6 +39,7 @@ android/                     ← 모든 Android 작업은 여기서 (Gradle 루�
   core/designsystem/         Compose 토큰·공통 컴포넌트·검증한 번들 폰트·라이선스
   feature/onboarding/        저장 가능한 3단계 온보딩·재소개
   feature/home/              홈 MVI·범주 저장·세션 확인·이어하기
+  feature/learn/             순수 제스처·Reducer·학습 ViewModel·가상 시간 테스트·분기 100% 게이트
   design-reference/          HTML 기준 캡처·위치 지표(네이티브 스냅샷은 app/src/test/snapshots)
   content/                   카드 스키마·편집 원본·검수 대기 문구·자산 출처
   app/src/main/assets/content/base/  WebP/Ogg 기본 10장 팩(초안은 학습 목록에서 제외)
@@ -86,9 +88,11 @@ cd android
 7. `ktlint`는 엄격하고 `ktlintFormat`을 `build`와 같은 호출에 섞으면 순서가 보장되지 않는다 → 따로 실행.
 8. 도메인 모델 생성자가 잘못된 값을 거부한다(`Progress`의 음수, 빈 `CardId`, 빈 카드 목록의 `Session` 등). **DB 매퍼는 예외로 앱이 죽지 않게 해당 행을 건너뛰고 로그만 남겨야 한다.**
 
-## 7. 다음 작업: Phase 8 — 학습 상태·제스처 상태 기계
+## 7. 다음 작업: Phase 9 — 카드 더미·애니메이션
 
-Phase 4~7의 구현·리뷰·수정·전체 빌드와 커밋을 마쳤다. 다음은 설계서 7.1~7.3을 기준으로 `:feature:learn`의 제스처·Reducer·주입 스코프 ViewModel을 TDD로 구현한다. GES-01~15, 저장×비행 완료 배리어 4조합, 답 띠 4초·토큰 무효화·Undo·실패 복귀·백그라운드·코루틴 정리와 Reducer 분기 커버리지를 검증한다. 저장·평가 규칙은 기존 도메인 유스케이스를 재사용한다.
+Phase 4~8의 구현·리뷰·수정·전체 빌드와 커밋을 마쳤다. 다음은 설계서 7.4~7.5·부록 A와 HTML에 따라 실제 Compose 카드 더미·포인터 소비·애니메이션·키보드·하단 평가 버튼을 TDD로 연결한다. 드래그 값은 `graphicsLayer` 람다에서만 읽고 리컴포지션을 유발하지 않는다. UI-01~10·26·27·30, GES-15 자식 입력 소비, HTML 스냅샷을 검증하고 실기기 프레임 측정 여부는 정확히 기록한다.
+
+학습 상태의 저장·비행·복귀 콜백에는 시도 토큰이 있고, `saved`는 성공 결과에서 계산한다. `exitRequested` 이후 입력을 차단한다. `LearnViewModel`은 UI 디스패처 스코프를 주입하고 초기 로딩 중 MotionChanged를 보존한다. `verifyLearnCoverage`는 Reducer 분기 100%를 전체 빌드에서 강제하므로 상태 전이 변경 시 갱신된 분기까지 검증한다.
 
 홈은 실제 세션을 저장하고 `learn/{sessionId}` 자리표시 화면으로 이동한다. Phase 8~10에서 카드 조작을 완성한다. `ResumeSession`의 `availableCardIds`를 제공하면 철회 카드가 있는 세션의 재개를 도메인에서 거부한다.
 
