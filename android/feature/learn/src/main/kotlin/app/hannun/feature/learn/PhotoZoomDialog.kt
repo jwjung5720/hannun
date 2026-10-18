@@ -140,7 +140,7 @@ internal fun PhotoZoomDialog(
                         ) {
                             AsyncImage(
                                 imageModel(card.image),
-                                card.alt.ifBlank { stringResource(R.string.learn_zoom_photo, card.korean) },
+                                stringResource(R.string.learn_zoom_photo, card.korean),
                                 imageLoader,
                                 Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Fit,

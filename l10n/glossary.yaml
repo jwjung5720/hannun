@@ -1,0 +1,46 @@
+# 고정 용어. 스키마: 개념별 en/ja 필수, keys·forbidden_ja 선택. 스칼라 값만 사용한다.
+sign:
+  en: sign
+  ja: 看板
+  forbidden_ja: サイン
+card:
+  en: card
+  ja: カード
+again:
+  en: Again
+  ja: もう一度
+  keys: learn_again,result_again
+got_it:
+  en: Got it
+  ja: わかった
+  keys: learn_got_it,result_known
+review:
+  en: review
+  ja: 復習
+  forbidden_ja: (?<!プ)レビュー
+session:
+  en: session
+  ja: 学習
+  forbidden_ja: セッション
+practice:
+  en: practice
+  ja: 練習
+  forbidden_ja: プラクティス
+progress:
+  en: progress
+  ja: 学習記録
+  forbidden_ja: プログレス
+offline:
+  en: offline
+  ja: オフライン
+pronunciation:
+  en: pronunciation
+  ja: 発音
+report:
+  en: Report a problem
+  ja: 内容の誤りを報告
+  keys: report_title
+useful_phrase:
+  en: Use it out there
+  ja: 現地で使える一言
+  keys: learn_phrase_title

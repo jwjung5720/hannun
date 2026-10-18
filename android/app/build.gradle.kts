@@ -139,3 +139,5 @@ val verifyReleaseTools by tasks.registering {
     }
 }
 tasks.named("check") { dependsOn(verifyReleaseTools) }
+tasks.named("check") { dependsOn(":core:l10n:verifyLocalization") }
+tasks.matching { it.name == "assembleRelease" }.configureEach { dependsOn(":core:l10n:verifyLocalization") }

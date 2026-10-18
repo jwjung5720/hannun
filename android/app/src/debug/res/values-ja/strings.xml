@@ -11,6 +11,5 @@
     <string name="tools_preview_result">結果画面をプレビュー</string>
     <string name="tools_preview_intro">使い方をプレビュー</string>
     <string name="tools_close_preview">プレビューを閉じる</string>
-    <string name="tools_sample_korean">화장실</string>
     <string name="tools_sample_meaning">トイレ</string>
 </resources>

@@ -39,7 +39,7 @@
     <string name="learn_stop">音声を止める</string>
     <string name="learn_answer_accessibility">%1$s、%2$s</string>
     <string name="learn_audio_error">音声を再生できませんでした。もう一度お試しください。</string>
-    <string name="learn_phrase_title">街で使ってみよう</string>
+    <string name="learn_phrase_title">現地で使える一言</string>
     <string name="learn_phrase_close">閉じる</string>
     <!-- Japanese UI draft. Native review remains a Phase 15 gate. -->
     <!-- Toolbar accessibility labels. -->

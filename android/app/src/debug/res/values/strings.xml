@@ -11,6 +11,6 @@
     <string name="tools_preview_result">Preview result screen</string>
     <string name="tools_preview_intro">Preview introduction</string>
     <string name="tools_close_preview">Close preview</string>
-    <string name="tools_sample_korean">화장실</string>
+    <string name="tools_sample_korean" translatable="false">화장실</string>
     <string name="tools_sample_meaning">Restroom</string>
 </resources>

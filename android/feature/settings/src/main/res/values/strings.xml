@@ -4,8 +4,8 @@
     <string name="settings_back">Back</string>
     <string name="settings_learning">LEARNING</string>
     <string name="settings_language">Explanation language</string>
-    <string name="settings_language_en">English</string>
-    <string name="settings_language_ja">日本語</string>
+    <string name="settings_language_en" translatable="false">English</string>
+    <string name="settings_language_ja" translatable="false">日本語</string>
     <string name="settings_introduction">View introduction</string>
     <string name="settings_privacy">PRIVACY</string>
     <string name="settings_analytics">Usage analytics</string>
@@ -21,7 +21,7 @@
     <string name="settings_offline_detail">Included photos and pronunciation files work without a connection.</string>
     <string name="settings_help">HELP &amp; ABOUT</string>
     <string name="settings_contact">Contact support</string>
-    <string name="settings_app">Hannun</string>
+    <string name="settings_app" translatable="false">Hannun</string>
     <string name="settings_retry">Try again</string>
     <string name="settings_reset_title">Reset your progress?</string>
     <string name="settings_reset_body">Your ratings, review schedule and saved sessions will be removed. Settings and downloaded signs will stay.</string>

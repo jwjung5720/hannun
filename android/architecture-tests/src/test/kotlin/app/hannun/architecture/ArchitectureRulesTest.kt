@@ -142,29 +142,16 @@ class ArchitectureRulesTest {
     @Test
     fun `no test in the repository would be silently skipped by junit`() {
         val violations =
-            listOf(
-                "core/domain/src/test",
-                "core/testing/src",
-                "core/data/src/test",
-                "core/audio/src/test",
-                "core/designsystem/src/test",
-                "feature/onboarding/src/test",
-                "feature[redacted]test",
-                "feature/learn/src/test",
-                "app/src/test",
-                "architecture-tests/src/test/kotlin",
-            ).flatMap { ArchitectureRules.testsMustNotReturnValues(scope(it)) }
+            SourceRootDiscovery.tests(androidRoot).flatMap { ArchitectureRules.testsMustNotReturnValues(scope(it)) }
 
         violations.shouldBeEmpty()
     }
 
     @Test
     fun `app shell has no hardcoded user facing text`() {
-        ArchitectureRules.noHardcodedUiText(scope("app/src/main")).shouldBeEmpty()
-        ArchitectureRules.noHardcodedUiText(scope("core/designsystem/src/main")).shouldBeEmpty()
-        ArchitectureRules.noHardcodedUiText(scope("feature/onboarding/src/main")).shouldBeEmpty()
-        ArchitectureRules.noHardcodedUiText(scope("feature[redacted]main")).shouldBeEmpty()
-        ArchitectureRules.noHardcodedUiText(scope("feature/learn/src/main")).shouldBeEmpty()
+        val roots = SourceRootDiscovery.production(androidRoot)
+        roots.shouldNotBeEmpty()
+        roots.flatMap { ArchitectureRules.noHardcodedUiText(scope(it)) }.shouldBeEmpty()
     }
 
     @Test

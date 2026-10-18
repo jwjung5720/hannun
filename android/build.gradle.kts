@@ -5,3 +5,9 @@ tasks.register("verifyContent") {
     description = "Validate the bundled content pack. Also runs as part of :core:data:check."
     dependsOn(":core:data:verifyContent")
 }
+
+tasks.register("verifyLocalization") {
+    group = "verification"
+    description = "Validate English and Japanese source resources and localization policy."
+    dependsOn(":core:l10n:verifyLocalization")
+}

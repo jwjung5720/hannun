@@ -4,8 +4,6 @@
     <string name="settings_back">戻る</string>
     <string name="settings_learning">学習</string>
     <string name="settings_language">解説の言語</string>
-    <string name="settings_language_en">English</string>
-    <string name="settings_language_ja">日本語</string>
     <string name="settings_introduction">使い方を見る</string>
     <string name="settings_privacy">プライバシー</string>
     <string name="settings_analytics">利用状況の共有</string>
@@ -21,7 +19,6 @@
     <string name="settings_offline_detail">写真と発音音声は、インターネットに接続せず利用できます。</string>
     <string name="settings_help">ヘルプ・アプリ情報</string>
     <string name="settings_contact">お問い合わせ</string>
-    <string name="settings_app">Hannun</string>
     <string name="settings_retry">再試行</string>
     <string name="settings_reset_title">学習記録をリセットしますか？</string>
     <string name="settings_reset_body">評価・復習予定・保存中の学習を削除します。設定とダウンロードした看板は残ります。</string>
