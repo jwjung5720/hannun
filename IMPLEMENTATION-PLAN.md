@@ -838,6 +838,6 @@ PRD-SRS의 “준비부터 베타까지 6~8주”는 다국어(ja)·콘텐츠 �
 | 전체 검사→커밋 | 구조 규칙을 유지하도록 JDK 정규화를 도메인 보조 함수로 분리하고, 일본어 제목은 새 크기의 1.6 행간을 검사. 전체 build 성공(product-build.log) 후 `ff16e7b` |
 | 코드 리뷰→Red | 일본어 테마의 영어 대체 번역이 ja로 낭독되는 문제와 간판/예문 음성의 모호한 안내를 재현(product-review-red.log: 실제 en 대신 ja, 명시적 간판 재생 버튼 없음) |
 | 수정→전체 검사→커밋 | 의미/상황/참고/예문의 실제 로케일 SpanStyle, 영어 폴백 표시, Hear the sign으로 명확화. product-review-build.log 전체 성공 후 `2056651`. Android/JVM 561개+외부 팩 1개, 실패/건너뜀 0. 기존 Python 검증은 변경하지 않음 |
-| S20 | `adb install -r` Success, MainActivity 실행 확인. 화면 꺼짐/잠금 상태라 실제 화면 터치는 하지 않았으며 잠금 해제를 요청. Robolectric UI 흐름과 기기 E2E/성능 완료를 구분 |
+| S20 | `adb install -r` Success. 사용자 잠금 해제 후 실제 홈→사전→restroom 검색→화장실 상세→홈 복귀 확인. 사진/뜻/예문/행동 버튼을 캡처·검토했다(docs/field-guide-device-check.md). 전체 기기 E2E/성능 완료와 구분 |
 
 원본 10장은 검수 전 debug 초안이고 제품 발행은 0장이다. 새로운 사진/음성·검수·실사용 검증 없이 유료 출시 가능/구매 의향 검증 완료로 기록하지 않는다. 기존 보호된 HTML/Gemini 작업은 수정하거나 커밋하지 않았다.
