@@ -9,6 +9,7 @@
     <string name="library_close">看板の詳細を閉じる</string>
     <string name="library_phrase">こんなときに使えるひと言</string>
     <string name="library_play">看板の発音を聞く</string>
+    <string name="library_english_fallback">英語の訳を表示中</string>
     <string name="library_stop">音声を止める</string>
     <string name="library_copy">例文をコピー</string>
     <string name="library_copied">例文をコピーしました</string>

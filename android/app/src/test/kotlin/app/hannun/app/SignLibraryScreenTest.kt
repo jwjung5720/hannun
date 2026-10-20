@@ -2,6 +2,7 @@ package app.hannun.app
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -11,7 +12,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import app.hannun.core.data.content.AssetPackSource
@@ -84,7 +87,7 @@ class SignLibraryScreenTest {
             compose.onNodeWithText("Search signs").performTextInput("restroom")
             compose.onNodeWithText("화장실").performClick()
             compose.onNodeWithText("Where is the restroom?").assertIsDisplayed()
-            compose.onNodeWithText("Play pronunciation").performClick()
+            compose.onNodeWithText("Hear the sign").performClick()
             played shouldBe "restroom"
             compose.onNodeWithText("Copy useful phrase").performClick()
             copied shouldBe "화장실 어디예요?\nWhere is the restroom?"
@@ -111,6 +114,37 @@ class SignLibraryScreenTest {
             compose.onNodeWithText("Where is the restroom?").assertIsDisplayed()
             compose.onNodeWithContentDescription("Close sign details").performClick()
             compose.onNodeWithText("restroom").assertIsDisplayed()
+        }
+
+    @Test
+    fun `English fallback keeps its spoken locale and is labeled in a Japanese theme`(): Unit =
+        runBlocking {
+            val app = ApplicationProvider.getApplicationContext<android.content.Context>()
+            val source = AssetPackSource(app.assets)
+            val loader = PackLoader(source, PackValidator(1, strictLocales = false), Dispatchers.IO)
+            val cards =
+                DebugDraftContentRepository(PackContentRepository(loader), loader, source) { "Draft: $it" }
+                    .cards(AppLanguage.EN)
+                    .take(1)
+                    .map { it.copy(content = it.content.copy(fellBack = true)) }
+            compose.setContent {
+                HannunTheme(japanese = true) {
+                    SignLibraryScreen(LibraryState(cards, loading = false), {}, {}, {}, {}, {}, AudioState(), AppContainer(app).images)
+                }
+            }
+            compose.onNodeWithTag("library-grid").performScrollToNode(hasText("Draft: Restroom"))
+            val layouts = mutableListOf<TextLayoutResult>()
+            compose
+                .onNodeWithText("Draft: Restroom", useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            val input = layouts.single().layoutInput
+            val locale =
+                input.text.spanStyles
+                    .firstOrNull { it.item.localeList != null }
+                    ?.item
+                    ?.localeList ?: input.style.localeList
+            locale?.get(0)?.language shouldBe "en"
+            compose.onNodeWithText("English translation", useUnmergedTree = true).assertIsDisplayed()
         }
 
     @Test

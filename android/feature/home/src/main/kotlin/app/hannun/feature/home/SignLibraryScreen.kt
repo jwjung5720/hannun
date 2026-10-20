@@ -213,10 +213,16 @@ fun SignLibraryScreen(
                                     )
                                     KoreanText(card.card.koreanText)
                                     Text(
-                                        card.content.translation.meaning,
+                                        localizedText(card.content.translation.meaning, card.content.language),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = colors.muted,
                                     )
+                                    if (card.content.fellBack) {
+                                        Text(
+                                            stringResource(R.string.library_english_fallback),
+                                            style = MaterialTheme.typography.labelSmall,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -250,19 +256,20 @@ fun SignLibraryScreen(
                         ?.let { Text(it, color = colors.muted) }
                 }
                 Text(
-                    selected.content.translation.meaning,
+                    localizedText(selected.content.translation.meaning, selected.content.language),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(vertical = 8.dp),
                 )
-                Text(selected.content.translation.context, color = colors.muted)
+                if (selected.content.fellBack) Text(stringResource(R.string.library_english_fallback), color = colors.brandInk)
+                Text(localizedText(selected.content.translation.context, selected.content.language), color = colors.muted)
                 selected.content.translation.note
-                    ?.let { Text(it, Modifier.padding(top = 8.dp), color = colors.muted) }
+                    ?.let { Text(localizedText(it, selected.content.language), Modifier.padding(top = 8.dp), color = colors.muted) }
                 Spacer(Modifier.height(20.dp))
                 Surface(color = colors.secondarySoft, shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.library_phrase), style = MaterialTheme.typography.labelLarge, color = colors.secondary)
                         KoreanText(selected.content.translation.phraseKorean)
-                        Text(selected.content.translation.phraseText, color = colors.onSurface)
+                        Text(localizedText(selected.content.translation.phraseText, selected.content.language), color = colors.onSurface)
                     }
                 }
                 Spacer(Modifier.height(16.dp))
@@ -287,6 +294,11 @@ fun SignLibraryScreen(
         }
     }
 }
+
+private fun localizedText(
+    text: String,
+    language: AppLanguage,
+): AnnotatedString = AnnotatedString(text, SpanStyle(localeList = LocaleList(language.tag)))
 
 @Composable
 private fun SignPhoto(

@@ -8,7 +8,8 @@
     <string name="library_back">Back to learning</string>
     <string name="library_close">Close sign details</string>
     <string name="library_phrase">SOMETHING YOU CAN SAY</string>
-    <string name="library_play">Play pronunciation</string>
+    <string name="library_play">Hear the sign</string>
+    <string name="library_english_fallback">English translation</string>
     <string name="library_stop">Stop audio</string>
     <string name="library_copy">Copy useful phrase</string>
     <string name="library_copied">Phrase copied</string>
