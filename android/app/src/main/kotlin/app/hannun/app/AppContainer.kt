@@ -55,6 +55,7 @@ class AppContainer(
     private val audioFactory: (() -> AudioPlayer)? = null,
     val supportEmail: String? = null,
     private val contentUpdateEndpoint: String? = null,
+    private val contentDecorator: (ContentRepository) -> ContentRepository = { it },
 ) {
     val currentTime: CurrentTime = CurrentTime(clock)
     val reportActions: ReportActions by lazy { AndroidReportActions(requireNotNull(context)) }
@@ -110,7 +111,11 @@ class AppContainer(
     val contentWorkerFactory by lazy { ContentUpdateWorkerFactory(contentUpdater, ::prepareContent) }
     val content: ContentRepository by lazy {
         val repository =
-            InstalledContentRepository(packs) { _, language -> logger.warn("ContentRepository") { "l10n_fallback locale=${language.tag}" } }
+            contentDecorator(
+                InstalledContentRepository(
+                    packs,
+                ) { _, language -> logger.warn("ContentRepository") { "l10n_fallback locale=${language.tag}" } },
+            )
         object : ContentRepository {
             override suspend fun version(): String {
                 prepareContent()

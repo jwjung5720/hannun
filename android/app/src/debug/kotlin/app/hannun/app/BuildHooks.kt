@@ -7,8 +7,24 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import app.hannun.core.data.content.AssetPackSource
+import app.hannun.core.data.content.PackLoader
+import app.hannun.core.data.content.PackValidator
 
-internal fun createAppContainer(context: Context): AppContainer = AppContainer(context, clock = DebugTools.clock)
+internal fun createAppContainer(context: Context): AppContainer {
+    val source = AssetPackSource(context.assets)
+    return AppContainer(
+        context,
+        clock = DebugTools.clock,
+        contentDecorator = { production ->
+            DebugDraftContentRepository(
+                production,
+                PackLoader(source, PackValidator(BuildConfig.VERSION_CODE, strictLocales = false), DefaultAppDispatchers().io),
+                source,
+            ) { context.getString(R.string.tools_draft_meaning, it) }
+        },
+    )
+}
 
 @Composable
 internal fun currentInkTheme(): Boolean {

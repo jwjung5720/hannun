@@ -1,4 +1,5 @@
 <resources>
+    <string name="tools_draft_meaning">［未校閲］%1$s</string>
     <!-- デバッグ専用。正式版には含めない。 -->
     <string name="tools_title">開発用ツール</string>
     <string name="tools_detail">テスト用の一時設定です。プレビューでは学習記録を変更しません。</string>

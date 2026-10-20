@@ -1,4 +1,5 @@
 <resources>
+    <string name="tools_draft_meaning">[Draft] %1$s</string>
     <!-- Debug-only tools. These resources and screens must never enter a release artifact. -->
     <string name="tools_title">Development tools</string>
     <string name="tools_detail">Temporary controls for testing. Previews do not change learning progress.</string>

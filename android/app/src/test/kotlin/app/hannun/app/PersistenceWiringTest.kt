@@ -28,6 +28,7 @@ class PersistenceWiringTest {
                 .first()
                 .appLanguage shouldBe "ja"
             container.content.version() shouldBe "base-1"
-            container.content.cards(AppLanguage.EN) shouldBe emptyList()
+            container.content.cards(AppLanguage.EN).size shouldBe 10
+            AppContainer(app).content.cards(AppLanguage.EN) shouldBe emptyList()
         }
 }
