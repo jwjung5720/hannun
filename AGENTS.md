@@ -36,7 +36,7 @@
 충돌하면 위가 이긴다.
 1. **HTML 프로토타입의 동작** — `design/index.html`(단독본 `HANNUN.html`). 사용자가 "CP-002 HTML"이라 부르는 것이 이것.
 2. [PRD-SRS.md](PRD-SRS.md) (v1.0, Android 기준)
-3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~31).
+3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~32).
 4. [SCREEN-SPEC.md](SCREEN-SPEC.md), [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md)
 
 ## 3. 저장소 구조
@@ -101,6 +101,8 @@ cd android
 9. Compose/Robolectric에서 화면 제목만 보고 즉시 `runBlocking`으로 DB를 읽으면 진행 중인 메인 코루틴이 저장소 잠금을 놓지 못해 교착될 수 있다. 데이터 로딩이 끝난 행동·상태를 기다리거나 비동기 결과의 완료 플래그를 `waitUntil`로 확인한다. 전환 중에는 이전 화면도 남으므로 행동 레이블뿐 아니라 클릭 가능·활성 상태까지 선택한다.
 
 ## 7. 현재 인수인계: Phase 20 준비까지 진행, 실제 출시 게이트 대기
+
+2026-10-20 후속: S20 Ultra(SM-G988N)가 연결되어 debug 앱을 설치했다. 사용자 요청으로 기본 팩 10장을 debug 전용 학습 어댑터에 연결했다(`cf3375a`, ADR-32). en/ja 의미에 검수 전 표시가 있고 사진·음성·일반 학습/복습을 사용한다. 원본 DRAFT·발행 카탈로그 0장은 그대로이며 release/benchmark에는 이 어댑터가 없다. 실제 기기 출시 검증 게이트는 여전히 별도다. Phase 20의 아래 기기 미연결 기록은 당시 상태다.
 
 Phase 4~20의 가능한 기술 구현·자동 검증·커밋→리뷰→수정→커밋과 문서를 정리했다. 실제 20장 발행·기기 성능·출시 DoD 충족으로 표시하지 않는다. `python tools/release/check_release.py --output release/report.json`은 현재 14개 중 3개 통과·11개 보류다. 실제 기기는 연결되지 않았으며 콘텐츠 100장/범주별 15장·원어민/권리 검수·기기/성능/사용성/파일럿·문의/배포 주소·소유자 서명/Play가 필요하다.
 
