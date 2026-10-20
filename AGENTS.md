@@ -28,7 +28,7 @@
 | 19 | 콘텐츠 파이프라인·20장 초안 | ✅ 도구·범주·초안 검증(실제 20장 자산·발행/검수 게이트 대기) |
 | 20 | 출시 준비·회귀 | 준비 자동화·회귀·리뷰 완료, 실제 출시 보류(게이트 3/14) |
 
-- 최신 구현 커밋: `6b235e6` (브랜치 `design/fullscreen-immersive-ui`). **Android/JVM 552개 + 외부 팩 검증 1개 + Python 19개, 총 572개 실패·건너뜀 0**, LearnReducer 실제 분기 184/184(전체 build에서 100% 강제). Phase 4~20 기록은 IMPLEMENTATION-PLAN.md, 산출물·출시 보류 근거는 release/README.md·report.json·build-info.json 참조. 실제 콘텐츠·원어민 검수·배포 주소·실기기·성능·서명/Play 게이트는 미완료다. 실제 출시 기준은 PRD의 검수 100장·범주별 15장이다.
+- 최신 구현 커밋: `2056651` (브랜치 `design/fullscreen-immersive-ui`). 2026-10-20 전체 build에서 **Android/JVM 561개 + 외부 팩 검증 1개 실패·건너뜀 0**. 기존 Python 19개를 합친 검사 수는 581개다. LearnReducer 실제 분기 184/184(전체 build에서 100% 강제). 홈 재설계·오프라인 간판 사전·오픈소스 적용은 docs/open-source-ui.md, 실행 결과는 IMPLEMENTATION-PLAN.md 참조. release/report.json·build-info.json은 Phase 20 당시의 기록이며 최신 APK의 해시가 아니다. 실제 검수·성능·서명/Play 게이트와 PRD의 검수 100장·범주별 15장 기준은 남아 있다.
 - 세부 계획: [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) (Phase별 Red 테스트·작업·완료 조건, Phase 1~3 실행 결과 포함).
 
 ## 2. 기준 문서와 우선순위
@@ -36,7 +36,7 @@
 충돌하면 위가 이긴다.
 1. **HTML 프로토타입의 동작** — `design/index.html`(단독본 `HANNUN.html`). 사용자가 "CP-002 HTML"이라 부르는 것이 이것.
 2. [PRD-SRS.md](PRD-SRS.md) (v1.0, Android 기준)
-3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~32).
+3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~33). 사용자 요청 홈 개편·사전은 ADR-33과 PRD 18장/F-45~46이 이전 홈 HTML 위치 기준보다 우선한다.
 4. [SCREEN-SPEC.md](SCREEN-SPEC.md), [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md)
 
 ## 3. 저장소 구조
@@ -103,6 +103,8 @@ cd android
 ## 7. 현재 인수인계: Phase 20 준비까지 진행, 실제 출시 게이트 대기
 
 2026-10-20 후속: S20 Ultra(SM-G988N)가 연결되어 debug 앱을 설치했다. 사용자 요청으로 기본 팩 10장을 debug 전용 학습 어댑터에 연결했다(`cf3375a`, ADR-32). en/ja 의미에 검수 전 표시가 있고 사진·음성·일반 학습/복습을 사용한다. 원본 DRAFT·발행 카탈로그 0장은 그대로이며 release/benchmark에는 이 어댑터가 없다. 실제 기기 출시 검증 게이트는 여전히 별도다. Phase 20의 아래 기기 미연결 기록은 당시 상태다.
+
+이어진 제품 개선 요청으로 홈 찾기/학습·하단 탐색과 `library` 사전을 추가했다(`ff16e7b`→리뷰 수정 `2056651`, ADR-33). 같은 콘텐츠 카탈로그를 읽는 한국어/번역/읽기/예문 검색·범주 필터·사진 상세·간판 발음·예문 복사이며 세션/진도를 변경하지 않는다. 검색/선택 ID는 저장 복원하고 실제 번역 로케일과 영어 폴백 표시를 유지한다. Lucide 아이콘 8개의 원본 revision/체크섬/라이선스를 보존한다. 홈 PNG 12장만 명시적으로 갱신했다. 전체 build 후 S20에 `adb install -r` 성공. 확인 당시 화면이 잠겨 실제 터치/화면 캡처는 수행하지 않았으며 전체 기기 검증 완료로 표시하지 않는다.
 
 Phase 4~20의 가능한 기술 구현·자동 검증·커밋→리뷰→수정→커밋과 문서를 정리했다. 실제 20장 발행·기기 성능·출시 DoD 충족으로 표시하지 않는다. `python tools/release/check_release.py --output release/report.json`은 현재 14개 중 3개 통과·11개 보류다. 실제 기기는 연결되지 않았으며 콘텐츠 100장/범주별 15장·원어민/권리 검수·기기/성능/사용성/파일럿·문의/배포 주소·소유자 서명/Play가 필요하다.
 

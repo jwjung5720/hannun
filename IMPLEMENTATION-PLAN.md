@@ -825,3 +825,19 @@ PRD-SRS의 “준비부터 베타까지 6~8주”는 다국어(ja)·콘텐츠 �
 | Q10 | 카드 탭 동작 | HTML과 동일(흔들림+토스트) | 사용성 테스트 후 변경 시 P9 소규모 수정 |
 
 > F-34의 “발음 음성 선택”은 HTML(작업 폴더의 미커밋 변경)에 있으나 최종 채택이 확정되지 않았다. 확정 전에는 구현하지 않고, 확정되면 위 표대로 P13에 편입한다.
+
+## 12. 후속 제품 개선 — 홈·오프라인 간판 사전 (2026-10-20)
+
+사용자 요청: 현재 앱의 구매 가치가 부족하므로 Codex 스킬·GitHub 오픈소스로 디자인/기능을 개선한다. design-critique·design-system을 적용하고 Now in Android/AnkiDroid의 탐색 구성을 검토했다. Lucide 아이콘 8개는 공식 저장소에서 Git blob 체크섬 대조 후 Android 벡터로 도입하고 라이선스를 APK에 넣었다. 출처와 개선 근거는 docs/open-source-ui.md에 기록했다.
+
+| 단계 | 실제 결과 |
+|---|---|
+| Red | SearchSignsTest 미구현 오류(product-search-red.log), SignLibraryScreenTest 미구현 오류(product-library-red.log)를 실제 확인 |
+| Green | 도메인 오프라인 검색(한국어/번역/상황/예문/읽기, NFKC, 모든 단어+범주), 사진 그리드·상세·예문 복사·간판 발음·오류/재시도·검색/선택 복원. 세션/진도는 변경하지 않음 |
+| 시각 변경 | 민트색 Find a sign, 작은 평면 사진 표지, Learn/Explore 탐색과 Lucide 획 통일. 홈 12 PNG만 명시적 갱신. 영어·일본어·확대·가상 로케일 실제 이미지를 확인. ADR-33으로 예전 홈 HTML 좌표/픽셀 일치 기준만 대체 |
+| 전체 검사→커밋 | 구조 규칙을 유지하도록 JDK 정규화를 도메인 보조 함수로 분리하고, 일본어 제목은 새 크기의 1.6 행간을 검사. 전체 build 성공(product-build.log) 후 `ff16e7b` |
+| 코드 리뷰→Red | 일본어 테마의 영어 대체 번역이 ja로 낭독되는 문제와 간판/예문 음성의 모호한 안내를 재현(product-review-red.log: 실제 en 대신 ja, 명시적 간판 재생 버튼 없음) |
+| 수정→전체 검사→커밋 | 의미/상황/참고/예문의 실제 로케일 SpanStyle, 영어 폴백 표시, Hear the sign으로 명확화. product-review-build.log 전체 성공 후 `2056651`. Android/JVM 561개+외부 팩 1개, 실패/건너뜀 0. 기존 Python 검증은 변경하지 않음 |
+| S20 | `adb install -r` Success, MainActivity 실행 확인. 화면 꺼짐/잠금 상태라 실제 화면 터치는 하지 않았으며 잠금 해제를 요청. Robolectric UI 흐름과 기기 E2E/성능 완료를 구분 |
+
+원본 10장은 검수 전 debug 초안이고 제품 발행은 0장이다. 새로운 사진/음성·검수·실사용 검증 없이 유료 출시 가능/구매 의향 검증 완료로 기록하지 않는다. 기존 보호된 HTML/Gemini 작업은 수정하거나 커밋하지 않았다.
