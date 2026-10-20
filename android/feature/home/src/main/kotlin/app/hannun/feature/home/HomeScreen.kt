@@ -24,6 +24,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,7 +54,9 @@ import androidx.compose.ui.unit.sp
 import app.hannun.core.designsystem.HannunArrow
 import app.hannun.core.designsystem.HannunButton
 import app.hannun.core.designsystem.HannunChip
+import app.hannun.core.designsystem.HannunIcon
 import app.hannun.core.designsystem.HannunSpacing
+import app.hannun.core.designsystem.HannunSymbol
 import app.hannun.core.designsystem.HannunTextButton
 import app.hannun.core.designsystem.HannunWordmark
 import app.hannun.core.designsystem.LocalHannunPalette
@@ -66,6 +70,7 @@ fun HomeScreen(
     state: HomeState,
     onIntent: (HomeIntent) -> Unit,
     onSettings: () -> Unit,
+    onExplore: () -> Unit = {},
 ) {
     val colors = LocalHannunPalette.current
     val enabled = !state.busy && !state.navigating
@@ -83,7 +88,7 @@ fun HomeScreen(
                     Modifier.size(HannunSpacing.Touch).semantics { contentDescription = settingsLabel },
                     enabled = enabled,
                 ) {
-                    HomeIcon(HomeSymbol.SETTINGS)
+                    HannunIcon(HannunSymbol.SETTINGS)
                 }
             }
             Column(
@@ -119,6 +124,30 @@ fun HomeScreen(
                     }
                 } else {
                     Greeting()
+                    Surface(
+                        onClick = onExplore,
+                        shape = RoundedCornerShape(20.dp),
+                        color = colors.secondarySoft,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp),
+                        enabled = enabled,
+                    ) {
+                        Row(
+                            Modifier.padding(18.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            HannunIcon(HannunSymbol.SEARCH)
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.home_explore), style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    stringResource(R.string.home_explore_detail),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.muted,
+                                )
+                            }
+                            HannunIcon(HannunSymbol.OPEN)
+                        }
+                    }
                     summary.resume?.let { view ->
                         Surface(color = colors.primarySoft, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, colors.border)) {
                             Column(Modifier.padding(16.dp)) {
@@ -182,6 +211,21 @@ fun HomeScreen(
                     }
                 }
             }
+            NavigationBar(containerColor = colors.surface) {
+                NavigationBarItem(
+                    selected = true,
+                    onClick = {},
+                    icon = { HannunIcon(HannunSymbol.LEARN) },
+                    label = { Text(stringResource(R.string.home_learn_tab)) },
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onExplore,
+                    enabled = enabled,
+                    icon = { HannunIcon(HannunSymbol.EXPLORE) },
+                    label = { Text(stringResource(R.string.home_explore_tab)) },
+                )
+            }
         }
     }
     if (state.pendingMode != null) {
@@ -222,7 +266,7 @@ private fun Greeting() {
         MaterialTheme.typography.bodyMedium.localeList
             ?.get(0)
             ?.language == "ja"
-    Column(Modifier.padding(top = 8.dp, bottom = 24.dp)) {
+    Column(Modifier.padding(top = 4.dp, bottom = 16.dp)) {
         Text(
             stringResource(R.string.home_overline),
             color = colors.muted,
@@ -231,7 +275,7 @@ private fun Greeting() {
         Text(
             stringResource(R.string.home_title),
             Modifier.padding(vertical = 10.dp).semantics { heading() },
-            style = MaterialTheme.typography.displaySmall.copy(fontSize = 38.sp, lineHeight = if (japanese) 60.8.sp else 41.8.sp),
+            style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp, lineHeight = if (japanese) 51.2.sp else 38.sp),
         )
         Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyMedium, color = colors.muted)
     }
@@ -245,9 +289,9 @@ private fun Cover(
     onIntent: (HomeIntent) -> Unit,
 ) {
     val colors = LocalHannunPalette.current
-    Surface(shape = RoundedCornerShape(24.dp), color = colors.surface, border = BorderStroke(1.dp, colors.border), shadowElevation = 4.dp) {
+    Surface(shape = RoundedCornerShape(24.dp), color = colors.surface, border = BorderStroke(1.dp, colors.border)) {
         Column {
-            Box(Modifier.fillMaxWidth().height(170.dp)) {
+            Box(Modifier.fillMaxWidth().height(128.dp)) {
                 Image(
                     painterResource(R.drawable.home_cover),
                     stringResource(R.string.home_photo_alt),
@@ -298,7 +342,7 @@ private fun Cover(
                         stringResource(if (summary.todayCount > 0) R.string.home_cover_start else R.string.home_cover_practice),
                         Modifier.padding(top = 10.dp, bottom = 16.dp),
                         style =
-                            MaterialTheme.typography.headlineSmall.copy(
+                            MaterialTheme.typography.titleLarge.copy(
                                 lineHeight =
                                     if (MaterialTheme.typography.bodyMedium.localeList
                                             ?.get(0)
@@ -403,7 +447,7 @@ private fun Progress(summary: HomeSummary) {
 }
 
 @Composable
-private fun categoryLabel(filter: CategoryFilter): String =
+internal fun categoryLabel(filter: CategoryFilter): String =
     stringResource(
         when (filter) {
             CategoryFilter.All -> R.string.home_all

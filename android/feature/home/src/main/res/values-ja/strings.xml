@@ -1,4 +1,28 @@
 <resources>
+    <string name="library_title">旅の看板ガイド</string>
+    <string name="library_headline">少し読めると、\n旅がもっと自由に。</string>
+    <string name="library_subtitle">看板の意味も、次の行動も。オフラインで確認できます。</string>
+    <string name="library_search">看板を検索</string>
+    <string name="library_clear">検索をクリア</string>
+    <string name="library_all">すべて</string>
+    <string name="library_back">学習に戻る</string>
+    <string name="library_close">看板の詳細を閉じる</string>
+    <string name="library_phrase">こんなときに使えるひと言</string>
+    <string name="library_play">看板の発音を聞く</string>
+    <string name="library_stop">音声を止める</string>
+    <string name="library_copy">例文をコピー</string>
+    <string name="library_copied">例文をコピーしました</string>
+    <string name="library_copy_error">コピーできませんでした。もう一度お試しください。</string>
+    <string name="library_audio_error">音声を再生できませんでした。もう一度お試しください。</string>
+    <string name="library_empty">看板が追加されると、ここに表示されます。</string>
+    <string name="library_no_results">別の言葉で探してみましょう。</string>
+    <string name="library_search_hint">韓国語や日本語で検索するか、別のカテゴリを選んでください。</string>
+    <string name="library_reset">すべての看板を表示</string>
+    <plurals name="library_count"><item quantity="other">%1$d件・オフラインで使えます</item></plurals>
+    <string name="home_explore">看板を探す</string>
+    <string name="home_explore_detail">旅先で頼れる、ポケット看板ガイド</string>
+    <string name="home_learn_tab">学習</string>
+    <string name="home_explore_tab">看板ガイド</string>
     <!-- Japanese draft UI copy. Native review is a Phase 15 release gate. -->
     <!-- Short home overline. -->
     <string name="home_overline">韓国の街歩きガイド</string>

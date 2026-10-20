@@ -28,6 +28,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)
+    implementation(libs.coil.compose)
     implementation(libs.androidx.lifecycle.viewmodel)
     testImplementation(project(":core:testing"))
     testRuntimeOnly(libs.junit.platform.launcher)

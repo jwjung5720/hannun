@@ -64,6 +64,8 @@ import app.hannun.core.domain.usecase.reportAnalytics
 import app.hannun.feature.home.HomeIntent
 import app.hannun.feature.home.HomeScreen
 import app.hannun.feature.home.HomeViewModel
+import app.hannun.feature.home.LibraryState
+import app.hannun.feature.home.SignLibraryScreen
 import app.hannun.feature.learn.LearnEffect
 import app.hannun.feature.learn.LearnIntent
 import app.hannun.feature.learn.LearnScreen
@@ -78,6 +80,7 @@ import app.hannun.feature.settings.ContactDialog
 import app.hannun.feature.settings.PrivacyScreen
 import app.hannun.feature.settings.SettingsScreen
 import app.hannun.feature.settings.SettingsViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
@@ -158,6 +161,11 @@ private fun AppNavigation(
             }
             composable("settings") {
                 SettingsRoute(container, nav)
+            }
+            composable("library") {
+                LibraryRoute(container, { nav.popBackStack() }) { message ->
+                    scope.launch { snackbar.showSnackbar(message) }
+                }
             }
             composable("learn/{sessionId}") { entry ->
                 LearningRoute(container, nav, SessionId(requireNotNull(entry.arguments?.getString("sessionId")))) { message ->
@@ -441,7 +449,59 @@ private fun HomeRoute(
     LaunchedEffect(model, nav) {
         model.effects.collect { effect -> nav.navigate("learn/${Uri.encode(effect.sessionId.value)}") { launchSingleTop = true } }
     }
-    HomeScreen(state, model::accept, { nav.navigate("settings") })
+    HomeScreen(state, model::accept, { nav.navigate("settings") }, { nav.navigate("library") { launchSingleTop = true } })
+}
+
+@Composable
+private fun LibraryRoute(
+    container: AppContainer,
+    onBack: () -> Unit,
+    onMessage: (String) -> Unit,
+) {
+    val language = LocalConfiguration.current.resolveAppLanguage()
+    var reload by rememberSaveable { mutableStateOf(0) }
+    val settings by container.settings.values.collectAsStateWithLifecycle(
+        initialValue =
+            app.hannun.core.domain.model
+                .AppSettings(),
+    )
+    val state by produceState(LibraryState(), container, language, reload) {
+        value = LibraryState()
+        value =
+            try {
+                LibraryState(cards = container.content.catalog(language).cards, loading = false)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                LibraryState(loading = false, error = true)
+            }
+    }
+    val player = remember(container) { container.createAudioPlayer() }
+    val audio by player.state.collectAsStateWithLifecycle()
+    DisposableEffect(player) { onDispose { player.close() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { player.stop() }
+    LaunchedEffect(language) { player.stop() }
+    LaunchedEffect(container) {
+        container.contentUpdater.state.collect {
+            if (it is app.hannun.core.domain.model.ContentUpdateState.Updated) {
+                player.stop()
+                reload++
+            }
+        }
+    }
+    val copied = stringResource(app.hannun.feature.home.R.string.library_copied)
+    val copyError = stringResource(app.hannun.feature.home.R.string.library_copy_error)
+    SignLibraryScreen(
+        state.copy(showJapaneseReading = settings.showJapaneseReading),
+        { reload++ },
+        onBack,
+        { player.play(AudioClip(it.card.id, it.card.audio)) },
+        player::stop,
+        { onMessage(if (container.reportActions.copyDetails(it)) copied else copyError) },
+        audio,
+        container.images,
+        container::imageModel,
+    )
 }
 
 @Composable

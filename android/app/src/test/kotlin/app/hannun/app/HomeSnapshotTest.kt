@@ -7,10 +7,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.core.view.WindowCompat
@@ -22,7 +21,6 @@ import app.hannun.core.testing.aSession
 import app.hannun.feature.home.HomeScreen
 import app.hannun.feature.home.HomeState
 import io.kotest.matchers.shouldBe
-import org.json.JSONObject
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -84,23 +82,10 @@ class HomeSnapshotTest {
                 }
             check(changed.toDouble() / pixels.size <= 0.01) { "Native home snapshot differs: $output" }
             if (scene == 0) {
-                val htmlRoot = File(requireNotNull(System.getProperty("hannun.htmlReference")))
-                val html = requireNotNull(BitmapFactory.decodeFile(File(htmlRoot, "home.png").path))
-                html.getPixels(reference, 0, actual.width, 0, 0, actual.width, actual.height)
-                val error =
-                    pixels.indices
-                        .sumOf { p ->
-                            listOf(0, 8, 16).sumOf { s ->
-                                abs((pixels[p] shr s and 255) - (reference[p] shr s and 255)).toLong()
-                            }
-                        }.toDouble() /
-                        (pixels.size * 3.0 * 255.0)
-                check(error <= 0.05) { "Home HTML mean RGB error exceeds 5%: $error" }
-                val metrics = JSONObject(File(htmlRoot, "metrics-home.json").readText()).getJSONArray("screens").getJSONObject(0)
-                val photo = compose.onNodeWithContentDescription("A Korean station exit sign").getUnclippedBoundsInRoot()
-                val button = compose.onNodeWithText("Start learning").getUnclippedBoundsInRoot()
-                check(abs(photo.top.value - metrics.getJSONObject("photo").getDouble("y")) <= 8.0) { "Home photo top=$photo" }
-                check(abs(button.top.value - metrics.getJSONObject("button").getDouble("y")) <= 8.0) { "Home button top=$button" }
+                // ADR-33: user-authorized home redesign supersedes the original HTML geometry.
+                compose.onNodeWithText("Find a sign").assertIsDisplayed()
+                compose.onNodeWithText("Start learning").assertIsDisplayed()
+                compose.onNodeWithText("Explore").assertIsDisplayed()
             }
         }
     }

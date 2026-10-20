@@ -108,9 +108,8 @@ class JapaneseLearningTest {
         compose
             .onNodeWithText(context.getString(app.hannun.feature.home.R.string.home_title), useUnmergedTree = true)
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        layouts
-            .single()
-            .layoutInput.style.lineHeight shouldBe 60.8.sp
+        val headingStyle = layouts.single().layoutInput.style
+        headingStyle.lineHeight shouldBe (headingStyle.fontSize.value * 1.6f).sp
         val overline = mutableListOf<TextLayoutResult>()
         compose
             .onNodeWithText(context.getString(app.hannun.feature.home.R.string.home_overline), useUnmergedTree = true)
