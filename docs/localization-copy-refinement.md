@@ -23,7 +23,10 @@ S26 Ultra의 Continue 이후 흐름을 양 언어로 캡처한 뒤, 사용자가
 ## 검증
 
 - Red: `LearnReportTest`와 `LearnScreenTest` 27개 중 2개 실패를 실제 확인했다(`android/copy-red.log`). 복사 전용 제목과 예문 전용 Close가 기존 화면에 없었다.
-- Green·전체 빌드·명시적 PNG 갱신 및 육안 확인 결과는 `IMPLEMENTATION-PLAN.md`의 후속 문구 개선 실행 결과에 기록한다.
+- Green: 집중 UI 회귀와 verifyLocalization·verifyContent 통과. 번역 정책 오류·길이 경고 0개다.
+- 시각: 네이티브 PNG 22장을 명시적으로 갱신하고 영어·일본어·100/130/200% 글꼴·가상 언어를 확인했다. 정상 전체 build는 기준 이미지를 갱신하지 않는다.
+- 전체 `build --max-workers=2` 성공(7분 10초, copy-build.log). Android/JVM 566개 실패·오류·건너뜀 0개, LearnReducer 분기 184/184다. 이전 외부 팩 검사 결과는 이번 재실행으로 계산하지 않았다.
+- 커밋 `56266d6` 후 코드 리뷰에서 추가 수정할 명백한 버그는 발견하지 않았다. 주소 유무별 제목과 메일/복사 행동, 좌우 평가 의미, 초안 상태, 원본/번들 및 커밋된 Git blob의 LF·해시를 확인했다. 세부 실행 결과는 `IMPLEMENTATION-PLAN.md` 14장에 기록했다.
 - 실기기: 수정 작업 중 ADB 연결 기기는 0대였다. 이전 실기기 캡처는 수정 전 증거이며 새 APK 설치·실기기 검증으로 기록하지 않는다.
 
 이번 개선은 언어와 표시 문구에 대한 에이전트 검토다. 영어·일본어 원어민 검수와 콘텐츠 발행·출시 게이트는 여전히 별도다.
