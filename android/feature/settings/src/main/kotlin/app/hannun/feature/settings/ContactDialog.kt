@@ -42,7 +42,11 @@ fun ContactDialog(
             recipient?.let { stringResource(R.string.contact_address_line, it) },
         ).joinToString("\n")
     var status by remember { mutableStateOf<Int?>(null) }
-    AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(R.string.settings_contact)) }, text = {
+    AlertDialog(onDismissRequest = onClose, title = {
+        app.hannun.core.designsystem
+            .HannunImmersiveDialog()
+        Text(stringResource(R.string.settings_contact))
+    }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(if (recipient == null) R.string.contact_no_address else R.string.contact_email_hint))
             SelectionContainer { Text(body) }

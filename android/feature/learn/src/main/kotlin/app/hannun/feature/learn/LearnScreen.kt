@@ -467,7 +467,11 @@ fun LearnScreen(
     phrase?.takeIf { it.fellBack || it.contentLanguage == uiLanguage }?.let { card ->
         AlertDialog(
             onDismissRequest = { phrase = null },
-            title = { Text(stringResource(R.string.learn_phrase_title)) },
+            title = {
+                app.hannun.core.designsystem
+                    .HannunImmersiveDialog()
+                Text(stringResource(R.string.learn_phrase_title))
+            },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (card.fellBack) Text(stringResource(R.string.learn_english_fallback))
@@ -487,7 +491,11 @@ fun LearnScreen(
     if (leaveConfirmation) {
         AlertDialog(
             onDismissRequest = { leaveConfirmation = false },
-            title = { Text(stringResource(R.string.learn_leave_title)) },
+            title = {
+                app.hannun.core.designsystem
+                    .HannunImmersiveDialog()
+                Text(stringResource(R.string.learn_leave_title))
+            },
             text = { Text(stringResource(R.string.learn_leave_body)) },
             confirmButton = {
                 HannunTextButton(stringResource(R.string.learn_leave_confirm), {

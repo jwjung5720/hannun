@@ -213,7 +213,11 @@ fun SettingsScreen(
     if (state.confirmReset) {
         AlertDialog(
             onDismissRequest = { onIntent(SettingsIntent.CancelReset) },
-            title = { Text(stringResource(R.string.settings_reset_title)) },
+            title = {
+                app.hannun.core.designsystem
+                    .HannunImmersiveDialog()
+                Text(stringResource(R.string.settings_reset_title))
+            },
             text = { Text(stringResource(R.string.settings_reset_body)) },
             confirmButton = {
                 HannunTextButton(
@@ -227,7 +231,11 @@ fun SettingsScreen(
     if (state.chooseLanguage) {
         AlertDialog(
             onDismissRequest = { onIntent(SettingsIntent.CancelLanguage) },
-            title = { Text(stringResource(R.string.settings_language)) },
+            title = {
+                app.hannun.core.designsystem
+                    .HannunImmersiveDialog()
+                Text(stringResource(R.string.settings_language))
+            },
             text = {
                 Column {
                     AppLanguage.entries.forEach { choice ->

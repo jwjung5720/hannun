@@ -59,6 +59,7 @@ import app.hannun.core.designsystem.HannunButton
 import app.hannun.core.designsystem.HannunChip
 import app.hannun.core.designsystem.HannunDraftBadge
 import app.hannun.core.designsystem.HannunIcon
+import app.hannun.core.designsystem.HannunImmersiveDialog
 import app.hannun.core.designsystem.HannunKorean
 import app.hannun.core.designsystem.HannunSpacing
 import app.hannun.core.designsystem.HannunSymbol
@@ -257,6 +258,7 @@ fun SignLibraryScreen(
             containerColor = colors.background,
             dragHandle = null,
         ) {
+            HannunImmersiveDialog()
             Column(Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
                 Row(
                     Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp),

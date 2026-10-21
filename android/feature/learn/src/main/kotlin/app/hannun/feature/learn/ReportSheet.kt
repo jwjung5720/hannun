@@ -70,6 +70,8 @@ internal fun ReportSheet(
         containerColor = palette.surface,
         contentColor = palette.onSurface,
     ) {
+        app.hannun.core.designsystem
+            .HannunImmersiveDialog()
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

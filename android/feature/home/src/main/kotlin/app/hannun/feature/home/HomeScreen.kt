@@ -224,7 +224,11 @@ fun HomeScreen(
     if (state.pendingMode != null) {
         AlertDialog(
             onDismissRequest = { if (enabled) onIntent(HomeIntent.DismissConfirmation) },
-            title = { Text(stringResource(R.string.home_confirm_title)) },
+            title = {
+                app.hannun.core.designsystem
+                    .HannunImmersiveDialog()
+                Text(stringResource(R.string.home_confirm_title))
+            },
             text = { Text(stringResource(R.string.home_confirm_body), Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 Column(Modifier.fillMaxWidth()) {

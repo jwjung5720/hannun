@@ -257,7 +257,10 @@ fun HannunDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = {
+            HannunImmersiveDialog()
+            Text(title)
+        },
         text = { Text(message) },
         confirmButton = { HannunTextButton(confirm, onConfirm) },
         dismissButton = { HannunTextButton(cancel, onDismiss) },
@@ -274,6 +277,8 @@ fun HannunSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(topStart = HannunRadii.Sheet, topEnd = HannunRadii.Sheet),
-        content = content,
-    )
+    ) {
+        HannunImmersiveDialog()
+        content()
+    }
 }
