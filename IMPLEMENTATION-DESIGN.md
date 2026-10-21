@@ -648,14 +648,15 @@ object LocaleResolver {
 | `home_tagline` | Find your way. | 読めれば、迷わない。 |
 | `home_start` | Start learning | はじめる |
 | `learn_question_hint` | What does it mean? Swipe to check | どんな意味？スワイプで確認 |
-| `learn_chip_unsure` | Not sure | 自信なし |
-| `learn_chip_know` | I know it | わかる |
-| `learn_nudge_toast` | Swipe right if you know it, left if not — the meaning pops up either way. | 知っていたら右へ、自信がなければ左へ。どちらでも意味が出ます。 |
+| `learn_not_sure` | Again | もう一度 |
+| `learn_know` | Got it | わかった |
+| `learn_nudge` | Unsure? Swipe left for Again. Know it? Swipe right for Got it. The meaning appears either way. | 迷ったら左の「もう一度」、わかれば右の「わかった」へ。どちらでも意味が表示されます。 |
 | `rating_again` / `rating_got_it` | Again / Got it | もう一度 / わかった |
-| `result_title` | Ready for the next street. | 次の街角へ、準備OK。 |
+| `result_title` | Look out for these signs. | 学んだ看板を、街で探してみよう。 |
 | `result_revisit` (plural) | %1$d sign to revisit tomorrow. / %1$d signs to revisit tomorrow. | 明日もう一度見る看板：%1$d枚 |
 | `leave_title` | Save and leave? | ここまでを保存して終了しますか？ |
 | `report_title` | Report a problem | 内容の誤りを報告 |
+| `report_copy_title` (지원 주소 미설정 시) | Problem details | 問題の情報 |
 | `offline_label` | Photos and audio saved on this device | 写真と音声は端末に保存済み。オフラインでも使えます。 |
 
 ### 5.8 활성 10장 일본어 초안 (검수 전)

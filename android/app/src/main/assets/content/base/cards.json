@@ -76,7 +76,7 @@
     },
     {
       "id": "convenience",
-      "revision": 1,
+      "revision": 2,
       "category": "DAILY",
       "korean_text": "편의점",
       "image": "images/convenience.webp",
@@ -93,7 +93,7 @@
           "context": "Look for snacks, drinks, or a place to top up a transport card.",
           "phrase": {
             "ko": "편의점 어디예요?",
-            "text": "Where is a convenience store?"
+            "text": "Is there a convenience store nearby?"
           },
           "alt": "Korean lettering above a neighborhood storefront.",
           "status": "draft"
@@ -113,7 +113,7 @@
     },
     {
       "id": "pharmacy",
-      "revision": 1,
+      "revision": 2,
       "category": "DAILY",
       "korean_text": "약국",
       "image": "images/pharmacy.webp",
@@ -130,7 +130,7 @@
           "context": "Look for this sign when you need a pharmacist.",
           "phrase": {
             "ko": "약국 어디예요?",
-            "text": "Where is a pharmacy?"
+            "text": "Is there a pharmacy nearby?"
           },
           "alt": "Korean lettering beside a green cross on a storefront.",
           "status": "draft"
@@ -187,7 +187,7 @@
     },
     {
       "id": "subway",
-      "revision": 1,
+      "revision": 2,
       "category": "TRANSPORT",
       "korean_text": "지하철",
       "image": "images/subway.webp",
@@ -201,7 +201,7 @@
       "l10n": {
         "en": {
           "meaning": "Subway",
-          "context": "Find the metro entrance to travel around the city.",
+          "context": "Look for this sign to find a subway station.",
           "phrase": {
             "ko": "지하철역 어디예요?",
             "text": "Where is the subway station?"
@@ -224,7 +224,7 @@
     },
     {
       "id": "transfer",
-      "revision": 1,
+      "revision": 2,
       "category": "TRANSPORT",
       "korean_text": "환승",
       "image": "images/transfer.webp",
@@ -251,7 +251,7 @@
           "context": "別の路線に乗り換えるときの案内です。矢印に従って進みます。",
           "phrase": {
             "ko": "여기서 환승해요?",
-            "text": "ここで乗り換えますか？"
+            "text": "ここで乗り換えればいいですか？"
           },
           "alt": "駅の通路にある文字と路線のマーク。",
           "reading": "ファンスン",
@@ -298,7 +298,7 @@
     },
     {
       "id": "takeout",
-      "revision": 1,
+      "revision": 2,
       "category": "FOOD",
       "korean_text": "포장",
       "image": "images/takeout.webp",
@@ -312,7 +312,7 @@
       "l10n": {
         "en": {
           "meaning": "Takeout / to go",
-          "context": "On a food-order sign, this means taking your order away.",
+          "context": "At cafés and restaurants, this means “to go.”",
           "phrase": {
             "ko": "포장해 주세요.",
             "text": "To go, please."

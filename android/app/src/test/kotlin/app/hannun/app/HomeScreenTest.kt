@@ -150,7 +150,7 @@ class HomeScreenTest {
                 HannunTheme { HomeWithNavigation(HomeState(summary = HomeSummary(10, 0, 10, 0, 10, null)), {}, {}) }
             }
         }
-        compose.onNodeWithText("Food & orders").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Food & cafés").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Photos and audio saved on this device").performScrollTo().assertIsDisplayed()
     }
 }

@@ -5,8 +5,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
@@ -71,7 +72,7 @@ class PseudoLocaleScreensTest {
         scroll: Boolean = true,
     ) {
         val text = compose.activity.getString(resource)
-        val node = compose.onNodeWithText(text, useUnmergedTree = true)
+        val node = compose.onNode(hasText(text) and hasClickAction())
         if (scroll) node.performScrollTo()
         node.assertIsDisplayed()
         val layouts = mutableListOf<TextLayoutResult>()

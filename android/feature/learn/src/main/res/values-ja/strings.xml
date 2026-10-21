@@ -2,14 +2,15 @@
     <string name="learn_english_fallback">英語の解説</string>
     <!-- Reporting copy, Japanese native review pending. -->
     <string name="report_title">内容の誤りを報告</string>
-    <string name="report_intro_copy">看板の情報をコピーして、問題の内容を控えられます。</string>
+    <string name="report_copy_title">問題の情報</string>
+    <string name="report_intro_copy">問題を選んで情報をコピーできます。自動送信はされません。</string>
     <string name="report_intro_email">気になる点を選んでください。メールアプリで内容を確認できます。</string>
     <string name="report_meaning">意味が違う</string>
     <string name="report_korean">韓国語の表記が違う</string>
     <string name="report_audio">音声の問題</string>
     <string name="report_photo">写真の問題</string>
     <string name="report_other">その他</string>
-    <string name="report_reference">看板の参照情報：%1$s · r%2$d</string>
+    <string name="report_reference">看板ID：%1$s · r%2$d</string>
     <string name="report_body_title">Hannun 看板の報告</string>
     <string name="report_pack_line">パック：%1$s</string>
     <string name="report_app_line">アプリ：%1$s</string>
@@ -47,28 +48,28 @@
     <string name="learn_close">学習を保存して戻る</string>
     <string name="learn_undo">直前の評価を取り消す</string>
     <string name="learn_zoom">看板の写真を拡大</string>
-    <string name="learn_report">この看板について報告</string>
+    <string name="learn_report">この看板の問題</string>
     <string name="learn_listen">発音を聞く</string>
     <!-- Current and planned card counts. -->
     <string name="learn_position">%1$d / %2$d</string>
     <string name="learn_progress">全%2$d枚のうち%1$d枚を学習済み</string>
     <!-- Do not expose the translated answer before rating. -->
-    <string name="learn_front_accessibility">看板：%1$s。わかれば右、もう一度なら左にスワイプ。</string>
+    <string name="learn_front_accessibility">看板：%1$s。迷ったら左にスワイプして「もう一度」、わかれば右にスワイプして「わかった」。</string>
     <!-- Front prompt and tap guidance. -->
     <string name="learn_hint">どんな意味？ スワイプで確かめよう</string>
-    <string name="learn_nudge">わかれば右、もう一度なら左へ。どちらでも意味が表示されます。</string>
+    <string name="learn_nudge">迷ったら左の「もう一度」、わかれば右の「わかった」へ。どちらでも意味が表示されます。</string>
     <!-- Physical left and right rating actions. -->
     <string name="learn_again">もう一度</string>
     <string name="learn_got_it">わかった</string>
-    <string name="learn_not_sure">まだあいまい</string>
-    <string name="learn_know">わかる</string>
+    <string name="learn_not_sure">もう一度</string>
+    <string name="learn_know">わかった</string>
     <string name="learn_stamp_again">もう一度</string>
     <string name="learn_stamp_known">わかった</string>
     <!-- Categories. -->
     <string name="learn_daily">暮らし</string>
     <string name="learn_transport">交通</string>
     <string name="learn_shopping">買い物</string>
-    <string name="learn_food">食事・注文</string>
+    <string name="learn_food">食事・カフェ</string>
     <string name="learn_sights">観光・文化</string>
     <!-- Loading and recoverable errors. -->
     <string name="learn_loading">看板を準備しています…</string>

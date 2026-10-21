@@ -400,6 +400,9 @@ class LearnScreenTest {
         compose.onNodeWithText("Use it out there").assertIsDisplayed()
         compose.onNodeWithText("이쪽으로 와 주세요.").assertIsDisplayed()
         compose.onNodeWithText("This way, please.").assertIsDisplayed()
+        compose.onNodeWithText("Close").performClick()
+        compose.onNodeWithText("Use it out there").assertDoesNotExist()
+        compose.onNodeWithText("Got it").assertIsDisplayed()
     }
 
     @Test

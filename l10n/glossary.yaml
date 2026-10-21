@@ -9,11 +9,11 @@ card:
 again:
   en: Again
   ja: もう一度
-  keys: learn_again,result_again
+  keys: learn_again,learn_not_sure,result_again
 got_it:
   en: Got it
   ja: わかった
-  keys: learn_got_it,result_known
+  keys: learn_got_it,learn_know,result_known
 review:
   en: review
   ja: 復習

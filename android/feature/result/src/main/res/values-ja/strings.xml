@@ -5,12 +5,12 @@
     <string name="result_count">%1$02d</string>
     <string name="result_stat_count">%1$d</string>
     <string name="result_reviewed">学んだ看板</string>
-    <string name="result_title">次の街でも、\nきっと出会える。</string>
+    <string name="result_title">学んだ看板を、\n街で探してみよう。</string>
     <string name="result_known">わかった</string>
     <string name="result_again">もう一度</string>
     <string name="result_scheduled">次の復習日が決まりました。</string>
     <string name="result_familiar">覚えた看板も、あとでまた復習できます。</string>
-    <string name="result_missed">もう一度の看板を練習（%1$d枚）</string>
+    <string name="result_missed">苦手な看板を練習（%1$d枚）</string>
     <string name="result_next">次の学習へ</string>
     <string name="result_practice">もう一度練習</string>
     <string name="result_home">ホームへ戻る</string>

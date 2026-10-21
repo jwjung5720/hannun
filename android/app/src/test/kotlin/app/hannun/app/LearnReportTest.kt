@@ -57,7 +57,9 @@ class LearnReportTest {
     @Test
     fun `UI-23 the default preview copies a reference only after an issue is selected`() {
         show()
-        compose.onNodeWithText("Report a problem").assertIsDisplayed()
+        compose.onNodeWithText("Problem details").assertIsDisplayed()
+        compose.onNodeWithText("Choose an issue to copy its details. Nothing is sent automatically.").assertIsDisplayed()
+        compose.onNodeWithText("Report a problem").assertDoesNotExist()
         compose.onNodeWithText("Copy details").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Wrong meaning").performScrollTo().performClick()
         compose.onNodeWithText("Copy details").performScrollTo().performClick()
@@ -71,6 +73,8 @@ class LearnReportTest {
     @Test
     fun `UI-22 a missing email app keeps the address and report available to copy`() {
         show("help+test@example.invalid")
+        compose.onNodeWithText("Report a problem").assertIsDisplayed()
+        compose.onNodeWithText("Problem details").assertDoesNotExist()
         compose.onNodeWithText("Create email").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Audio issue").performScrollTo().performClick()
         compose.onNodeWithText("Create email").performScrollTo().performClick()

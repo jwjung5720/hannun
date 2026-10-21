@@ -5,7 +5,7 @@
     <string name="result_count">%1$02d</string>
     <string name="result_stat_count">%1$d</string>
     <string name="result_reviewed">SIGNS REVIEWED</string>
-    <string name="result_title">Ready for\nthe next street.</string>
+    <string name="result_title">Look out for\nthese signs.</string>
     <string name="result_known">Got it</string>
     <string name="result_again">Again</string>
     <string name="result_scheduled">Your next reviews are scheduled.</string>

@@ -74,7 +74,10 @@ internal fun ReportSheet(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.report_title), style = MaterialTheme.typography.headlineLarge)
+            Text(
+                stringResource(if (email == null) R.string.report_copy_title else R.string.report_title),
+                style = MaterialTheme.typography.headlineLarge,
+            )
             Text(stringResource(if (email == null) R.string.report_intro_copy else R.string.report_intro_email), color = palette.muted)
             ReportIssue.entries.forEach { option ->
                 Row(

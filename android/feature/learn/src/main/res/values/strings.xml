@@ -2,14 +2,15 @@
     <string name="learn_english_fallback">English explanation</string>
     <!-- Reporting opens a user-editable email only when an owner-supplied support address exists. -->
     <string name="report_title">Report a problem</string>
-    <string name="report_intro_copy">Copy a card reference to keep the details of this problem.</string>
+    <string name="report_copy_title">Problem details</string>
+    <string name="report_intro_copy">Choose an issue to copy its details. Nothing is sent automatically.</string>
     <string name="report_intro_email">Choose what needs a closer look. You can review the details in your email app.</string>
     <string name="report_meaning">Wrong meaning</string>
     <string name="report_korean">Wrong Korean text</string>
     <string name="report_audio">Audio issue</string>
     <string name="report_photo">Photo issue</string>
     <string name="report_other">Other</string>
-    <string name="report_reference">Card reference: %1$s · r%2$d</string>
+    <string name="report_reference">Sign ID: %1$s · r%2$d</string>
     <string name="report_body_title">Hannun sign report</string>
     <string name="report_pack_line">Pack: %1$s</string>
     <string name="report_app_line">App: %1$s</string>
@@ -41,34 +42,34 @@
     <string name="learn_answer_accessibility">%1$s, %2$s</string>
     <string name="learn_audio_error">The audio could not play. Try again.</string>
     <string name="learn_phrase_title">Use it out there</string>
-    <string name="learn_phrase_close">Got it</string>
+    <string name="learn_phrase_close">Close</string>
     <!-- Learning toolbar accessibility labels. -->
     <string name="learn_close">Save and leave session</string>
     <string name="learn_undo">Undo last rating</string>
     <string name="learn_zoom">Enlarge sign photo</string>
-    <string name="learn_report">Report this sign</string>
+    <string name="learn_report">Problem with this sign</string>
     <string name="learn_listen">Listen</string>
     <!-- Position: current card and planned cards excluding skipped signs. -->
     <string name="learn_position">%1$d / %2$d</string>
     <string name="learn_progress">%1$d of %2$d signs reviewed</string>
     <!-- Front accessibility must contain Korean only, never the translated answer. -->
-    <string name="learn_front_accessibility">Sign: %1$s. Swipe right if you know it, left if not.</string>
+    <string name="learn_front_accessibility">Sign: %1$s. Swipe left for Again if you’re unsure, right for Got it if you know.</string>
     <!-- Front prompt and tap guidance. -->
     <string name="learn_hint">What does it mean? Swipe to check</string>
-    <string name="learn_nudge">Swipe right if you know it, left if not — the meaning pops up either way.</string>
+    <string name="learn_nudge">Unsure? Swipe left for Again. Know it? Swipe right for Got it. The meaning appears either way.</string>
     <!-- Physical left and right rating actions. -->
     <string name="learn_again">Again</string>
     <string name="learn_got_it">Got it</string>
-    <string name="learn_not_sure">Not sure</string>
-    <string name="learn_know">I know it</string>
+    <string name="learn_not_sure">Again</string>
+    <string name="learn_know">Got it</string>
     <string name="learn_stamp_again">AGAIN</string>
     <string name="learn_stamp_known">GOT IT</string>
     <!-- Category labels match the current prototype. -->
     <string name="learn_daily">Everyday needs</string>
     <string name="learn_transport">Getting around</string>
     <string name="learn_shopping">Shopping</string>
-    <string name="learn_food">Food &amp; orders</string>
-    <string name="learn_sights">Sights &amp; culture</string>
+    <string name="learn_food">Food &amp; cafés</string>
+    <string name="learn_sights">Places to visit</string>
     <!-- Loading and recoverable failures. Never erase saved ratings. -->
     <string name="learn_loading">Getting your signs ready…</string>
     <string name="learn_storage_error">Your rating couldn’t be saved. Please try again.</string>
