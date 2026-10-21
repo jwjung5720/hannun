@@ -856,3 +856,5 @@ PRD-SRS의 “준비부터 베타까지 6~8주”는 다국어(ja)·콘텐츠 �
 - 기기: 2026-10-21 ADB 목록에 연결 기기 없음. 이전 S20 캡처는 이전 디자인의 증거이며 새 디자인의 설치/기기 검증으로 간주하지 않는다. 진도는 초기화하지 않았다.
 
 정상 전체 `build --max-workers=2` 통과(redesign-build.log, 5분 15초). Android/JVM 566개와 외부 팩 1개, 실패/건너뜀 0. LearnReducer 분기 184/184 게이트 유지. 구현 커밋 후 코드 리뷰·후속 검증을 이어간다.
+
+첫 커밋 `14b5859` 후 리뷰에서 공통 글꼴 확대에 맞지 않는 결과 화면의 이전 행간 override를 발견했다. L10N-22에 실제 일본어 결과 라벨·본문·보조 설명의 행간 검사를 추가하여 17.6sp 대신 16sp가 나오는 실패를 재현(redesign-review-red.log)했다. 개별 고정 값을 제거하고 공통 타이포그래피를 재사용하도록 수정했다. 검색/상세의 짧은 화면 네이티브 미리보기도 기존 행동 테스트에서 출력해 별도 육안 확인했다. 결과 9 PNG를 명시적 갱신 후 확인했으며, 정상 최종 전체 build가 4분 7초에 통과했다(redesign-review-build.log). Android/JVM 566개+외부 팩 1개 실패/건너뜀 0, Reducer 184/184 유지. 리뷰와 미리보기는 docs/native-redesign-review.md, APK는 android/app/build/outputs/apk/debug/app-debug.apk다. 마지막 ADB 재확인도 연결 기기 0대로 새 S20 설치는 미완료다. 이 수정과 문서를 후속 커밋으로 마무리한다.

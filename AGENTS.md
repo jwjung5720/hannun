@@ -28,7 +28,7 @@
 | 19 | 콘텐츠 파이프라인·20장 초안 | ✅ 도구·범주·초안 검증(실제 20장 자산·발행/검수 게이트 대기) |
 | 20 | 출시 준비·회귀 | 준비 자동화·회귀·리뷰 완료, 실제 출시 보류(게이트 3/14) |
 
-- 최신 구현 커밋: `2056651` (브랜치 `design/fullscreen-immersive-ui`). 2026-10-20 전체 build에서 **Android/JVM 561개 + 외부 팩 검증 1개 실패·건너뜀 0**. 기존 Python 19개를 합친 검사 수는 581개다. LearnReducer 실제 분기 184/184(전체 build에서 100% 강제). 홈 재설계·오프라인 간판 사전·오픈소스 적용은 docs/open-source-ui.md, 실행 결과는 IMPLEMENTATION-PLAN.md 참조. release/report.json·build-info.json은 Phase 20 당시의 기록이며 최신 APK의 해시가 아니다. 실제 검수·성능·서명/Play 게이트와 PRD의 검수 100장·범주별 15장 기준은 남아 있다.
+- 최근 구현: 전체 네이티브 디자인 개편(첫 커밋 `14b5859`, 브랜치 `design/fullscreen-immersive-ui`). 2026-10-21 전체 build에서 **Android/JVM 566개 + 외부 팩 검증 1개 실패·건너뜀 0**. 변경 없는 기존 Python 19개는 별도다. LearnReducer 실제 분기 184/184(전체 build에서 100% 강제). 현재 디자인은 design-system/android-field-guide.md·ADR-34, 오픈소스 출처는 docs/open-source-ui.md, 커밋 후 리뷰/수정 결과는 IMPLEMENTATION-PLAN.md 13장 참조. release/report.json·build-info.json은 Phase 20 당시의 기록이며 최신 APK의 해시가 아니다. 실제 검수·성능·서명/Play 게이트와 PRD의 검수 100장·범주별 15장 기준은 남아 있다.
 - 세부 계획: [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) (Phase별 Red 테스트·작업·완료 조건, Phase 1~3 실행 결과 포함).
 
 ## 2. 기준 문서와 우선순위
@@ -36,7 +36,7 @@
 충돌하면 위가 이긴다.
 1. **HTML 프로토타입의 동작** — `design/index.html`(단독본 `HANNUN.html`). 사용자가 "CP-002 HTML"이라 부르는 것이 이것.
 2. [PRD-SRS.md](PRD-SRS.md) (v1.0, Android 기준)
-3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~33). 사용자 요청 홈 개편·사전은 ADR-33과 PRD 18장/F-45~46이 이전 홈 HTML 위치 기준보다 우선한다.
+3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~34). 사용자 요청 홈 개편·사전·전체 디자인은 ADR-33~34와 PRD 18장/F-45~46이 이전 HTML 외형 기준보다 우선한다.
 4. [SCREEN-SPEC.md](SCREEN-SPEC.md), [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md)
 
 전체 디자인 개선 요청(2026-10-21)은 ADR-34와 [Android 디자인 기준](design-system/android-field-guide.md)을 따른다. 이전 HTML의 외형 좌표/픽셀 기준을 새 네이티브 회귀로 대체하며 학습 동작·세션 규칙은 유지한다. 현재 ADR은 01~34다.

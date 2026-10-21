@@ -1,15 +1,20 @@
 package app.hannun.app
 
+import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
@@ -35,6 +40,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "en-w360dp-h800dp-mdpi")
@@ -55,10 +61,21 @@ class SignLibraryScreenTest {
                     SignLibraryScreen(LibraryState(cards, loading = false), {}, {}, {}, {}, {}, AudioState(), AppContainer(context).images)
                 }
             }
+            savePreview("sign-list", compose.onRoot().captureToImage().asAndroidBitmap())
             compose.onNodeWithText("Search signs").performTextInput("restroom")
             compose.onNodeWithText("화장실").performClick()
             compose.onNodeWithText("Hear the sign").assertIsDisplayed()
+            savePreview("sign-detail", compose.onNode(isDialog()).captureToImage().asAndroidBitmap())
         }
+
+    private fun savePreview(
+        name: String,
+        bitmap: Bitmap,
+    ) {
+        val output = File(requireNotNull(System.getProperty("hannun.snapshotOutput")), "$name-preview.png")
+        output.parentFile!!.mkdirs()
+        output.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 
     @Test
     @Config(sdk = [35], qualifiers = "ja-w360dp-h640dp-mdpi")

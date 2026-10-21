@@ -243,5 +243,18 @@ class JapaneseLearningTest {
             .single()
             .layoutInput.style.fontFamily shouldBe androidx.compose.ui.text.font.FontFamily.SansSerif
         buttonLineHeight shouldBe 22.4.sp
+        listOf(
+            context.getString(app.hannun.feature.result.R.string.result_today),
+            context.getString(app.hannun.feature.result.R.string.result_reviewed),
+            context.resources.getQuantityString(app.hannun.feature.result.R.plurals.result_explored, 1, 1),
+            context.getString(app.hannun.feature.result.R.string.result_familiar),
+        ).forEach { text ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            compose
+                .onNodeWithText(text, useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            val style = layouts.single().layoutInput.style
+            (kotlin.math.abs(style.lineHeight.value - style.fontSize.value * 1.6f) < 0.01f) shouldBe true
+        }
     }
 }

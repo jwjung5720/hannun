@@ -39,7 +39,7 @@ class ResultSnapshotTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun `result geometry and pixels follow the HTML result reference`() {
+    fun `result geometry and pixels follow the reviewed native baseline`() {
         compose.activity.enableEdgeToEdge()
         WindowCompat
             .getInsetsController(
