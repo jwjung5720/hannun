@@ -46,9 +46,13 @@ fun PrivacyScreen(onBack: () -> Unit) {
                     R.string.privacy_reports_title to R.string.privacy_reports_body,
                     R.string.privacy_photos_title to R.string.privacy_photos_body,
                 ).forEach { (title, body) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(body), color = colors.muted, style = MaterialTheme.typography.bodyMedium)
+                    SettingsGroup(stringResource(title)) {
+                        Text(
+                            stringResource(body),
+                            Modifier.padding(18.dp),
+                            color = colors.muted,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
                     }
                 }
                 HannunTextButton(stringResource(R.string.settings_back), onBack, Modifier.fillMaxWidth())

@@ -192,10 +192,10 @@ internal fun LearningCardStack(
                         scaleX = frame.scale
                         scaleY = frame.scale
                     }.clearAndSetSemantics {},
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(24.dp),
                 color = palette.surface,
                 border = BorderStroke(1.dp, palette.border),
-                shadowElevation = 4.dp,
+                shadowElevation = 1.dp,
             ) {
                 CardPhoto(
                     card,
@@ -305,10 +305,10 @@ internal fun LearningCardStack(
                         }
                     }
                 },
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(24.dp),
             color = palette.surface,
             border = BorderStroke(1.dp, palette.border),
-            shadowElevation = 4.dp,
+            shadowElevation = 1.dp,
         ) {
             Box {
                 Column(Modifier.fillMaxSize().padding(15.dp)) {

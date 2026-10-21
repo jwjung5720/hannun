@@ -55,7 +55,7 @@ private fun typography(japanese: Boolean): Typography {
                     } else if (heading) {
                         1.1
                     } else {
-                        1.7
+                        1.5
                     }
             ).sp,
         letterSpacing = if (heading && !japanese) (-0.03).em else 0.sp,
@@ -76,9 +76,9 @@ private fun typography(japanese: Boolean): Typography {
             },
     )
     return Typography(
-        displayLarge = style(48, FontWeight.ExtraBold, true),
-        displayMedium = style(40, FontWeight.ExtraBold, true),
-        displaySmall = style(39, FontWeight.ExtraBold, true),
+        displayLarge = style(44, FontWeight.ExtraBold, true),
+        displayMedium = style(36, FontWeight.ExtraBold, true),
+        displaySmall = style(32, FontWeight.ExtraBold, true),
         headlineLarge = style(32, FontWeight.ExtraBold, true),
         headlineMedium = style(28, FontWeight.ExtraBold, true),
         headlineSmall = style(24, FontWeight.ExtraBold, true),
@@ -86,11 +86,11 @@ private fun typography(japanese: Boolean): Typography {
         titleMedium = style(16, FontWeight.Bold).copy(lineHeight = if (japanese) 25.6.sp else 24.sp),
         titleSmall = style(14, FontWeight.Bold).copy(lineHeight = if (japanese) 22.4.sp else 21.sp),
         bodyLarge = style(16).copy(lineHeight = if (japanese) 25.6.sp else 24.sp),
-        bodyMedium = style(14),
-        bodySmall = style(12),
+        bodyMedium = style(15),
+        bodySmall = style(13),
         labelLarge = style(14, FontWeight.Bold).copy(lineHeight = if (japanese) 22.4.sp else 21.sp),
         labelMedium = style(12, FontWeight.Bold),
-        labelSmall = style(10, FontWeight.Bold),
+        labelSmall = style(11, FontWeight.Bold),
     )
 }
 
@@ -100,7 +100,7 @@ fun HannunTheme(
     japanese: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val palette = if (ink) HannunPalettes.Ink else HannunPalettes.Peach
+    val palette = if (ink) HannunPalettes.Ink else HannunPalettes.FieldGuide
     CompositionLocalProvider(LocalHannunPalette provides palette, LocalContentColor provides palette.onSurface) {
         MaterialTheme(
             colorScheme =
@@ -112,6 +112,7 @@ fun HannunTheme(
                     secondary = palette.secondary,
                     onSecondary = palette.onSecondary,
                     secondaryContainer = palette.secondarySoft,
+                    onSecondaryContainer = palette.brandInk,
                     background = palette.background,
                     onBackground = palette.onSurface,
                     surface = palette.surface,
@@ -125,9 +126,9 @@ fun HannunTheme(
             shapes =
                 Shapes(
                     small = RoundedCornerShape(8.dp),
-                    medium = RoundedCornerShape(16.dp),
-                    large = RoundedCornerShape(24.dp),
-                    extraLarge = RoundedCornerShape(32.dp),
+                    medium = RoundedCornerShape(HannunRadii.Control),
+                    large = RoundedCornerShape(HannunRadii.Card),
+                    extraLarge = RoundedCornerShape(HannunRadii.Sheet),
                 ),
             content = content,
         )

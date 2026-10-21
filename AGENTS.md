@@ -39,6 +39,8 @@
 3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~33). 사용자 요청 홈 개편·사전은 ADR-33과 PRD 18장/F-45~46이 이전 홈 HTML 위치 기준보다 우선한다.
 4. [SCREEN-SPEC.md](SCREEN-SPEC.md), [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md)
 
+전체 디자인 개선 요청(2026-10-21)은 ADR-34와 [Android 디자인 기준](design-system/android-field-guide.md)을 따른다. 이전 HTML의 외형 좌표/픽셀 기준을 새 네이티브 회귀로 대체하며 학습 동작·세션 규칙은 유지한다. 현재 ADR은 01~34다.
+
 ## 3. 저장소 구조
 
 ```text

@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.hannun.core.designsystem.HannunArrow
 import app.hannun.core.designsystem.HannunSpacing
 import app.hannun.core.designsystem.HannunTextButton
@@ -80,7 +79,7 @@ fun SettingsScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 if (state.loading || state.busy) CircularProgressIndicator(Modifier.size(24.dp))
@@ -298,10 +297,10 @@ internal fun SettingsHeader(
     Row(
         Modifier.fillMaxWidth().heightIn(min = HannunSpacing.Header).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         IconButton(onBack, Modifier.size(48.dp).semantics { contentDescription = label }, enabled) { HannunArrow(back = true) }
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Start)
         Spacer(Modifier.size(48.dp))
     }
 }
@@ -316,21 +315,9 @@ internal fun SettingsGroup(
         Text(
             title,
             color = colors.muted,
-            style =
-                MaterialTheme.typography.labelSmall.copy(
-                    letterSpacing =
-                        if (MaterialTheme.typography.bodyMedium.localeList
-                                ?.get(0)
-                                ?.language ==
-                            "ja"
-                        ) {
-                            0.sp
-                        } else {
-                            1.5.sp
-                        },
-                ),
+            style = MaterialTheme.typography.titleSmall,
         )
-        Surface(shape = RoundedCornerShape(24.dp), color = colors.surface, border = BorderStroke(1.dp, colors.border)) {
+        Surface(shape = RoundedCornerShape(20.dp), color = colors.surface, border = BorderStroke(1.dp, colors.border)) {
             Column(Modifier.fillMaxWidth(), content = content)
         }
     }

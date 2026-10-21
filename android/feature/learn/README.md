@@ -39,7 +39,7 @@ cd android
 
 앞면 사진과 뒤 카드에는 뜻을 접근성 텍스트로 넣지 않는다. 현재 한국어는 Hannun Korean과 `ko` 로케일을 명시하며 네이티브 텍스트 레이아웃에서 검증한다. 사진 초점은 2.5dp 선과 4dp 바깥 강조, 둥근 모서리를 사용한다. 저장·이동 중 입력은 상태의 잠금을 따른다. 저장 후 나가기의 기본 확인 흐름도 연결했다.
 
-HTML 기준은 `node android/tools/capture_html_reference.cjs --learn`으로 수집한다. 네이티브 기준 회귀는 채널 오차 8 초과 픽셀 ≤1%, HTML 평균 RGB 오차 ≤5%다. 사진 위치·크기, 한국어 세로 위치, 주 평가 버튼 세로 위치는 HTML과 2dp 이내로 별도 검사한다. 레이아웃 측정은 `app/build/snapshots/learn-metrics.json`에 남긴다. 기준 갱신은 명시적인 `'-Phannun.updateSnapshots=true'` 호출과 이미지 확인으로만 수행한다.
+ADR-34 전체 디자인 기준은 `design-system/android-field-guide.md`다. 네이티브 회귀는 채널 오차 8 초과 픽셀 ≤1%를 유지하고 사진 영역·평가 버튼 화면 내 배치를 검사한다. 이전 HTML 외형 좌표/평균 RGB 비교는 대체하되 학습 동작·한국어 글꼴/로케일·답 숨김·제스처 테스트는 유지한다. 레이아웃 측정은 `app/build/snapshots/learn-metrics.json`에 남긴다. 기준 갱신은 명시적인 `'-Phannun.updateSnapshots=true'` 호출과 이미지 확인으로만 수행한다.
 
 현재 `adb devices`에 연결 장치가 없어 실제 GPU 프레임 드롭 <5% 측정은 수행하지 못했다. 리컴포지션 0 검사와 가상 애니메이션 검증을 실기기 성능 수치로 대체하지 않는다. 실기기 측정은 Phase 18 성능 게이트에서도 유지한다.
 

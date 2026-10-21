@@ -13,7 +13,6 @@ internal class DebugDraftContentRepository(
     private val production: ContentRepository,
     private val loader: PackLoader,
     private val source: PackSource,
-    private val draftLabel: (String) -> String,
 ) : ContentRepository {
     override suspend fun version(): String = production.version()
 
@@ -35,7 +34,7 @@ internal class DebugDraftContentRepository(
                 LocalizedCard(
                     card.copy(image = source.mediaUri(card.image), audio = source.mediaUri(card.audio)),
                     LocalizedContent(
-                        translation.copy(meaning = draftLabel(translation.meaning)),
+                        translation,
                         actualLanguage,
                         actualLanguage != language,
                     ),

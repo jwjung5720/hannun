@@ -24,8 +24,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +37,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -124,11 +123,47 @@ fun HomeScreen(
                     }
                 } else {
                     Greeting()
+                    summary.resume?.let { view ->
+                        Surface(color = colors.primarySoft, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, colors.border)) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text(stringResource(R.string.home_resume_title), style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    stringResource(
+                                        R.string.home_resume_detail,
+                                        categoryLabel(view.session.filter),
+                                        view.completedCount,
+                                        view.plannedCount,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.muted,
+                                )
+                                Spacer(Modifier.height(12.dp))
+                                HannunButton(
+                                    stringResource(R.string.home_continue),
+                                    { onIntent(HomeIntent.Resume) },
+                                    Modifier.fillMaxWidth().testTag("home-primary"),
+                                    enabled,
+                                    true,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(16.dp))
+                    }
+                    if (summary.resume == null) {
+                        Cover(state, summary, enabled, onIntent)
+                    } else {
+                        HannunTextButton(
+                            stringResource(R.string.home_start),
+                            { onIntent(HomeIntent.Start(summary.coverMode)) },
+                            Modifier.fillMaxWidth().testTag("home-new-session"),
+                            enabled && summary.practiceCount > 0,
+                        )
+                    }
                     Surface(
                         onClick = onExplore,
                         shape = RoundedCornerShape(20.dp),
-                        color = colors.secondarySoft,
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp),
+                        color = colors.surface,
+                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp),
                         enabled = enabled,
                     ) {
                         Row(
@@ -148,33 +183,6 @@ fun HomeScreen(
                             HannunIcon(HannunSymbol.OPEN)
                         }
                     }
-                    summary.resume?.let { view ->
-                        Surface(color = colors.primarySoft, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, colors.border)) {
-                            Column(Modifier.padding(16.dp)) {
-                                Text(stringResource(R.string.home_resume_title), style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    stringResource(
-                                        R.string.home_resume_detail,
-                                        categoryLabel(view.session.filter),
-                                        view.completedCount,
-                                        view.plannedCount,
-                                    ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colors.muted,
-                                )
-                                Spacer(Modifier.height(12.dp))
-                                HannunButton(
-                                    stringResource(R.string.home_continue),
-                                    { onIntent(HomeIntent.Resume) },
-                                    Modifier.fillMaxWidth(),
-                                    enabled,
-                                    true,
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(16.dp))
-                    }
-                    Cover(state, summary, enabled, onIntent)
                     Text(
                         stringResource(R.string.home_collections),
                         Modifier.padding(top = 26.dp, bottom = 8.dp).semantics { heading() },
@@ -210,21 +218,6 @@ fun HomeScreen(
                         )
                     }
                 }
-            }
-            NavigationBar(containerColor = colors.surface) {
-                NavigationBarItem(
-                    selected = true,
-                    onClick = {},
-                    icon = { HannunIcon(HannunSymbol.LEARN) },
-                    label = { Text(stringResource(R.string.home_learn_tab)) },
-                )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = onExplore,
-                    enabled = enabled,
-                    icon = { HannunIcon(HannunSymbol.EXPLORE) },
-                    label = { Text(stringResource(R.string.home_explore_tab)) },
-                )
             }
         }
     }
@@ -289,81 +282,57 @@ private fun Cover(
     onIntent: (HomeIntent) -> Unit,
 ) {
     val colors = LocalHannunPalette.current
-    Surface(shape = RoundedCornerShape(24.dp), color = colors.surface, border = BorderStroke(1.dp, colors.border)) {
-        Column {
-            Box(Modifier.fillMaxWidth().height(128.dp)) {
-                Image(
-                    painterResource(R.drawable.home_cover),
-                    stringResource(R.string.home_photo_alt),
-                    Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                )
-                Surface(
-                    Modifier.align(Alignment.BottomStart).padding(12.dp),
-                    color = colors.surface.copy(alpha = 0.9f),
-                    shape = CircleShape,
-                ) {
+    Surface(shape = RoundedCornerShape(20.dp), color = colors.surface, border = BorderStroke(1.dp, colors.border)) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(categoryLabel(state.category), style = MaterialTheme.typography.labelMedium, color = colors.brandInk)
                     Text(
-                        stringResource(R.string.home_cover_index),
-                        Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 1.3.sp),
-                        color = colors.brandInk,
-                    )
-                }
-            }
-            Column(Modifier.padding(16.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(
-                        categoryLabel(state.category),
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                        color = colors.muted,
+                        stringResource(
+                            if (summary.practiceCount ==
+                                0
+                            ) {
+                                R.string.home_empty
+                            } else if (summary.todayCount >
+                                0
+                            ) {
+                                R.string.home_cover_start
+                            } else {
+                                R.string.home_cover_practice
+                            },
+                        ),
+                        style = MaterialTheme.typography.headlineSmall,
                     )
                     val count = if (summary.todayCount > 0) summary.todayCount else summary.practiceCount
                     Text(
                         pluralStringResource(R.plurals.home_sign_count, count, count),
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                        color = colors.muted,
-                    )
-                }
-                if (summary.practiceCount == 0) {
-                    Text(
-                        stringResource(R.string.home_empty),
-                        Modifier.padding(top = 10.dp, bottom = 8.dp),
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
-                    Text(
-                        stringResource(R.string.home_choose_another),
-                        Modifier.padding(bottom = 16.dp),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.muted,
                     )
-                } else {
-                    Text(
-                        stringResource(if (summary.todayCount > 0) R.string.home_cover_start else R.string.home_cover_practice),
-                        Modifier.padding(top = 10.dp, bottom = 16.dp),
-                        style =
-                            MaterialTheme.typography.titleLarge.copy(
-                                lineHeight =
-                                    if (MaterialTheme.typography.bodyMedium.localeList
-                                            ?.get(0)
-                                            ?.language ==
-                                        "ja"
-                                    ) {
-                                        38.4.sp
-                                    } else {
-                                        30.sp
-                                    },
-                            ),
-                    )
                 }
-                HannunButton(
-                    stringResource(if (summary.todayCount > 0) R.string.home_start else R.string.home_practice),
-                    { onIntent(HomeIntent.Start(summary.coverMode)) },
-                    Modifier.fillMaxWidth(),
-                    enabled && summary.practiceCount > 0,
-                    true,
+                Image(
+                    painterResource(R.drawable.home_cover),
+                    stringResource(R.string.home_photo_alt),
+                    Modifier.size(80.dp).clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop,
                 )
             }
+            if (summary.practiceCount ==
+                0
+            ) {
+                Text(stringResource(R.string.home_choose_another), color = colors.muted, style = MaterialTheme.typography.bodySmall)
+            }
+            HannunButton(
+                stringResource(if (summary.todayCount > 0) R.string.home_start else R.string.home_practice),
+                { onIntent(HomeIntent.Start(summary.coverMode)) },
+                Modifier.fillMaxWidth().testTag("home-primary"),
+                enabled && summary.practiceCount > 0,
+                trailingArrow = true,
+            )
         }
     }
 }

@@ -458,12 +458,12 @@ class LearnScreenTest {
 
     @Test
     fun `UI-01 and 02 front and accessibility tree never contain the answer and tap only nudges`() {
-        var last: LearnIntent? = null
+        val events = mutableListOf<LearnIntent>()
         compose.setContent {
             HannunTheme {
                 LearnScreen(
                     initial,
-                    { last = it },
+                    { events += it },
                     ImageLoader.Builder(LocalContext.current).build(),
                     { app.hannun.feature.home.R.drawable.home_cover },
                 )
@@ -475,7 +475,7 @@ class LearnScreenTest {
             ).assertCountEquals(0)
         compose.onNodeWithText("표지a").assertIsDisplayed()
         compose.onNodeWithTag("learn-card").performTouchInput { click() }
-        last shouldBe LearnIntent.CardTapped
+        events.filter { it == LearnIntent.CardTapped || it is LearnIntent.Commit } shouldBe listOf(LearnIntent.CardTapped)
     }
 
     @Test

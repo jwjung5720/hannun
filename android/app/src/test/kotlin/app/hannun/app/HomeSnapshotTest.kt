@@ -18,7 +18,6 @@ import app.hannun.core.designsystem.HannunTheme
 import app.hannun.core.domain.rules.SessionRules
 import app.hannun.core.domain.usecase.HomeSummary
 import app.hannun.core.testing.aSession
-import app.hannun.feature.home.HomeScreen
 import app.hannun.feature.home.HomeState
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
@@ -52,7 +51,13 @@ class HomeSnapshotTest {
                 HomeSummary(0, 0, 0, 0, 0, null),
                 HomeSummary(10, 3, 10, 3, 10, SessionRules.view(aSession(), emptyList())),
             )
-        compose.setContent { HannunTheme { key(index.intValue) { HomeScreen(HomeState(summary = summaries[index.intValue]), {}, {}) } } }
+        compose.setContent {
+            HannunTheme {
+                key(
+                    index.intValue,
+                ) { HomeWithNavigation(HomeState(summary = summaries[index.intValue]), {}, {}) }
+            }
+        }
         summaries.indices.forEach { scene ->
             compose.runOnIdle { index.intValue = scene }
             compose.waitForIdle()
@@ -85,7 +90,7 @@ class HomeSnapshotTest {
                 // ADR-33: user-authorized home redesign supersedes the original HTML geometry.
                 compose.onNodeWithText("Find a sign").assertIsDisplayed()
                 compose.onNodeWithText("Start learning").assertIsDisplayed()
-                compose.onNodeWithText("Explore").assertIsDisplayed()
+                compose.onNodeWithText("Signs").assertIsDisplayed()
             }
         }
     }

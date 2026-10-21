@@ -32,9 +32,9 @@ class OnboardingNavigationTest {
         runBlocking {
             waitFor("Continue")
             compose.onNodeWithText("Continue").performClick()
-            waitFor("Know it?\nSwipe.\nUnsure? Tap.")
+            waitFor("Read. Choose.\nSee the meaning.")
             compose.activityRule.scenario.recreate()
-            waitFor("Know it?\nSwipe.\nUnsure? Tap.")
+            waitFor("Read. Choose.\nSee the meaning.")
             compose.onNodeWithText("Continue").performClick()
             waitFor("Let’s start")
             compose.onNodeWithText("Let’s start").performClick()

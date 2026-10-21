@@ -1,7 +1,9 @@
 <resources>
-    <string name="library_title">旅の看板ガイド</string>
+    <string name="library_photo_more">写真全体を見る</string>
+    <string name="library_photo_less">写真を小さく表示</string>
+    <string name="library_title">看板ガイド</string>
     <string name="library_headline">少し読めると、\n旅がもっと自由に。</string>
-    <string name="library_subtitle">看板の意味も、次の行動も。オフラインで確認できます。</string>
+    <string name="library_subtitle">意味・発音・使えるひと言。旅先でもすぐに。</string>
     <string name="library_search">看板を検索</string>
     <string name="library_clear">検索をクリア</string>
     <string name="library_all">すべて</string>
@@ -23,7 +25,7 @@
     <string name="home_explore">看板を探す</string>
     <string name="home_explore_detail">旅先で頼れる、ポケット看板ガイド</string>
     <string name="home_learn_tab">学習</string>
-    <string name="home_explore_tab">看板ガイド</string>
+    <string name="home_explore_tab">看板</string>
     <!-- Japanese draft UI copy. Native review is a Phase 15 release gate. -->
     <!-- Short home overline. -->
     <string name="home_overline">韓国の街歩きガイド</string>
@@ -35,8 +37,8 @@
     <!-- Static cover photo accessibility text. -->
     <string name="home_photo_alt">韓国の駅にある出口の看板</string>
     <!-- Two short lines in cover headline. -->
-    <string name="home_cover_start">出かける前に、\nちょっと練習。</string>
-    <string name="home_cover_practice">覚えた看板を、\nもう一度。</string>
+    <string name="home_cover_start">旅で使える看板を、少しずつ。</string>
+    <string name="home_cover_practice">見覚えのある看板を、もう一度。</string>
     <!-- Primary learning and practice actions. -->
     <string name="home_start">学習を始める</string>
     <string name="home_practice">もう一度練習する</string>

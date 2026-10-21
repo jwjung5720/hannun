@@ -33,6 +33,16 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "en-w360dp-h800dp-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class OnboardingScreenTest {
+    @Test
+    fun `instructions describe choosing a rating before seeing the answer`() {
+        compose.setContent { HannunTheme { OnboardingScreen(OnboardingState(step = 1, loading = false), {}, {}, {}, {}) } }
+        compose
+            .onNodeWithText(
+                "Swipe left or choose Again when unsure. Swipe right or choose Got it when you know.",
+            ).performScrollTo()
+            .assertIsDisplayed()
+    }
+
     @get:Rule
     val compose = createComposeRule()
 
@@ -87,8 +97,8 @@ class OnboardingScreenTest {
         }
         compose.onNodeWithContentDescription("Korean lettering on an example sign in a public corridor.").performScrollTo()
         compose.onNodeWithText("Continue").performClick()
-        compose.onNodeWithText("Know it?\nSwipe.\nUnsure? Tap.").assertIsDisplayed()
-        (compose.onNodeWithText("Know it?\nSwipe.\nUnsure? Tap.").getUnclippedBoundsInRoot().top >= 60.dp) shouldBe true
+        compose.onNodeWithText("Read. Choose.\nSee the meaning.").assertIsDisplayed()
+        (compose.onNodeWithText("Read. Choose.\nSee the meaning.").getUnclippedBoundsInRoot().top >= 60.dp) shouldBe true
     }
 
     @Test

@@ -1,7 +1,9 @@
 <resources>
-    <string name="library_title">Field guide</string>
+    <string name="library_photo_more">View full photo</string>
+    <string name="library_photo_less">Use compact photo</string>
+    <string name="library_title">Sign guide</string>
     <string name="library_headline">A little Korean.\nA lot more confidence.</string>
-    <string name="library_subtitle">Find a sign. Know what to do. All offline.</string>
+    <string name="library_subtitle">Meaning, pronunciation, and words you can use.</string>
     <string name="library_search">Search signs</string>
     <string name="library_clear">Clear search</string>
     <string name="library_all">All signs</string>
@@ -23,7 +25,7 @@
     <string name="home_explore">Find a sign</string>
     <string name="home_explore_detail">Your pocket guide to Korean signs</string>
     <string name="home_learn_tab">Learn</string>
-    <string name="home_explore_tab">Explore</string>
+    <string name="home_explore_tab">Signs</string>
     <!-- Home overline. Short, uppercase editorial label. -->
     <string name="home_overline">YOUR KOREAN FIELD GUIDE</string>
     <!-- Home greeting. Short headline. -->
@@ -37,9 +39,9 @@
     <!-- Editorial cover caption. Brand identifier. -->
     <string name="home_cover_index" translatable="false">HANNUN / FIELD NOTES 01</string>
     <!-- Cover title, intentional line break, at most two short lines. -->
-    <string name="home_cover_start">A short practice\nbefore you head out.</string>
+    <string name="home_cover_start">Learn signs you’ll use today.</string>
     <!-- Caught up cover title, intentional line break. -->
-    <string name="home_cover_practice">Keep the signs\nfresh in your mind.</string>
+    <string name="home_cover_practice">Keep familiar signs fresh.</string>
     <!-- Primary start action. -->
     <string name="home_start">Start learning</string>
     <!-- Primary practice action when no cards are due or new. -->

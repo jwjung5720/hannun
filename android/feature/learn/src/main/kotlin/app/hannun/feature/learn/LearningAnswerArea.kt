@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.hannun.core.designsystem.HannunDraftBadge
 import app.hannun.core.designsystem.HannunKorean
 import app.hannun.core.designsystem.LocalHannunPalette
 import app.hannun.core.domain.model.AudioState
@@ -113,9 +114,10 @@ private fun AnswerPill(
     Surface(
         Modifier.fillMaxWidth().padding(top = 8.dp),
         color = palette.surface,
-        shape = CircleShape,
+        shape =
+            androidx.compose.foundation.shape
+                .RoundedCornerShape(20.dp),
         border = BorderStroke(1.dp, palette.border),
-        shadowElevation = 2.dp,
     ) {
         Row(
             Modifier.padding(6.dp).heightIn(min = 48.dp).semantics {
@@ -153,6 +155,7 @@ private fun AnswerPill(
                 colors = ButtonDefaults.textButtonColors(contentColor = palette.onSurface),
             ) {
                 Column(Modifier.fillMaxWidth()) {
+                    HannunDraftBadge(strip.card.unreviewed)
                     Text(
                         strip.card.korean,
                         fontFamily = HannunKorean,

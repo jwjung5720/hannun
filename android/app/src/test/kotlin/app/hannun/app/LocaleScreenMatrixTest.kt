@@ -37,7 +37,6 @@ import app.hannun.core.domain.usecase.HomeSummary
 import app.hannun.core.domain.usecase.SessionResult
 import app.hannun.core.testing.aSession
 import app.hannun.core.testing.anEvent
-import app.hannun.feature.home.HomeScreen
 import app.hannun.feature.home.HomeState
 import app.hannun.feature.learn.CardUi
 import app.hannun.feature.learn.LearnIntent
@@ -138,7 +137,7 @@ class LocaleScreenMatrixTest(
 
     @Test
     fun `L10N-24-26 home expanded strings remain readable`() {
-        show { HomeScreen(HomeState(summary = HomeSummary(10, 3, 10, 7, 10, null)), {}, {}) }
+        show { HomeWithNavigation(HomeState(summary = HomeSummary(10, 3, 10, 7, 10, null)), {}, {}) }
         snapshot("home.png")
         action(app.hannun.feature.home.R.string.home_start)
     }

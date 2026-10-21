@@ -229,7 +229,12 @@ class JapaneseLearningTest {
             .layoutInput.style.letterSpacing shouldBe 0.sp
         results
             .single()
-            .layoutInput.style.lineHeight shouldBe 57.6.sp
+            .layoutInput.style.lineHeight shouldBe
+            (
+                results
+                    .single()
+                    .layoutInput.style.fontSize.value * 1.6f
+            ).sp
         results
             .single()
             .layoutInput.style.localeList!![0]

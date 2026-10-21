@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -40,6 +41,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.hannun.core.designsystem.HannunButton
 import app.hannun.core.designsystem.HannunSpacing
@@ -65,6 +67,7 @@ import app.hannun.feature.home.HomeIntent
 import app.hannun.feature.home.HomeScreen
 import app.hannun.feature.home.HomeViewModel
 import app.hannun.feature.home.LibraryState
+import app.hannun.feature.home.MainNavigation
 import app.hannun.feature.home.SignLibraryScreen
 import app.hannun.feature.learn.LearnEffect
 import app.hannun.feature.learn.LearnIntent
@@ -137,7 +140,7 @@ internal fun StartupFailureContent(
     CenteredContent {
         Text(stringResource(if (reason == StartupFailure.STORAGE) R.string.startup_storage_error else R.string.startup_content_error))
         HannunButton(stringResource(R.string.action_retry), onRetry)
-        HannunButton(stringResource(R.string.startup_contact), onContact)
+        HannunButton(stringResource(R.string.startup_contact), onContact, prominent = false)
     }
 }
 
@@ -152,33 +155,55 @@ private fun AppNavigation(
     val localeTag = LocalConfiguration.current.locales.toLanguageTags()
     LaunchedEffect(localeTag) { snackbar.currentSnackbarData?.dismiss() }
     val scope = rememberCoroutineScope()
+    val currentEntry by nav.currentBackStackEntryAsState()
+    val route = currentEntry?.destination?.route
+    var homeNavigationEnabled by remember { mutableStateOf(false) }
+
+    fun selectDestination(destination: String) {
+        if (route == destination) return
+        nav.navigate(destination) {
+            popUpTo("home") { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
     Box(Modifier.fillMaxSize()) {
-        NavHost(navController = nav, startDestination = initialRoute) {
-            composable("onboarding") { OnboardingRoute(container, nav) }
-            composable("introduction") { OnboardingRoute(container, nav, replay = true) }
-            composable("home") {
-                HomeRoute(container, nav)
-            }
-            composable("settings") {
-                SettingsRoute(container, nav)
-            }
-            composable("library") {
-                LibraryRoute(container, { nav.popBackStack() }) { message ->
-                    scope.launch { snackbar.showSnackbar(message) }
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
+                NavHost(navController = nav, startDestination = initialRoute) {
+                    composable("onboarding") { OnboardingRoute(container, nav) }
+                    composable("introduction") { OnboardingRoute(container, nav, replay = true) }
+                    composable("home") {
+                        HomeRoute(container, nav, { selectDestination("library") }, { homeNavigationEnabled = it })
+                    }
+                    composable("settings") {
+                        SettingsRoute(container, nav)
+                    }
+                    composable("library") {
+                        LibraryRoute(container, { nav.popBackStack() })
+                    }
+                    composable("learn/{sessionId}") { entry ->
+                        LearningRoute(container, nav, SessionId(requireNotNull(entry.arguments?.getString("sessionId")))) { message ->
+                            scope.launch { snackbar.showSnackbar(message) }
+                        }
+                    }
+                    composable("result/{sessionId}") { entry ->
+                        ResultRoute(container, nav, SessionId(requireNotNull(entry.arguments?.getString("sessionId"))))
+                    }
+                    composable("privacy") {
+                        PrivacyInformation { nav.popBackStack() }
+                    }
+                    installBuildRoutes(container, nav)
                 }
             }
-            composable("learn/{sessionId}") { entry ->
-                LearningRoute(container, nav, SessionId(requireNotNull(entry.arguments?.getString("sessionId")))) { message ->
-                    scope.launch { snackbar.showSnackbar(message) }
-                }
+            if (route == "home" || route == "library") {
+                MainNavigation(
+                    route == "library",
+                    { selectDestination("home") },
+                    { selectDestination("library") },
+                    route == "library" || homeNavigationEnabled,
+                )
             }
-            composable("result/{sessionId}") { entry ->
-                ResultRoute(container, nav, SessionId(requireNotNull(entry.arguments?.getString("sessionId"))))
-            }
-            composable("privacy") {
-                PrivacyInformation { nav.popBackStack() }
-            }
-            installBuildRoutes(container, nav)
         }
         HannunToastHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
     }
@@ -422,6 +447,8 @@ private fun ResultRoute(
 private fun HomeRoute(
     container: AppContainer,
     nav: NavHostController,
+    onGuide: () -> Unit,
+    onNavigationEnabled: (Boolean) -> Unit,
 ) {
     val language = LocalConfiguration.current.resolveAppLanguage()
     val telemetryLanguage = androidx.compose.runtime.rememberUpdatedState(language)
@@ -445,18 +472,18 @@ private fun HomeRoute(
         }
     val model: HomeViewModel = viewModel(key = "home", factory = factory)
     val state by model.state.collectAsStateWithLifecycle()
+    SideEffect { onNavigationEnabled(!state.busy && !state.navigating) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.accept(HomeIntent.Refresh) }
     LaunchedEffect(model, nav) {
         model.effects.collect { effect -> nav.navigate("learn/${Uri.encode(effect.sessionId.value)}") { launchSingleTop = true } }
     }
-    HomeScreen(state, model::accept, { nav.navigate("settings") }, { nav.navigate("library") { launchSingleTop = true } })
+    HomeScreen(state, model::accept, { nav.navigate("settings") }, onGuide)
 }
 
 @Composable
 private fun LibraryRoute(
     container: AppContainer,
     onBack: () -> Unit,
-    onMessage: (String) -> Unit,
 ) {
     val language = LocalConfiguration.current.resolveAppLanguage()
     var reload by rememberSaveable { mutableStateOf(0) }
@@ -489,18 +516,25 @@ private fun LibraryRoute(
             }
         }
     }
-    val copied = stringResource(app.hannun.feature.home.R.string.library_copied)
-    val copyError = stringResource(app.hannun.feature.home.R.string.library_copy_error)
+    var copySucceeded by remember(language) { mutableStateOf<Boolean?>(null) }
     SignLibraryScreen(
         state.copy(showJapaneseReading = settings.showJapaneseReading),
         { reload++ },
         onBack,
-        { player.play(AudioClip(it.card.id, it.card.audio)) },
-        player::stop,
-        { onMessage(if (container.reportActions.copyDetails(it)) copied else copyError) },
+        {
+            copySucceeded = null
+            player.play(AudioClip(it.card.id, it.card.audio))
+        },
+        {
+            copySucceeded = null
+            player.stop()
+        },
+        { copySucceeded = container.reportActions.copyDetails(it) },
         audio,
         container.images,
         container::imageModel,
+        showBack = false,
+        copySucceeded = copySucceeded,
     )
 }
 

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -92,7 +93,7 @@ fun ResultScreen(
                     if (state.busy) CircularProgressIndicator()
                 } else {
                     val view = summary.view
-                    Column(Modifier.padding(top = 12.dp, bottom = 28.dp)) {
+                    Column(Modifier.padding(top = 4.dp, bottom = 20.dp)) {
                         Text(
                             stringResource(R.string.result_today),
                             style =
@@ -107,14 +108,14 @@ fun ResultScreen(
                             Modifier
                                 .height(
                                     with(LocalDensity.current) {
-                                        79.2.sp.toDp()
+                                        61.6.sp.toDp()
                                     },
                                 ).wrapContentHeight(unbounded = true)
                                 .testTag("result-count"),
                             style =
                                 MaterialTheme.typography.displayLarge.copy(
-                                    fontSize = 72.sp,
-                                    lineHeight = 79.2.sp,
+                                    fontSize = 56.sp,
+                                    lineHeight = 61.6.sp,
                                     letterSpacing = if (japanese) 0.sp else (-3).sp,
                                     lineHeightStyle =
                                         LineHeightStyle(
@@ -123,7 +124,7 @@ fun ResultScreen(
                                             LineHeightStyle.Mode.Fixed,
                                         ),
                                 ),
-                            color = palette.largeAccent,
+                            color = palette.primary,
                         )
                         Text(
                             stringResource(R.string.result_reviewed),
@@ -140,8 +141,8 @@ fun ResultScreen(
                         Modifier.testTag("result-title"),
                         style =
                             MaterialTheme.typography.headlineLarge.copy(
-                                fontSize = 36.sp,
-                                lineHeight = if (japanese) 57.6.sp else 39.6.sp,
+                                fontSize = 32.sp,
+                                lineHeight = if (japanese) 51.2.sp else 35.2.sp,
                                 letterSpacing = if (japanese) 0.sp else (-1.08).sp,
                                 lineHeightStyle =
                                     LineHeightStyle(
@@ -158,7 +159,7 @@ fun ResultScreen(
                         color = palette.muted,
                     )
                     Spacer(Modifier.height(24.dp))
-                    Surface(shape = RoundedCornerShape(24.dp), color = palette.surface, border = BorderStroke(1.dp, palette.border)) {
+                    Surface(shape = RoundedCornerShape(20.dp), color = palette.surface, border = BorderStroke(1.dp, palette.border)) {
                         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp)) {
                             ResultStat(stringResource(R.string.result_known), view.gotItCount, true)
                             HorizontalDivider(color = palette.border)
@@ -214,6 +215,7 @@ fun ResultScreen(
                             Modifier.fillMaxWidth(),
                             enabled,
                             trailingArrow = true,
+                            prominent = summary.missedCardIds.isEmpty(),
                         )
                         Spacer(Modifier.height(10.dp))
                     }
@@ -221,7 +223,7 @@ fun ResultScreen(
                 if ((summary?.nextCount ?: 0) > 0) {
                     OutlinedButton(
                         { onIntent(ResultIntent.Home) },
-                        Modifier.fillMaxWidth().height(HannunSpacing.Button),
+                        Modifier.fillMaxWidth().heightIn(min = HannunSpacing.Button),
                         enabled = enabled,
                     ) {
                         Text(stringResource(R.string.result_home))
@@ -233,6 +235,7 @@ fun ResultScreen(
                         Modifier.fillMaxWidth(),
                         enabled,
                         trailingArrow = true,
+                        prominent = summary?.missedCardIds?.isEmpty() != false,
                     )
                 }
                 if (summary != null) {

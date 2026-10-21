@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.hannun.core.designsystem.HannunArrow
 import app.hannun.core.designsystem.HannunButton
+import app.hannun.core.designsystem.HannunDraftBadge
 import app.hannun.core.designsystem.HannunKorean
 import app.hannun.core.designsystem.HannunSpacing
 import app.hannun.core.designsystem.HannunTextButton
@@ -282,11 +283,15 @@ fun LearnScreen(
                         style = MaterialTheme.typography.titleSmall,
                     )
                     state.front?.takeIf { !largeFont }?.let {
-                        Text(
-                            categoryName(it.category),
-                            color = palette.brandInk,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
+                        if (it.unreviewed) {
+                            HannunDraftBadge(true)
+                        } else {
+                            Text(
+                                categoryName(it.category),
+                                color = palette.brandInk,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                     }
                 }
                 LearningIconButton(
@@ -615,7 +620,9 @@ private fun RatingButton(
         onClick,
         modifier.heightIn(min = 52.dp),
         enabled,
-        shape = CircleShape,
+        shape =
+            androidx.compose.foundation.shape
+                .RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(containerColor = background, contentColor = foreground),
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
     ) {

@@ -32,21 +32,21 @@
     <string name="onboarding_how_overline">ONE SIGN AT A TIME</string>
     <!-- S02 heading / same wording and line breaks as the HTML. -->
     <!-- onboarding_how_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
-    <string name="onboarding_how_title">Know it?\nSwipe.\nUnsure? Tap.</string>
+    <string name="onboarding_how_title">Read. Choose.\nSee the meaning.</string>
     <!-- S02 instruction titles / parallel short actions. -->
     <!-- onboarding_read_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
-    <string name="onboarding_read_title">Give it a little read.</string>
+    <string name="onboarding_read_title">Read the sign.</string>
     <!-- onboarding_meaning_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
-    <string name="onboarding_meaning_title">A little meaning.</string>
+    <string name="onboarding_meaning_title">Choose what you know.</string>
     <!-- onboarding_swipe_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
-    <string name="onboarding_swipe_title">Your pace. Your choice.</string>
+    <string name="onboarding_swipe_title">Check the meaning.</string>
     <!-- S02 instruction details / physical right means known, left means again. -->
     <!-- onboarding_read_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
     <string name="onboarding_read_body">Look at the sign and recall its meaning.</string>
     <!-- onboarding_meaning_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
-    <string name="onboarding_meaning_body">Unsure? Tap the card to see the meaning.</string>
+    <string name="onboarding_meaning_body">Swipe left or choose Again when unsure. Swipe right or choose Got it when you know.</string>
     <!-- onboarding_swipe_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
-    <string name="onboarding_swipe_body">Know it? Swipe right. Again? Swipe left.</string>
+    <string name="onboarding_swipe_body">The answer appears after your choice. Tap it for a useful phrase.</string>
     <!-- S02 ordered visual markers / numbers, not translatable words. -->
     <!-- onboarding_number_one / visual identifier / preserve the same artwork or ordered marker / do not translate. -->
     <string name="onboarding_number_one" translatable="false">01</string>

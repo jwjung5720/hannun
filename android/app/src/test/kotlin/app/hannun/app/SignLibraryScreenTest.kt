@@ -43,13 +43,31 @@ class SignLibraryScreenTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
+    @Config(sdk = [35], qualifiers = "en-w360dp-h640dp-mdpi")
+    fun `sign audio remains immediately reachable on a short detail screen`(): Unit =
+        runBlocking {
+            val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+            val source = AssetPackSource(context.assets)
+            val loader = PackLoader(source, PackValidator(1, strictLocales = false), Dispatchers.IO)
+            val cards = DebugDraftContentRepository(PackContentRepository(loader), loader, source).cards(AppLanguage.EN)
+            compose.setContent {
+                HannunTheme {
+                    SignLibraryScreen(LibraryState(cards, loading = false), {}, {}, {}, {}, {}, AudioState(), AppContainer(context).images)
+                }
+            }
+            compose.onNodeWithText("Search signs").performTextInput("restroom")
+            compose.onNodeWithText("화장실").performClick()
+            compose.onNodeWithText("Hear the sign").assertIsDisplayed()
+        }
+
+    @Test
     @Config(sdk = [35], qualifiers = "ja-w360dp-h640dp-mdpi")
     fun `Japanese guide remains usable on short screens at two hundred percent text size`(): Unit =
         runBlocking {
             val app = ApplicationProvider.getApplicationContext<android.content.Context>()
             val source = AssetPackSource(app.assets)
             val loader = PackLoader(source, PackValidator(1, strictLocales = false), Dispatchers.IO)
-            val cards = DebugDraftContentRepository(PackContentRepository(loader), loader, source) { "Draft: $it" }.cards(AppLanguage.EN)
+            val cards = DebugDraftContentRepository(PackContentRepository(loader), loader, source).cards(AppLanguage.EN)
             compose.setContent {
                 CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
                     HannunTheme(japanese = true) {
@@ -57,7 +75,7 @@ class SignLibraryScreenTest {
                     }
                 }
             }
-            compose.onNodeWithTag("library-grid").performScrollToNode(hasText("화장실"))
+            compose.onNodeWithTag("sign-list").performScrollToNode(hasText("화장실"))
             compose.onNodeWithText("화장실").assertIsDisplayed()
         }
 
@@ -67,7 +85,7 @@ class SignLibraryScreenTest {
             val app = ApplicationProvider.getApplicationContext<android.content.Context>()
             val source = AssetPackSource(app.assets)
             val loader = PackLoader(source, PackValidator(1, strictLocales = false), Dispatchers.IO)
-            val cards = DebugDraftContentRepository(PackContentRepository(loader), loader, source) { "Draft: $it" }.cards(AppLanguage.EN)
+            val cards = DebugDraftContentRepository(PackContentRepository(loader), loader, source).cards(AppLanguage.EN)
             var played: String? = null
             var copied: String? = null
             compose.setContent {
@@ -101,7 +119,7 @@ class SignLibraryScreenTest {
             val app = ApplicationProvider.getApplicationContext<android.content.Context>()
             val source = AssetPackSource(app.assets)
             val loader = PackLoader(source, PackValidator(1, strictLocales = false), Dispatchers.IO)
-            val cards = DebugDraftContentRepository(PackContentRepository(loader), loader, source) { "Draft: $it" }.cards(AppLanguage.EN)
+            val cards = DebugDraftContentRepository(PackContentRepository(loader), loader, source).cards(AppLanguage.EN)
             val restore = StateRestorationTester(compose)
             restore.setContent {
                 HannunTheme {
@@ -123,7 +141,7 @@ class SignLibraryScreenTest {
             val source = AssetPackSource(app.assets)
             val loader = PackLoader(source, PackValidator(1, strictLocales = false), Dispatchers.IO)
             val cards =
-                DebugDraftContentRepository(PackContentRepository(loader), loader, source) { "Draft: $it" }
+                DebugDraftContentRepository(PackContentRepository(loader), loader, source)
                     .cards(AppLanguage.EN)
                     .take(1)
                     .map { it.copy(content = it.content.copy(fellBack = true)) }
@@ -132,10 +150,10 @@ class SignLibraryScreenTest {
                     SignLibraryScreen(LibraryState(cards, loading = false), {}, {}, {}, {}, {}, AudioState(), AppContainer(app).images)
                 }
             }
-            compose.onNodeWithTag("library-grid").performScrollToNode(hasText("Draft: Restroom"))
+            compose.onNodeWithTag("sign-list").performScrollToNode(hasText("Restroom"))
             val layouts = mutableListOf<TextLayoutResult>()
             compose
-                .onNodeWithText("Draft: Restroom", useUnmergedTree = true)
+                .onNodeWithText("Restroom", useUnmergedTree = true)
                 .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
             val input = layouts.single().layoutInput
             val locale =

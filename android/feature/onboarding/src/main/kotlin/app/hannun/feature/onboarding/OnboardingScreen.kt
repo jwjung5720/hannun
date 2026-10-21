@@ -126,7 +126,7 @@ fun OnboardingScreen(
                             },
                         color = colors.muted,
                     )
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(12.dp))
                     Text(stringResource(title), style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
                     Spacer(Modifier.height(16.dp))
                     when (state.step) {
@@ -135,13 +135,12 @@ fun OnboardingScreen(
                                 stringResource(R.string.onboarding_welcome_body),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.muted,
-                                minLines = 3,
                             )
                             Spacer(Modifier.height(24.dp))
                             Image(
                                 painterResource(R.drawable.onboarding_sign),
                                 stringResource(R.string.onboarding_photo_alt),
-                                Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(24.dp)),
+                                Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(20.dp)),
                                 contentScale = ContentScale.Crop,
                             )
                         }
@@ -158,7 +157,7 @@ fun OnboardingScreen(
                             )
                             Spacer(Modifier.height(24.dp))
                             Surface(
-                                shape = RoundedCornerShape(24.dp),
+                                shape = RoundedCornerShape(20.dp),
                                 color = colors.surface,
                                 border = androidx.compose.foundation.BorderStroke(1.dp, colors.border),
                             ) {
@@ -224,16 +223,16 @@ private fun Instruction(
     body: Int,
 ) {
     val colors = LocalHannunPalette.current
-    Row(Modifier.fillMaxWidth().padding(vertical = 22.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(
             stringResource(number),
             Modifier.widthIn(min = 28.dp),
             fontSize = 22.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = colors.largeAccent,
+            color = colors.primary,
         )
         Column {
-            Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(body), style = MaterialTheme.typography.bodySmall, color = colors.muted)
         }
     }

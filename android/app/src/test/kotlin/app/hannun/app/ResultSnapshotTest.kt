@@ -89,13 +89,8 @@ class ResultSnapshotTest {
             return changed.toDouble() / actualPixels.size to error / (actualPixels.size * 3.0 * 255.0)
         }
         check(compare(baseline).first <= 0.01) { "Native result snapshot differs: $output" }
-        val html = File(requireNotNull(System.getProperty("hannun.htmlReference")))
-        val mean = compare(File(html, "result.png")).second
-        File(output.parentFile, "result-error.txt").writeText("HTML mean RGB error=$mean\n")
-        check(mean <= 0.05) { "HTML result mean RGB error exceeds 5%: $mean" }
-        val metrics = JSONObject(File(html, "metrics-result.json").readText()).getJSONArray("screens").getJSONObject(0)
+        // ADR-34: retain the native pixel regression and a visible, nonempty result heading.
         val title = compose.onNodeWithTag("result-title").getUnclippedBoundsInRoot()
-        File(output.parentFile, "result-metrics.txt").writeText("title=$title\n")
-        check(abs(title.top.value - metrics.getJSONObject("title").getDouble("y")) <= 2.0) { "Result title bounds=$title" }
+        check(title.right.value > title.left.value && title.bottom.value > title.top.value)
     }
 }

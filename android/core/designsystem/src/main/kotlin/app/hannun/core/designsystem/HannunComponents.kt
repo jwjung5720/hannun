@@ -1,5 +1,6 @@
 package app.hannun.core.designsystem
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -54,12 +55,42 @@ fun HannunButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     trailingArrow: Boolean = false,
+    prominent: Boolean = true,
 ) {
-    Button(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = HannunSpacing.Button), shape = CircleShape) {
+    val palette = LocalHannunPalette.current
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.heightIn(min = HannunSpacing.Button),
+        shape = RoundedCornerShape(HannunRadii.Control),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = if (prominent) palette.primary else palette.surfaceLow,
+                contentColor = if (prominent) palette.onPrimary else palette.onSurface,
+            ),
+        border = if (prominent) null else BorderStroke(1.dp, palette.border),
+    ) {
         Text(label, style = MaterialTheme.typography.labelLarge)
         if (trailingArrow) {
             Spacer(Modifier.size(8.dp))
             HannunArrow(color = LocalContentColor.current)
+        }
+    }
+}
+
+@Composable
+fun HannunDraftBadge(
+    unreviewed: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    if (unreviewed) {
+        val palette = LocalHannunPalette.current
+        Surface(modifier, shape = RoundedCornerShape(8.dp), color = palette.studyTag, contentColor = palette.onStudyTag) {
+            Text(
+                stringResource(R.string.content_draft_label),
+                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelSmall,
+            )
         }
     }
 }
@@ -212,7 +243,7 @@ fun HannunToastHost(
     state: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
-    SnackbarHost(state, modifier) { data -> Snackbar(data, shape = CircleShape) }
+    SnackbarHost(state, modifier) { data -> Snackbar(data, shape = RoundedCornerShape(HannunRadii.Control)) }
 }
 
 @Composable
@@ -240,5 +271,9 @@ fun HannunSheet(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), content = content)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(topStart = HannunRadii.Sheet, topEnd = HannunRadii.Sheet),
+        content = content,
+    )
 }

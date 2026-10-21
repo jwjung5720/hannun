@@ -439,5 +439,6 @@ private fun LocalizedCard.toUi(): CardUi {
         card.revision,
         content.language,
         content.fellBack,
+        text.status != app.hannun.core.domain.model.PublicationStatus.PUBLISHED,
     )
 }

@@ -21,7 +21,7 @@ internal fun createAppContainer(context: Context): AppContainer {
                 production,
                 PackLoader(source, PackValidator(BuildConfig.VERSION_CODE, strictLocales = false), DefaultAppDispatchers().io),
                 source,
-            ) { context.getString(R.string.tools_draft_meaning, it) }
+            )
         },
     )
 }

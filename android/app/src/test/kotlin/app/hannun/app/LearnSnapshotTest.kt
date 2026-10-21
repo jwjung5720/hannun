@@ -149,15 +149,9 @@ class LearnSnapshotTest {
         check(
             compare(requireNotNull(BitmapFactory.decodeFile(baseline.path))).first <= 0.01,
         ) { "Native learning snapshot differs: $output" }
-        val htmlRoot = File(requireNotNull(System.getProperty("hannun.htmlReference")))
-        val error = compare(requireNotNull(BitmapFactory.decodeFile(File(htmlRoot, filename).path))).second
-        check(error <= 0.05) { "Learning HTML mean RGB error exceeds 5%: $error" }
-        val metrics = JSONObject(File(htmlRoot, "metrics-learn.json").readText()).getJSONArray("screens").getJSONObject(0)
-        check(abs(photo.top.value - metrics.getJSONObject("photo").getDouble("y")) <= 2.0) { "Photo bounds=$photo" }
-        check(abs(photo.right.value - photo.left.value - metrics.getJSONObject("photo").getDouble("width")) <= 2.0)
-        check(abs(photo.bottom.value - photo.top.value - metrics.getJSONObject("photo").getDouble("height")) <= 2.0)
-        check(abs(korean.top.value - metrics.getJSONObject("korean").getDouble("y")) <= 2.0)
-        check(abs(known.top.value - metrics.getJSONObject("known").getDouble("y")) <= 2.0) { "Rating bounds=$known" }
+        // ADR-34: keep native pixels, Korean font/locale and usable photo/rating geometry.
+        check(photo.right.value > photo.left.value && photo.bottom.value > photo.top.value)
+        check(known.bottom.value <= 800f) { "Rating action escaped the visible screen" }
         loader.shutdown()
     }
 }

@@ -25,19 +25,19 @@
     <!-- onboarding_how_overline / screen eyebrow / short contextual heading / wrap only when required. -->
     <string name="onboarding_how_overline">看板を一枚ずつ</string>
     <!-- onboarding_how_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
-    <string name="onboarding_how_title">わかったらスワイプ。迷ったらタップ。</string>
+    <string name="onboarding_how_title">見て、選んで、\n意味を確かめる。</string>
     <!-- onboarding_read_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
-    <string name="onboarding_read_title">まずは読んでみましょう。</string>
+    <string name="onboarding_read_title">まずは看板を読む。</string>
     <!-- onboarding_meaning_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
-    <string name="onboarding_meaning_title">意味を確かめましょう。</string>
+    <string name="onboarding_meaning_title">わかったかを選ぶ。</string>
     <!-- onboarding_swipe_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
-    <string name="onboarding_swipe_title">自分のペースで。</string>
+    <string name="onboarding_swipe_title">意味とひと言を確認。</string>
     <!-- onboarding_read_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
     <string name="onboarding_read_body">看板を見て、どんな意味か思い出してみましょう。</string>
     <!-- onboarding_meaning_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
-    <string name="onboarding_meaning_body">迷ったらカードをタップして、意味を確認しましょう。</string>
+    <string name="onboarding_meaning_body">迷ったら左へスワイプ、または「もう一度」。わかったら右へスワイプ、または「わかった」。</string>
     <!-- onboarding_swipe_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
-    <string name="onboarding_swipe_body">わかったら右へ、もう一度見たいときは左へスワイプ。</string>
+    <string name="onboarding_swipe_body">選ぶと意味が表示されます。意味をタップすると、旅で使える例文を見られます。</string>
     <!-- S03 readiness and device storage / no analytics service is enabled. -->
     <!-- onboarding_ready_overline / screen eyebrow / short contextual heading / wrap only when required. -->
     <string name="onboarding_ready_overline">次の街角の発見へ</string>

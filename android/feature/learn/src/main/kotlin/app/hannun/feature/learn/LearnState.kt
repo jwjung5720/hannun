@@ -30,6 +30,7 @@ data class CardUi(
     val revision: Int = 1,
     val contentLanguage: app.hannun.core.domain.model.AppLanguage = app.hannun.core.domain.model.AppLanguage.EN,
     val fellBack: Boolean = false,
+    val unreviewed: Boolean = false,
 )
 
 /** A defensive copy with no mutable collection exposed to Compose or callers. */

@@ -48,7 +48,7 @@ class DebugDraftContentRepositoryTest {
                     }
                 }
             val loader = PackLoader(source, PackValidator(1, strictLocales = false), Dispatchers.IO)
-            val debug = DebugDraftContentRepository(PackContentRepository(loader), loader, source) { "Draft: $it" }
+            val debug = DebugDraftContentRepository(PackContentRepository(loader), loader, source)
             val cards = debug.cards(AppLanguage.EN)
             assertEquals(9, cards.size)
             assertTrue(cards.none { it.card.id.value == "restroom" })
@@ -61,7 +61,7 @@ class DebugDraftContentRepositoryTest {
             val loader = PackLoader(source, PackValidator(1, strictLocales = false), Dispatchers.IO)
             val production = PackContentRepository(loader)
             assertTrue(production.cards(AppLanguage.EN).isEmpty())
-            val debug = DebugDraftContentRepository(production, loader, source) { "Draft: $it" }
+            val debug = DebugDraftContentRepository(production, loader, source)
             for (language in AppLanguage.entries) {
                 val catalog = debug.catalog(language)
                 assertEquals(10, catalog.cards.size)
@@ -76,8 +76,7 @@ class DebugDraftContentRepositoryTest {
                 assertTrue(catalog.cards.all { it.content.translation.status == PublicationStatus.DRAFT })
                 assertTrue(
                     catalog.cards.all {
-                        it.content.translation.meaning
-                            .startsWith("Draft: ")
+                        it.content.translation.meaning == it.card.translations[it.content.language.tag]?.meaning
                     },
                 )
                 assertTrue(catalog.cards.all { it.card.image.startsWith("file:///android_asset/") })

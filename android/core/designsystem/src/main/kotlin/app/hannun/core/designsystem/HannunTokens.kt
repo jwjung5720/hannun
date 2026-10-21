@@ -12,11 +12,11 @@ data class HannunPalette(
     val brandInk: Color,
     val background: Color,
     val surface: Color = Color.White,
-    val surfaceLow: Color = Color(0xFFF4EDE9),
-    val onSurface: Color = Color(0xFF2E2C38),
-    val muted: Color = Color(0xFF6B6470),
-    val border: Color = Color(0xFFEFE5E0),
-    val outline: Color = Color(0xFF8D8189),
+    val surfaceLow: Color = Color(0xFFF0F3EE),
+    val onSurface: Color = Color(0xFF22382E),
+    val muted: Color = Color(0xFF5E6D64),
+    val border: Color = Color(0xFFDCE4DB),
+    val outline: Color = Color(0xFF758276),
     val secondary: Color = Color(0xFF006C4F),
     val onSecondary: Color = Color.White,
     val secondarySoft: Color = Color(0xFFDCF5EA),
@@ -42,7 +42,8 @@ data class HannunPalette(
 )
 
 object HannunPalettes {
-    val Peach = HannunPalette(Color(0xFFFF8E72), Color(0xFF3C0700), Color(0xFFFFE6DE), Color(0xFFA8452C), Color(0xFFFAF7F5))
+    val FieldGuide = HannunPalette(Color(0xFF174C3B), Color.White, Color(0xFFE5EFE8), Color(0xFF174C3B), Color(0xFFF8F9F5))
+    val Peach = FieldGuide
     val Ink = HannunPalette(Color(0xFF9BAAF1), Color(0xFF001354), Color(0xFFE6EAFF), Color(0xFF4B5A9C), Color(0xFFF9F8FC))
 }
 
@@ -52,9 +53,15 @@ object HannunSpacing {
     val Screen = 24.dp
     val Large = 32.dp
     val Touch = 48.dp
-    val Button = 52.dp
-    val Header = 60.dp
+    val Button = 56.dp
+    val Header = 64.dp
     val MaximumWidth = 480.dp
+}
+
+object HannunRadii {
+    val Control = 16.dp
+    val Card = 20.dp
+    val Sheet = 28.dp
 }
 
 object HannunMotion {
