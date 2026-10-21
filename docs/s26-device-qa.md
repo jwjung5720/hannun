@@ -1,5 +1,7 @@
 # S26 Ultra 실기기 QA — 2026-10-21
 
+후속 수정: 이 문서에서 발견한 상태바·제목 겹침은 [전체 화면 수정 기록](immersive-window-fix.md)에서 수정·실기기 재확인했다. 아래 ‘미수정’은 최초 QA 당시 상태를 기록한 것이다.
+
 대상: Galaxy S26 Ultra(SM-S948N), Android 17/API 37, 1440×3120, 600dpi, 세로 화면. USB ADB로 실제 설치 앱을 조작하고 UI 계층·화면 캡처를 확인했다. 앱 0.1.0 debug, 코드 기준 `f8832c1`. 검수 전 카드 10장이 있는 개발용 버전이다. `accessibility-review`의 Android 48dp·큰 글꼴 기준을 참고했으며 TalkBack 전체 검수는 아니다.
 
 ## 발견: P2 시스템 상태바와 제목 겹침 — 미수정

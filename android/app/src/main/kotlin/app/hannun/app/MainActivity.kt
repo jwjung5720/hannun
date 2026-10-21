@@ -1,12 +1,14 @@
 package app.hannun.app
 
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.lifecycleScope
 import app.hannun.core.designsystem.HannunTheme
+import app.hannun.core.designsystem.HannunWindowFrame
 import app.hannun.core.designsystem.applyHannunImmersiveMode
 import app.hannun.core.domain.model.AppLanguage
 import kotlinx.coroutines.launch
@@ -25,14 +27,17 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        val bars = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         window.applyHannunImmersiveMode()
         setContent {
             HannunTheme(
                 ink = currentInkTheme(),
                 japanese = LocalConfiguration.current.resolveAppLanguage() == AppLanguage.JA,
             ) {
-                HannunApp((application as HannunApplication).container)
+                HannunWindowFrame {
+                    HannunApp((application as HannunApplication).container)
+                }
             }
         }
     }

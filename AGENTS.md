@@ -33,6 +33,8 @@
 
 ## 2. 기준 문서와 우선순위
 
+2026-10-21 후속: S26 상태바·제목 겹침은 본창/모달의 전체 화면 정책과 시스템 바·컷아웃 안전 영역으로 수정했다. docs/immersive-window-fix.md와 IMPLEMENTATION-PLAN.md 15장에 TDD·첫 커밋 `6d8cec3` 뒤 리뷰·후속 수정·실기기 200% 검증을 기록했다. 최종 전체 build는 캐시/홈 Lint 생성물 복구 후 `--max-workers=1 --no-build-cache`로 통과했으며 Android/JVM 571개 실패/건너뜀 0이다. 별도 현지화 작업의 문구와 콘텐츠는 유지했다.
+
 충돌하면 위가 이긴다.
 1. **HTML 프로토타입의 동작** — `design/index.html`(단독본 `HANNUN.html`). 사용자가 "CP-002 HTML"이라 부르는 것이 이것.
 2. [PRD-SRS.md](PRD-SRS.md) (v1.0, Android 기준)

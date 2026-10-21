@@ -30,6 +30,8 @@ fun HannunImmersiveDialog() {
                 if (focused) window.applyHannunImmersiveMode()
             }
         observer.addOnWindowFocusChangeListener(listener)
-        onDispose { if (observer.isAlive) observer.removeOnWindowFocusChangeListener(listener) }
+        onDispose {
+            if (observer.isAlive) observer.removeOnWindowFocusChangeListener(listener)
+        }
     }
 }
