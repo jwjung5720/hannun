@@ -10,6 +10,9 @@ interface ChallengeDao {
     @Query("SELECT * FROM challenge_session WHERE session_id = :id")
     suspend fun session(id: String): ChallengeSessionEntity?
 
+    @Query("SELECT * FROM challenge_session ORDER BY started_at DESC, session_id DESC LIMIT 1")
+    suspend fun latestSession(): ChallengeSessionEntity?
+
     @Upsert
     suspend fun saveSession(session: ChallengeSessionEntity)
 

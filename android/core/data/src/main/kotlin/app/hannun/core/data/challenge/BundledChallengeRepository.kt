@@ -34,6 +34,7 @@ class BundledChallengeRepository(
             require(manifest.challengeInt("schema_version") == 1)
             val requested = version ?: manifest.challengeText("current_version")
             require(requested.matches(Regex("[a-zA-Z0-9._-]{1,80}")))
+            require(!requested.equals("manifest", ignoreCase = true))
             val row = manifest.getJSONObject("files").opt(requested) ?: return@withContext null
             require(row is JSONObject)
             val file = row.challengeText("file")

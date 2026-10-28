@@ -11,6 +11,7 @@ object ChallengeLocalizer {
         language: AppLanguage,
         preview: Boolean = false,
     ): LocalizedChallenge? {
+        if (!preview && activity.translations["en"]?.status != PublicationStatus.PUBLISHED) return null
         val preferred = activity.translations[language.tag]?.takeIf { preview || it.status == PublicationStatus.PUBLISHED }
         if (preferred != null) return LocalizedChallenge(activity, preferred, language, false)
         val english = activity.translations["en"]?.takeIf { preview || it.status == PublicationStatus.PUBLISHED } ?: return null

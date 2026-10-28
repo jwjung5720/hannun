@@ -14,6 +14,7 @@ import app.hannun.core.domain.port.IdGenerator
 import app.hannun.core.domain.result.DomainResult
 import app.hannun.core.domain.rules.ChallengeCatalogRules
 import app.hannun.core.domain.rules.ChallengeLocalizer
+import app.hannun.core.domain.rules.ChallengeProgressRules
 import kotlinx.coroutines.CancellationException
 
 enum class ChallengeError { STORAGE, CONTENT, UNAVAILABLE, STALE, INVALID_CHOICE, ALREADY_ANSWERED }
@@ -31,6 +32,12 @@ class ChallengeEngine(
     private val ids: IdGenerator,
     private val time: CurrentTime,
 ) {
+    suspend fun resumeLatest(language: AppLanguage): DomainResult<ChallengeView, ChallengeError> =
+        guardStorage(ChallengeError.STORAGE) {
+            val id = store.transaction { it.latestSession()?.id } ?: return@guardStorage DomainResult.Err(ChallengeError.UNAVAILABLE)
+            load(id, language)
+        }
+
     suspend fun start(
         lessonId: String,
         language: AppLanguage,
@@ -152,6 +159,7 @@ class ChallengeEngine(
         attempts: List<ChallengeAttempt>,
         language: AppLanguage,
     ): ChallengeView {
+        ChallengeProgressRules.requireConsistent(session, catalog, attempts)
         val current = session.currentActivityId?.let { id -> catalog.activities.first { it.id == id } }
         return ChallengeView(
             session,

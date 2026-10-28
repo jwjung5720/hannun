@@ -18,8 +18,8 @@ cd android
 .\gradlew.bat verifyChallenges --max-workers=2
 ```
 
-카탈로그 버전은 불변이다. 이미 출력된 버전의 바이트를 바꾸면 제작기가 거부한다. 변경할 때는 새 버전을 만들고 과거 버전 자산을 유지해야 진행 기록을 복원할 수 있다. 앱 원격 갱신은 아직 지원하지 않는다.
+카탈로그 버전은 불변이다. 이미 출력된 버전의 바이트를 바꾸면 제작기가 거부한다. 변경할 때는 새 버전을 만들고 과거 버전의 원본과 자산을 유지해야 진행 기록을 복원할 수 있다. `--source <새 원본 JSON>`으로 다음 버전을 지정하고 필요하면 `--output <출력 폴더>`를 지정한다. `manifest`는 대소문자와 무관하게 예약 이름이다. 중복 JSON 키도 거부한다. 앱 원격 갱신은 아직 지원하지 않는다.
 
-런타임 `ChallengeCatalogParser`와 `ChallengeCatalogRules`가 중복·참조·선택지·정답·강조 구간·번역·검수 정보를 검사한다. `verifyChallenges`는 현재 번들·원본 일치와 기본 9개 활동·초안 차단도 검증한다. 전체 build 및 직접 assembleRelease에도 연결되어 있다. 기존 카드 발행 수·출시 기준을 이 활동 수로 대체하지 않는다.
+런타임 `ChallengeCatalogParser`와 `ChallengeCatalogRules`가 중복·참조·선택지·정답·강조 구간·번역·검수 정보를 검사한다. 발행 일본어에는 발행 영어 폴백도 필요하다. `verifyChallenges`는 모든 유지 버전의 원본·번들·manifest 일치와 런타임 파싱, 기본 9개 활동·초안 차단도 검증한다. 전체 build 및 직접 assembleRelease에도 연결되어 있다. 기존 카드 발행 수·출시 기준을 이 활동 수로 대체하지 않는다.
 
 AppContainer는 debug에서만 초안을 허용하고 release/benchmark는 발행된 활동만 시작할 수 있다. 현재 release에서 시작 가능한 단원은 없다. 실제 문제 화면과 접근성·기기 검증은 후속 작업이다.

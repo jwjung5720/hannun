@@ -8,6 +8,7 @@ import java.time.LocalDate
 object ChallengeCatalogRules {
     fun requireValid(catalog: ChallengeCatalog) {
         require(catalog.version.matches(Regex("[a-zA-Z0-9._-]{1,80}")))
+        require(!catalog.version.equals("manifest", ignoreCase = true))
 
         fun ids(
             values: List<String>,
@@ -48,6 +49,9 @@ object ChallengeCatalogRules {
             require(activity.kind != ChallengeKind.COMPARE || activity.promptIds.size == 2)
             require(activity.translations.keys.all { it in setOf("en", "ja") } && "en" in activity.translations)
             val english = activity.translations.getValue("en")
+            if (activity.translations.values.any { it.status == PublicationStatus.PUBLISHED }) {
+                require(english.status == PublicationStatus.PUBLISHED) { "Published English fallback required" }
+            }
             val choiceIds = english.choices.map { it.id }
             if (activity.kind == ChallengeKind.EXPLAIN) {
                 require(choiceIds.isEmpty() && activity.correctChoiceId == null)

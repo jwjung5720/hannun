@@ -13,6 +13,22 @@ import java.time.Instant
 abstract class ChallengeStoreContract {
     protected abstract fun createStore(): ChallengeStore
 
+    @Test
+    fun `latest session recovers commit before navigation and uses deterministic start order`(): Unit =
+        runBlocking {
+            val store = createStore()
+            store.transaction { it.latestSession() } shouldBe null
+            val old = session("old")
+            val next = session("new").copy(startedAt = old.startedAt.plusSeconds(1))
+            store.transaction {
+                it.saveSession(old)
+                it.saveSession(next)
+            }
+            store.transaction { it.latestSession() } shouldBe next
+            store.transaction { it.saveSession(old.copy(cursor = old.activityIds.size)) }
+            store.transaction { it.latestSession() } shouldBe next
+        }
+
     protected fun session(id: String = "s1") =
         ChallengeSession(id, "test-1", "payment", listOf("intro", "question"), 0, Instant.parse("2026-10-28T00:00:00Z"))
 

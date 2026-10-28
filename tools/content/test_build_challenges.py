@@ -8,6 +8,22 @@ from build_challenges import build
 
 
 class ChallengeBuildTest(unittest.TestCase):
+    def test_manifest_version_name_is_rejected_before_writing(self):
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[2] / ".tmp") as directory:
+            root = Path(directory)
+            source = root / "source.json"
+            source.write_text('{"version":"manifest"}', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                build(source, root / "out")
+
+    def test_duplicate_source_keys_are_not_silently_canonicalized(self):
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[2] / ".tmp") as directory:
+            root = Path(directory)
+            source = root / "source.json"
+            source.write_text('{"version":"test-1","version":"test-2"}', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                build(source, root / "out")
+
     def setUp(self):
         self.temporary_root = Path(__file__).resolve().parents[2] / ".tmp"
         self.temporary_root.mkdir(exist_ok=True)

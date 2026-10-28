@@ -8,6 +8,14 @@ import org.junit.jupiter.api.Test
 
 class ChallengeLocalizerTest {
     @Test
+    fun `production cannot expose a Japanese only published activity`() {
+        val activity = aChallengeCatalog().activities.last()
+        val english = activity.translations.getValue("en")
+        val mixed = activity.copy(translations = mapOf("en" to english.copy(status = PublicationStatus.DRAFT), "ja" to english))
+        ChallengeLocalizer.localize(mixed, AppLanguage.JA) shouldBe null
+    }
+
+    @Test
     fun `draft Japanese falls back as a whole activity with original stable choice IDs`() {
         val activity = aChallengeCatalog().activities.last()
         val japanese = activity.translations.getValue("en").copy(question = "いつ払いますか？", status = PublicationStatus.DRAFT)

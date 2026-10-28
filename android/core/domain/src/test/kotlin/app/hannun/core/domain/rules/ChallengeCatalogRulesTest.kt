@@ -15,6 +15,31 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 
 class ChallengeCatalogRulesTest {
+    @Test
+    fun `published Japanese requires a published English fallback`() {
+        val source = catalog()
+        val activity = source.activities.single()
+        val japanese =
+            activity.translations.getValue("ja").copy(
+                status = PublicationStatus.PUBLISHED,
+                reviewedBy = "test-only-reviewer",
+                reviewedAt = "2026-10-28",
+            )
+        assertThrows(IllegalArgumentException::class.java) {
+            ChallengeCatalogRules.requireValid(
+                source.copy(
+                    activities =
+                        listOf(
+                            activity.copy(
+                                translations =
+                                    activity.translations + ("ja" to japanese),
+                            ),
+                        ),
+                ),
+            )
+        }
+    }
+
     private fun catalog(): ChallengeCatalog {
         val text =
             ChallengeTranslation(

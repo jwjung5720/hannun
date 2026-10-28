@@ -38,10 +38,10 @@
 충돌하면 위가 이긴다.
 1. **HTML 프로토타입의 동작** — `design/index.html`(단독본 `HANNUN.html`). 사용자가 "CP-002 HTML"이라 부르는 것이 이것.
 2. [PRD-SRS.md](PRD-SRS.md) (v1.0, Android 기준)
-3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~34). 사용자 요청 홈 개편·사전·전체 디자인은 ADR-33~34와 PRD 18장/F-45~46이 이전 HTML 외형 기준보다 우선한다.
+3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~35). 사용자 요청 홈 개편·사전·전체 디자인은 ADR-33~34와 PRD 18장/F-45~46이 이전 HTML 외형 기준보다 우선한다. 실전 도전 기반은 ADR-35·F-47을 따른다.
 4. [SCREEN-SPEC.md](SCREEN-SPEC.md), [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md)
 
-전체 디자인 개선 요청(2026-10-21)은 ADR-34와 [Android 디자인 기준](design-system/android-field-guide.md)을 따른다. 이전 HTML의 외형 좌표/픽셀 기준을 새 네이티브 회귀로 대체하며 학습 동작·세션 규칙은 유지한다. 현재 ADR은 01~34다.
+전체 디자인 개선 요청(2026-10-21)은 ADR-34와 [Android 디자인 기준](design-system/android-field-guide.md)을 따른다. 이전 HTML의 외형 좌표/픽셀 기준을 새 네이티브 회귀로 대체하며 학습 동작·세션 규칙은 유지한다. 현재 ADR은 01~35다.
 
 ## 3. 저장소 구조
 
@@ -49,7 +49,7 @@
 android/                     ← 모든 Android 작업은 여기서 (Gradle 루트)
   core/domain/               순수 Kotlin(안쪽 헥사곤): model, rules, usecase, port(인터페이스만), result
   core/testing/              포트의 테스트용 어댑터·빌더·LearningStoreContract (다른 모듈이 재사용)
-  core/data/                 Room·DataStore·매퍼·스키마 v1~3·실제 저장소 계약 테스트
+  core/data/                 Room·DataStore·매퍼·스키마 v1~4·실제 저장소 계약 테스트
   core/designsystem/         Compose 토큰·공통 컴포넌트·검증한 번들 폰트·라이선스
   feature/onboarding/        저장 가능한 3단계 온보딩·재소개
   feature/home/              홈 MVI·범주 저장·세션 확인·이어하기
@@ -105,6 +105,8 @@ cd android
 9. Compose/Robolectric에서 화면 제목만 보고 즉시 `runBlocking`으로 DB를 읽으면 진행 중인 메인 코루틴이 저장소 잠금을 놓지 못해 교착될 수 있다. 데이터 로딩이 끝난 행동·상태를 기다리거나 비동기 결과의 완료 플래그를 `waitUntil`로 확인한다. 전환 중에는 이전 화면도 남으므로 행동 레이블뿐 아니라 클릭 가능·활성 상태까지 선택한다.
 
 ## 7. 현재 인수인계: Phase 20 준비까지 진행, 실제 출시 게이트 대기
+
+2026-10-28 후속: 행동 선택·간판 차이 비교·해독 조각의 구현 전 문제를 해결하는 실전 도전 기반을 추가했다(ADR-35·F-47). `ChallengeEngine`은 별도 응답·진행·최근 세션 복원·언어 전체 폴백을 제공하고 기존 SRS를 갱신하지 않는다. Room v4로 v1~3을 보존 이관하며 진도 초기화는 도전 테이블도 원자 삭제한다. `android/content/challenges`의 9개 활동(설명 3·채점 6)은 모두 편집 초안이며 실제 표지 수집·사람 검수 완료가 아니다. 독립 번들 제작기와 `verifyChallenges`가 원본/모든 버전/해시·참조·발행 조건을 검사하고 전체 build·assembleRelease에 연결된다. debug만 초안을 허용한다. 새 문제 화면·사진·OCR·온라인 사전은 후속이며 공개하지 않았다. 상세는 docs/sign-challenge-foundation.md·sign-challenge-foundation-review.md와 IMPLEMENTATION-PLAN.md 16장을 따른다.
 
 2026-10-20 후속: S20 Ultra(SM-G988N)가 연결되어 debug 앱을 설치했다. 사용자 요청으로 기본 팩 10장을 debug 전용 학습 어댑터에 연결했다(`cf3375a`, ADR-32). en/ja 의미에 검수 전 표시가 있고 사진·음성·일반 학습/복습을 사용한다. 원본 DRAFT·발행 카탈로그 0장은 그대로이며 release/benchmark에는 이 어댑터가 없다. 실제 기기 출시 검증 게이트는 여전히 별도다. Phase 20의 아래 기기 미연결 기록은 당시 상태다.
 

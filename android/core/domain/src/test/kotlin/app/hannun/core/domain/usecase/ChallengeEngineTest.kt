@@ -23,6 +23,31 @@ class ChallengeEngineTest {
     private val engine = ChallengeEngine(store, content, IdGenerator { "session" }, time)
 
     @Test
+    fun `latest persisted session is recoverable without a navigation session ID`(): Unit =
+        runBlocking {
+            engine.start("payment", AppLanguage.EN)
+            val recreated = ChallengeEngine(store, content, IdGenerator { "unused" }, time)
+            recreated
+                .resumeLatest(AppLanguage.JA)
+                .valueOrNull()!!
+                .session.id shouldBe "session"
+            recreated
+                .resumeLatest(AppLanguage.JA)
+                .valueOrNull()!!
+                .current!!
+                .language shouldBe AppLanguage.EN
+        }
+
+    @Test
+    fun `inconsistent saved cursor is a non destructive storage error`(): Unit =
+        runBlocking {
+            engine.start("payment", AppLanguage.EN)
+            store.transaction { tx -> tx.saveSession(tx.session("session")!!.copy(cursor = 1)) }
+            engine.load("session", AppLanguage.EN).errorOrNull() shouldBe ChallengeError.STORAGE
+            store.transaction { it.session("session")!!.cursor } shouldBe 1
+        }
+
+    @Test
     fun `explanation is unscored and response survives engine recreation and language change`(): Unit =
         runBlocking {
             val initial = requireNotNull(engine.start("payment", AppLanguage.EN).valueOrNull())

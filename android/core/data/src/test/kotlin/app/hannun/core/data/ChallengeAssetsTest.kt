@@ -23,6 +23,33 @@ import java.io.File
 @Config(sdk = [35])
 class ChallengeAssetsTest {
     @Test
+    fun `every bundled version has matching source bytes valid references and an indexed hash`(): Unit =
+        runBlocking {
+            val assets = RuntimeEnvironment.getApplication().assets
+            val manifest = JSONObject(assets.open("challenges/manifest.json").bufferedReader().use { it.readText() })
+            val files = manifest.getJSONObject("files")
+            val versions = files.keys().asSequence().toSet()
+            assertTrue(versions.isNotEmpty() && manifest.getString("current_version") in versions)
+            val source = File(requireNotNull(System.getProperty("hannun.challengeSource")))
+            val expected = versions.map { "$it.json" }.toSet()
+            assertEquals(
+                expected,
+                source
+                    .listFiles()!!
+                    .filter { it.extension == "json" }
+                    .map { it.name }
+                    .toSet(),
+            )
+            assertEquals(expected, assets.list("challenges")!!.filter { it != "manifest.json" }.toSet())
+            val repository = BundledChallengeRepository(assets, Dispatchers.IO)
+            versions.forEach { version ->
+                assertEquals(version, repository.catalog(version)!!.version)
+                val bundled = assets.open("challenges/$version.json").use { it.readBytes() }
+                assertTrue(source.resolve("$version.json").readBytes().contentEquals(bundled))
+            }
+        }
+
+    @Test
     fun `challenge catalog is packaged as an independent versioned asset`() {
         val assets = RuntimeEnvironment.getApplication().assets
         assertTrue("Missing independently bundled challenge catalog", assets.list("challenges")!!.contains("challenge-1.json"))

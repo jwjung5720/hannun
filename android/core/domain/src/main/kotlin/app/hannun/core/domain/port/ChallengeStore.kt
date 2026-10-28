@@ -11,6 +11,9 @@ interface ChallengeStore {
 interface ChallengeTransaction {
     suspend fun session(id: String): ChallengeSession?
 
+    /** Recover even when the process died after commit but before navigation received the ID. */
+    suspend fun latestSession(): ChallengeSession?
+
     suspend fun saveSession(session: ChallengeSession)
 
     suspend fun attempts(sessionId: String): List<ChallengeAttempt>

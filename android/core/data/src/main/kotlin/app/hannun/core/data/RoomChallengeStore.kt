@@ -25,6 +25,8 @@ class RoomChallengeStore(
         private val dao: ChallengeDao,
         private val logger: Logger,
     ) : ChallengeTransaction {
+        override suspend fun latestSession(): ChallengeSession? = dao.latestSession()?.let { session(it.sessionId) }
+
         private fun <T> decode(block: () -> T): T? =
             try {
                 block()

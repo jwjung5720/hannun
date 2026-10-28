@@ -20,6 +20,9 @@ class InMemoryChallengeStore : ChallengeStore {
                 object : ChallengeTransaction {
                     override suspend fun session(id: String): ChallengeSession? = workingSessions[id]
 
+                    override suspend fun latestSession(): ChallengeSession? =
+                        workingSessions.values.maxWithOrNull(compareBy<ChallengeSession> { it.startedAt }.thenBy { it.id })
+
                     override suspend fun saveSession(session: ChallengeSession) {
                         workingSessions[session.id] =
                             session.copy(activityIds = session.activityIds.toList())
