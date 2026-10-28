@@ -61,6 +61,30 @@ class MigrationTest {
     }
 
     @Test
+    fun `MIG-06 v1 v2 and v3 migrate to v4 with challenge schema and preserved learning`(): Unit =
+        runBlocking {
+            for (version in 1..3) {
+                context.deleteDatabase(name)
+                createLegacy(version)
+                helper
+                    .runMigrationsAndValidate(
+                        name,
+                        4,
+                        true,
+                        LearningDatabase.MIGRATION_1_2,
+                        LearningDatabase.MIGRATION_2_3,
+                        LearningDatabase.MIGRATION_3_4,
+                    ).close()
+                LearningDatabase.open(context, name).use { database ->
+                    database.openHelper.writableDatabase.version shouldBe 4
+                    RoomLearningStore(database).transaction { it.progress(CardId("c1"))?.consecutiveKnown } shouldBe 2
+                    RoomLearningStore(database).transaction { it.events(SessionId("s1")).size } shouldBe 1
+                    RoomChallengeStore(database).transaction { it.attempts("missing") } shouldBe emptyList()
+                }
+            }
+        }
+
+    @Test
     fun `MIG-01 v1 to v2 preserves rows and validates exported schema`() {
         createLegacy(1)
         helper.runMigrationsAndValidate(name, 2, true, LearningDatabase.MIGRATION_1_2).use { db ->
@@ -134,7 +158,7 @@ class MigrationTest {
                     it.events(SessionId("s1")).size shouldBe 1
                 }
                 val sql = db.openHelper.writableDatabase
-                sql.version shouldBe 3
+                sql.version shouldBe 4
                 sql.query("SELECT name FROM sqlite_master WHERE type='index' AND name IN ('ux_rating_active','ux_session_open')").use {
                     it.count shouldBe 2
                 }

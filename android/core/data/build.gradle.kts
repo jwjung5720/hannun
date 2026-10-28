@@ -22,6 +22,9 @@ android {
             it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
             it.systemProperty("hannun.contentRoot", rootProject.file("app/src/main/assets/content/base").absolutePath)
             it.inputs.dir(rootProject.file("app/src/main/assets/content/base")).withPropertyName("bundledContent")
+            it.systemProperty("hannun.challengeSource", rootProject.file("content/challenges").absolutePath)
+            it.inputs.dir(rootProject.file("content/challenges")).withPropertyName("challengeSource")
+            it.inputs.dir(rootProject.file("app/src/main/assets/challenges")).withPropertyName("bundledChallenges")
         }
     }
 }
@@ -61,6 +64,13 @@ val verifyContent by tasks.registering {
     dependsOn("testDebugUnitTest")
 }
 tasks.named("check") { dependsOn(verifyContent) }
+
+val verifyChallenges by tasks.registering {
+    group = "verification"
+    description = "Validate versioned challenge assets with the runtime parser, provenance and source parity checks."
+    dependsOn("testDebugUnitTest")
+}
+tasks.named("check") { dependsOn(verifyChallenges) }
 
 // Explicit publishing check: ordinary builds never silently pass an absent external archive.
 tasks.withType<Test>().configureEach {

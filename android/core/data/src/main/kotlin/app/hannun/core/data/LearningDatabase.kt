@@ -8,13 +8,39 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.sync.Mutex
 
-@Database(entities = [ProgressEntity::class, SessionEntity::class, EventEntity::class], version = 3, exportSchema = true)
+@Database(
+    entities = [
+        ProgressEntity::class, SessionEntity::class, EventEntity::class,
+        ChallengeSessionEntity::class, ChallengeAttemptEntity::class,
+    ],
+    version = 4,
+    exportSchema = true,
+)
 abstract class LearningDatabase : RoomDatabase() {
     internal val writeMutex = Mutex()
 
     abstract fun learningDao(): LearningDao
 
+    abstract fun challengeDao(): ChallengeDao
+
     companion object {
+        val MIGRATION_3_4: Migration =
+            object : Migration(3, 4) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    dropCustomIndices(db)
+                    db.execSQL(
+                        "CREATE TABLE IF NOT EXISTS challenge_session (session_id TEXT NOT NULL PRIMARY KEY, " +
+                            "catalog_version TEXT NOT NULL, " +
+                            "lesson_id TEXT NOT NULL, activity_ids TEXT NOT NULL, cursor INTEGER NOT NULL, started_at INTEGER NOT NULL)",
+                    )
+                    db.execSQL(
+                        "CREATE TABLE IF NOT EXISTS challenge_attempt (attempt_id TEXT NOT NULL PRIMARY KEY, session_id TEXT NOT NULL, " +
+                            "activity_id TEXT NOT NULL, choice_id TEXT, correct INTEGER, answered_at INTEGER NOT NULL, " +
+                            "FOREIGN KEY(session_id) REFERENCES challenge_session(session_id) ON UPDATE NO ACTION ON DELETE CASCADE)",
+                    )
+                    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS ux_challenge_response ON challenge_attempt(session_id, activity_id)")
+                }
+            }
         val MIGRATION_1_2: Migration =
             object : Migration(1, 2) {
                 override fun migrate(db: SupportSQLiteDatabase) {
@@ -43,7 +69,7 @@ abstract class LearningDatabase : RoomDatabase() {
                 }
             return builder
                 .openHelperFactory(PreservingOpenHelperFactory())
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .addCallback(
                     object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) = createIndices(db)

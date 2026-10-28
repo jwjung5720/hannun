@@ -64,6 +64,21 @@ class AppContainer(
     private val database by lazy { LearningDatabase.open(requireNotNull(context)) }
     private val roomStore by lazy { RoomLearningStore(database, logger) }
     val learningStore: LearningStore get() = roomStore
+    val challengeStore: app.hannun.core.domain.port.ChallengeStore by lazy {
+        app.hannun.core.data
+            .RoomChallengeStore(database, logger)
+    }
+    val challengeContent: app.hannun.core.domain.port.ChallengeContentRepository by lazy {
+        app.hannun.core.data.challenge.BundledChallengeRepository(
+            requireNotNull(context).assets,
+            dispatchers.io,
+            previewsAllowed = BuildConfig.DEBUG,
+        )
+    }
+    val challenges by lazy {
+        app.hannun.core.domain.usecase
+            .ChallengeEngine(challengeStore, challengeContent, idGenerator, currentTime)
+    }
     val progressResetter: ProgressResetter get() = roomStore
     val analytics: AnalyticsTracker by lazy { ConsentAnalyticsTracker(settings, NoopAnalyticsQueue) }
     internal val appLanguageController by lazy {

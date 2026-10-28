@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "files": {
+    "challenge-1": {
+      "file": "challenge-1.json",
+      "size": 13304,
+      "sha256": "70abdaa6ba39914d65105e5288b80c13eee97d2517de0b5ac555b1325ac8bce5"
+    }
+  },
+  "current_version": "challenge-1"
+}
