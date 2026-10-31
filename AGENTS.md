@@ -106,7 +106,7 @@ cd android
 
 ## 7. 현재 인수인계: Phase 20 준비까지 진행, 실제 출시 게이트 대기
 
-2026-10-31 후속: 도전 기반 위에 `:feature:challenge` 화면과 홈 진입·`challenge` 경로를 추가했다(`dd37785`→리뷰 수정 `f201992`). 표시 모델은 응답 저장 전 정답·피드백·해설·강조를 갖지 않고, 저장 실패 시 같은 요청만 재시도하며, 언어는 표시만 바꾼다. 홈 진입은 `hasStartableLessons`(엔진과 같은 초안 게이트)일 때만 보여 현재 debug 전용이다. 전체 build Android/JVM 633개 실패/건너뜀 0. 상세는 docs/sign-challenge-screen.md와 IMPLEMENTATION-PLAN.md 17장. 사람 검수·사진·실기기 TalkBack·새 화면 PNG는 후속이다.
+2026-10-31 후속: 도전 기반 위에 `:feature:challenge` 화면과 홈 진입·`challenge` 경로를 추가했다(`dd37785`→리뷰 수정 `f201992`→화면 검토 수정 `a9f9d11`). 표시 모델은 응답 저장 전 정답·피드백·해설·강조를 갖지 않고, 저장 실패 시 같은 요청만 재시도하며, 언어는 표시만 바꾼다. 홈 진입은 `hasStartableLessons`(엔진과 같은 초안 게이트)일 때만 보여 현재 debug 전용이다. 한국어 원문은 낭독 텍스트에도 `ko` 구간을 둔다. 전체 build Android/JVM 636개 실패/건너뜀 0. 상세는 docs/sign-challenge-screen.md와 IMPLEMENTATION-PLAN.md 17장. 사람 검수·사진·실기기 TalkBack·새 화면 PNG는 후속이다.
 
 2026-10-28 후속: 행동 선택·간판 차이 비교·해독 조각의 구현 전 문제를 해결하는 실전 도전 기반을 추가했다(ADR-35·F-47). `ChallengeEngine`은 별도 응답·진행·최근 세션 복원·언어 전체 폴백을 제공하고 기존 SRS를 갱신하지 않는다. Room v4로 v1~3을 보존 이관하며 진도 초기화는 도전 테이블도 원자 삭제한다. `android/content/challenges`의 9개 활동(설명 3·채점 6)은 모두 편집 초안이며 실제 표지 수집·사람 검수 완료가 아니다. 독립 번들 제작기와 `verifyChallenges`가 원본/모든 버전/해시·참조·발행 조건을 검사하고 전체 build·assembleRelease에 연결된다. debug만 초안을 허용한다. 새 문제 화면·사진·OCR·온라인 사전은 후속이며 공개하지 않았다. 상세는 docs/sign-challenge-foundation.md·sign-challenge-foundation-review.md와 IMPLEMENTATION-PLAN.md 16장을 따른다.
 
