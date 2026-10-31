@@ -57,7 +57,16 @@ class PassportViewModel(
         when (intent) {
             PassportIntent.StartRecord -> if (current.available && draft == null && !current.busy) setDraft(RecordDraft(ids.newId()))
             is PassportIntent.PhotoPicked ->
-                if (draft?.step == RecordStep.PHOTO && !current.busy) launchAction { importPhoto(draft, intent.source) }
+                when {
+                    current.busy -> Unit
+                    draft?.step == RecordStep.PHOTO -> launchAction { importPhoto(draft, intent.source) }
+                    // The camera app can outlive this process; its photo then arrives before any draft exists.
+                    draft == null && current.available -> {
+                        val restarted = RecordDraft(ids.newId())
+                        setDraft(restarted)
+                        launchAction { importPhoto(restarted, intent.source) }
+                    }
+                }
             PassportIntent.PhotoUnavailable -> if (draft != null) fail(PassportError.PHOTO)
             PassportIntent.SkipPhoto ->
                 if (draft?.step == RecordStep.PHOTO) {
@@ -67,16 +76,25 @@ class PassportViewModel(
             is PassportIntent.Query -> if (draft?.step == RecordStep.WORD) setDraft(draft.copy(query = intent.text.take(MAX_QUERY)))
             is PassportIntent.PickWord ->
                 if (draft?.step == RecordStep.WORD && intent.id in cards) setDraft(draft.copy(step = RecordStep.MODE, cardId = intent.id))
-            PassportIntent.ShowMeaning ->
-                if (draft?.step ==
-                    RecordStep.MODE
-                ) {
-                    setDraft(draft.copy(step = RecordStep.REVEAL, guessing = false))
+            PassportIntent.ShowMeaning -> if (draft?.step == RecordStep.MODE) setDraft(draft.showMeaning())
+            PassportIntent.GuessFirst ->
+                if (draft?.step == RecordStep.MODE) {
+                    // A guess after seeing the answer would not be a first guess.
+                    setDraft(
+                        if (draft.cardId in
+                            draft.revealed
+                        ) {
+                            draft.showMeaning()
+                        } else {
+                            draft.copy(step = RecordStep.GUESS, guessing = true)
+                        },
+                    )
                 }
-            PassportIntent.GuessFirst -> if (draft?.step == RecordStep.MODE) setDraft(draft.copy(step = RecordStep.GUESS, guessing = true))
             is PassportIntent.Guess ->
                 if (draft?.step == RecordStep.GUESS && current.guesses.any { it.id == intent.id }) {
-                    setDraft(draft.copy(step = RecordStep.REVEAL, guess = intent.id))
+                    setDraft(
+                        draft.copy(step = RecordStep.REVEAL, guess = intent.id, revealed = draft.revealed + setOfNotNull(draft.cardId)),
+                    )
                 }
             is PassportIntent.Note -> if (draft != null) setDraft(draft.copy(note = intent.text.take(Discovery.MAX_NOTE)))
             PassportIntent.Save -> if (draft?.step == RecordStep.REVEAL && !current.busy) launchAction { save(draft) }
@@ -103,6 +121,15 @@ class PassportViewModel(
             PassportIntent.DismissError -> clearError()
         }
     }
+
+    private fun RecordDraft.showMeaning() =
+        copy(
+            step = RecordStep.REVEAL,
+            guessing = false,
+            guess = null,
+            revealed =
+                revealed + setOfNotNull(cardId),
+        )
 
     private fun back(draft: RecordDraft) {
         clearError()

@@ -54,6 +54,8 @@ data class RecordDraft(
     val guessing: Boolean = false,
     val guess: CardId? = null,
     val note: String = "",
+    /** Cards whose meaning this record already showed; they can no longer be recorded as guessed first. */
+    val revealed: Set<CardId> = emptySet(),
 )
 
 /** Revealed only after the learner asked for the meaning or made a guess. */

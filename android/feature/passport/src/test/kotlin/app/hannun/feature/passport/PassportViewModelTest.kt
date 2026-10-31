@@ -256,6 +256,64 @@ class PassportViewModelTest {
         }
 
     @Test
+    fun `a camera photo returning after process death starts a record instead of being dropped`(): Unit =
+        runTest {
+            val recreated = model()
+            recreated.state.value.draft shouldBe null
+            go(recreated, PassportIntent.PhotoPicked("content://camera/capture"))
+            val draft = recreated.state.value.draft!!
+            draft.step shouldBe RecordStep.WORD
+            photos.stored shouldBe setOf(draft.photo!!)
+        }
+
+    @Test
+    fun `after the meaning was shown the same word cannot be recorded as guessed first`(): Unit =
+        runTest {
+            val model = model()
+            go(
+                model,
+                PassportIntent.StartRecord,
+                PassportIntent.SkipPhoto,
+                PassportIntent.PickWord(CardId("exit")),
+                PassportIntent.ShowMeaning,
+                PassportIntent.Back,
+                PassportIntent.PickWord(CardId("exit")),
+                PassportIntent.GuessFirst,
+            )
+            model.state.value.guesses shouldBe emptyList()
+            model.state.value.reveal!!
+                .correct shouldBe null
+            go(model, PassportIntent.Save)
+            store.all().single().mode shouldBe DiscoveryMode.HELPED
+        }
+
+    @Test
+    fun `a wrong guess cannot be retried after seeing the answer`(): Unit =
+        runTest {
+            val model = model()
+            go(
+                model,
+                PassportIntent.StartRecord,
+                PassportIntent.SkipPhoto,
+                PassportIntent.PickWord(CardId("takeout")),
+                PassportIntent.GuessFirst,
+            )
+            val wrong =
+                model.state.value.guesses
+                    .first { it.id != CardId("takeout") }
+            go(
+                model,
+                PassportIntent.Guess(wrong.id),
+                PassportIntent.Back,
+                PassportIntent.PickWord(CardId("takeout")),
+                PassportIntent.GuessFirst,
+            )
+            model.state.value.guesses shouldBe emptyList()
+            go(model, PassportIntent.Save)
+            store.all().single().mode shouldBe DiscoveryMode.HELPED
+        }
+
+    @Test
     fun `notes are limited to the stored maximum`(): Unit =
         runTest {
             val model = model()
