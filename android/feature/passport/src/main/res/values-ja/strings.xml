@@ -31,6 +31,10 @@
     <string name="passport_photo_privacy">保存するときに、位置情報などの写真の情報は削除されます。</string>
     <string name="passport_step_word">どの韓国語を見ましたか</string>
     <string name="passport_search">韓国語で検索</string>
+    <string name="passport_find_in_photo">写真から韓国語を探す</string>
+    <string name="passport_read_privacy">文字の読み取りはこの端末で行います。Google ML Kitが端末の機種やエラーなどの匿名の診断情報を送ることがありますが、写真は送りません。</string>
+    <string name="passport_found_in_photo">写真で見つかった言葉</string>
+    <string name="passport_found_nothing">ガイドにある韓国語は見つかりませんでした。一覧から選んでください。</string>
     <string name="passport_no_match">一致する看板がありません。</string>
     <string name="passport_step_mode">どう確認しますか</string>
     <string name="passport_show_meaning">意味を見る</string>

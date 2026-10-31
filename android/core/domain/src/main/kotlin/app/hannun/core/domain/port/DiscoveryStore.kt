@@ -23,3 +23,11 @@ interface DiscoveryPhotos {
 
     suspend fun names(): Set<String>
 }
+
+/**
+ * Reads text in an app-private photo on the device. Results are only suggestions: the learner still
+ * confirms the word, and a failure or an empty result never blocks recording.
+ */
+interface SignTextReader {
+    suspend fun read(photo: String): List<String>
+}

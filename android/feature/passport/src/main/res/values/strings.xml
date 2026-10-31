@@ -32,6 +32,10 @@
     <string name="passport_photo_privacy">Location and other photo details are removed when the photo is saved.</string>
     <string name="passport_step_word">Which Korean did you see?</string>
     <string name="passport_search">Search the Korean</string>
+    <string name="passport_find_in_photo">Find Korean in this photo</string>
+    <string name="passport_read_privacy">Text is read on this phone. Google ML Kit may send anonymous diagnostics such as device model and errors, not your photo.</string>
+    <string name="passport_found_in_photo">Found in your photo</string>
+    <string name="passport_found_nothing">No Korean from the guide was found. Pick it from the list.</string>
     <string name="passport_no_match">No sign matches.</string>
     <string name="passport_step_mode">How do you want to check it?</string>
     <string name="passport_show_meaning">Show the meaning</string>

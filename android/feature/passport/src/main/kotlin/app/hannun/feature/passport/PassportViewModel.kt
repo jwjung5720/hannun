@@ -37,6 +37,9 @@ class PassportViewModel(
     private var discoveries: List<Discovery> = emptyList()
     private var retry: (suspend () -> Unit)? = null
 
+    /** Suggestions belong to one photo file, so replacing the photo drops them. */
+    private var read: Pair<String, List<CardId>>? = null
+
     init {
         launchAction {
             reload()
@@ -119,6 +122,10 @@ class PassportViewModel(
                 if (!current.busy) launchAction(action)
             }
             PassportIntent.DismissError -> clearError()
+            PassportIntent.FindInPhoto -> {
+                val photo = draft?.photo
+                if (draft?.step == RecordStep.WORD && photo != null && book.canRead && !current.busy) launchAction { readPhoto(photo) }
+            }
         }
     }
 
@@ -167,6 +174,12 @@ class PassportViewModel(
             }
             is DomainResult.Err -> fail(PassportError.PHOTO)
         }
+    }
+
+    private suspend fun readPhoto(photo: String) {
+        val found = book.suggest(photo, cards.mapValues { it.value.card.koreanText })
+        read = photo to found
+        setDraft(state.value.draft)
     }
 
     private suspend fun save(draft: RecordDraft) {
@@ -223,6 +236,7 @@ class PassportViewModel(
             state.value.copy(
                 loading = false,
                 available = cards.isNotEmpty(),
+                canRead = book.canRead,
                 entries = discoveries.map { PassportEntry(it, cards[it.cardId]?.let(::display)) },
                 missions =
                     DiscoveryRules.missions(discoveries, cards.keys).map { mission ->
@@ -266,7 +280,18 @@ class PassportViewModel(
                 null
             }
         val picked = cardId?.let { id -> cards[id]?.let { WordOption(id, it.card.koreanText) } }
-        mutableState.value = state.value.copy(draft = draft, words = words, picked = picked, guesses = guesses, reveal = reveal)
+        val readNow = read?.takeIf { draft?.step == RecordStep.WORD && draft.photo != null && it.first == draft.photo }
+        val suggestions = readNow?.second?.mapNotNull { id -> cards[id]?.let { WordOption(id, it.card.koreanText) } } ?: emptyList()
+        mutableState.value =
+            state.value.copy(
+                draft = draft,
+                words = words,
+                picked = picked,
+                guesses = guesses,
+                reveal = reveal,
+                suggestions = suggestions,
+                readFinished = readNow != null,
+            )
     }
 
     private fun display(card: LocalizedCard) =

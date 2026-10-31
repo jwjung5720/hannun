@@ -45,4 +45,26 @@ object DiscoveryRules {
                 .take(2)
         return (others + target).sortedBy { it.value }.shuffled(random)
     }
+
+    /**
+     * Installed cards whose Korean appears in recognized text, in reading order. OCR often splits
+     * syllables with spaces or punctuation, so only Hangul and digits are compared.
+     */
+    fun suggest(
+        lines: List<String>,
+        korean: Map<CardId, String>,
+        limit: Int = 5,
+    ): List<CardId> {
+        val text = compact(lines.joinToString(""))
+        if (text.isEmpty()) return emptyList()
+        return korean
+            .mapNotNull { (id, word) ->
+                val key = compact(word)
+                if (key.isEmpty()) null else text.indexOf(key).takeIf { it >= 0 }?.let { Triple(id, it, key.length) }
+            }.sortedWith(compareBy<Triple<CardId, Int, Int>> { it.second }.thenByDescending { it.third }.thenBy { it.first.value })
+            .map { it.first }
+            .take(limit)
+    }
+
+    private fun compact(value: String) = value.filter { it in '가'..'힣' || it in 'ㄱ'..'ㆎ' || it.isDigit() }
 }

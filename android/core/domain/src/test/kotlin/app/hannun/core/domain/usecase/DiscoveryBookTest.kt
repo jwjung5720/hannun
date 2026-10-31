@@ -6,6 +6,7 @@ import app.hannun.core.domain.model.DiscoveryMode
 import app.hannun.core.domain.model.MissionId
 import app.hannun.core.domain.rules.DiscoveryRules
 import app.hannun.core.testing.FakeDiscoveryPhotos
+import app.hannun.core.testing.FakeSignTextReader
 import app.hannun.core.testing.InMemoryDiscoveryStore
 import app.hannun.core.testing.aDiscovery
 import io.kotest.matchers.shouldBe
@@ -104,6 +105,30 @@ class DiscoveryBookTest {
             book.cleanOrphans(keep = setOf(pending))
             photos.stored shouldBe setOf(kept, pending)
             photos.stored.contains(orphan) shouldBe false
+        }
+
+    @Test
+    fun `recognized text suggests installed cards in reading order ignoring OCR spacing`(): Unit =
+        runBlocking {
+            val korean = mapOf("exit" to "출구", "transfer" to "환승", "restroom" to "화장실", "takeout" to "포장").mapKeys { CardId(it.key) }
+            DiscoveryRules.suggest(listOf("3번 출구 →", "환 승 통로"), korean) shouldBe listOf(CardId("exit"), CardId("transfer"))
+            DiscoveryRules.suggest(listOf("화장실·포장 가능"), korean) shouldBe listOf(CardId("restroom"), CardId("takeout"))
+            DiscoveryRules.suggest(listOf("EXIT", ""), korean) shouldBe emptyList()
+            DiscoveryRules.suggest(listOf("출구 출구"), korean) shouldBe listOf(CardId("exit"))
+        }
+
+    @Test
+    fun `text reading is optional and failures only mean no suggestions`(): Unit =
+        runBlocking {
+            val korean = mapOf(CardId("exit") to "출구")
+            val reader = FakeSignTextReader(listOf("출구"))
+            val reading = DiscoveryBook(store, photos, time, reader = reader)
+            reading.suggest("p.jpg", korean) shouldBe listOf(CardId("exit"))
+            reader.fail = true
+            reading.suggest("p.jpg", korean) shouldBe emptyList()
+            book.suggest("p.jpg", korean) shouldBe emptyList()
+            reading.canRead shouldBe true
+            book.canRead shouldBe false
         }
 
     @Test

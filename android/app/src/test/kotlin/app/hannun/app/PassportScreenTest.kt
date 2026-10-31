@@ -116,6 +116,41 @@ class PassportScreenTest {
     }
 
     @Test
+    fun `reading a photo is an explicit action with a privacy note and its finds are Korean choices`() {
+        var last: PassportIntent? = null
+        val word =
+            base.copy(
+                draft = RecordDraft("r", RecordStep.WORD, photo = "p.jpg"),
+                canRead = true,
+                words = listOf(WordOption(CardId("exit"), "출구")),
+            )
+        val state = androidx.compose.runtime.mutableStateOf(word)
+        compose.setContent { HannunTheme { PassportScreen(state.value, { last = it }, {}, {}, {}) } }
+        compose.onNodeWithText("Find Korean in this photo").performScrollTo().performClick()
+        last shouldBe PassportIntent.FindInPhoto
+        compose
+            .onNodeWithText(
+                "Text is read on this phone. Google ML Kit may send anonymous diagnostics such as device model and errors, not your photo.",
+            ).performScrollTo()
+            .assertIsDisplayed()
+        state.value = word.copy(readFinished = true, suggestions = listOf(WordOption(CardId("exit"), "출구")))
+        compose.onNodeWithText("Found in your photo").assertIsDisplayed()
+        compose.onAllNodesWithText("출구")[0].performClick()
+        last shouldBe PassportIntent.PickWord(CardId("exit"))
+        state.value = word.copy(readFinished = true)
+        compose.onNodeWithText("No Korean from the guide was found. Pick it from the list.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `without a photo or a reader the find action is not offered`() {
+        val state = androidx.compose.runtime.mutableStateOf(base.copy(draft = RecordDraft("r", RecordStep.WORD), canRead = true))
+        compose.setContent { HannunTheme { PassportScreen(state.value, {}, {}, {}, {}) } }
+        compose.onNodeWithText("Find Korean in this photo").assertDoesNotExist()
+        state.value = base.copy(draft = RecordDraft("r", RecordStep.WORD, photo = "p.jpg"), canRead = false)
+        compose.onNodeWithText("Find Korean in this photo").assertDoesNotExist()
+    }
+
+    @Test
     fun `guess step shows meanings without any verdict`() {
         var last: PassportIntent? = null
         show(

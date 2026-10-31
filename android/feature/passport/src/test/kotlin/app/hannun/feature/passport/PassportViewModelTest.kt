@@ -15,6 +15,7 @@ import app.hannun.core.domain.model.PublicationStatus
 import app.hannun.core.domain.port.ContentRepository
 import app.hannun.core.domain.usecase.DiscoveryBook
 import app.hannun.core.testing.FakeDiscoveryPhotos
+import app.hannun.core.testing.FakeSignTextReader
 import app.hannun.core.testing.InMemoryDiscoveryStore
 import app.hannun.core.testing.SequentialIdGenerator
 import app.hannun.core.testing.aDiscovery
@@ -311,6 +312,75 @@ class PassportViewModelTest {
             model.state.value.guesses shouldBe emptyList()
             go(model, PassportIntent.Save)
             store.all().single().mode shouldBe DiscoveryMode.HELPED
+        }
+
+    @Test
+    fun `reading the photo runs only on request and suggests Korean without meanings`(): Unit =
+        runTest {
+            val reader = FakeSignTextReader(listOf("3번 출구", "화 장 실"))
+            val model =
+                PassportViewModel(
+                    DiscoveryBook(store, photos, time, reader = reader),
+                    content,
+                    SequentialIdGenerator("rec"),
+                    AppLanguage.EN,
+                    this,
+                )
+            runCurrent()
+            go(model, PassportIntent.StartRecord, PassportIntent.PhotoPicked("content://a"))
+            model.state.value.canRead shouldBe true
+            reader.requested shouldBe emptyList()
+            model.state.value.suggestions shouldBe emptyList()
+            go(model, PassportIntent.FindInPhoto)
+            reader.requested shouldBe
+                listOf(
+                    model.state.value.draft!!
+                        .photo!!,
+                )
+            model.state.value.suggestions
+                .map { it.korean } shouldBe listOf("출구", "화장실")
+            model.state.value.readFinished shouldBe true
+            model.state.value.suggestions
+                .toString()
+                .contains("Way out") shouldBe false
+            go(model, PassportIntent.PickWord(CardId("exit")))
+            model.state.value.draft!!
+                .step shouldBe RecordStep.MODE
+        }
+
+    @Test
+    fun `failed or empty reading never blocks the record and a new photo clears old suggestions`(): Unit =
+        runTest {
+            val reader = FakeSignTextReader(listOf("출구"))
+            val model =
+                PassportViewModel(
+                    DiscoveryBook(store, photos, time, reader = reader),
+                    content,
+                    SequentialIdGenerator("rec"),
+                    AppLanguage.EN,
+                    this,
+                )
+            runCurrent()
+            go(model, PassportIntent.StartRecord, PassportIntent.PhotoPicked("content://a"), PassportIntent.FindInPhoto)
+            model.state.value.suggestions.size shouldBe 1
+            go(model, PassportIntent.Back, PassportIntent.PhotoPicked("content://b"))
+            model.state.value.suggestions shouldBe emptyList()
+            model.state.value.readFinished shouldBe false
+            reader.fail = true
+            go(model, PassportIntent.FindInPhoto)
+            model.state.value.error shouldBe null
+            model.state.value.readFinished shouldBe true
+            model.state.value.suggestions shouldBe emptyList()
+            model.state.value.words.size shouldBe 4
+        }
+
+    @Test
+    fun `without a photo or a reader there is nothing to read`(): Unit =
+        runTest {
+            val model = model()
+            model.state.value.canRead shouldBe false
+            go(model, PassportIntent.StartRecord, PassportIntent.SkipPhoto, PassportIntent.FindInPhoto)
+            model.state.value.readFinished shouldBe false
         }
 
     @Test

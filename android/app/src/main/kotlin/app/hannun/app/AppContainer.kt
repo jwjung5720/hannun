@@ -90,6 +90,7 @@ class AppContainer(
             discoveryPhotos,
             currentTime,
             logger,
+            reader = MlKitSignTextReader(requireNotNull(context), discoveryPhotos, dispatchers.io),
         )
     }
     val progressResetter: ProgressResetter get() = roomStore

@@ -8,7 +8,9 @@ import app.hannun.core.domain.port.DiscoveryPhotos
 import app.hannun.core.domain.port.DiscoveryStore
 import app.hannun.core.domain.port.Logger
 import app.hannun.core.domain.port.NoopLogger
+import app.hannun.core.domain.port.SignTextReader
 import app.hannun.core.domain.result.DomainResult
+import app.hannun.core.domain.rules.DiscoveryRules
 import kotlinx.coroutines.CancellationException
 
 enum class DiscoveryError { STORAGE, PHOTO, UNKNOWN_CARD, INVALID }
@@ -29,7 +31,27 @@ class DiscoveryBook(
     private val photos: DiscoveryPhotos,
     private val time: CurrentTime,
     private val logger: Logger = NoopLogger,
+    private val reader: SignTextReader? = null,
 ) {
+    val canRead: Boolean get() = reader != null
+
+    /** Optional help: recognition errors become an empty suggestion list, never a blocking error. */
+    suspend fun suggest(
+        photo: String,
+        korean: Map<CardId, String>,
+    ): List<CardId> {
+        val active = reader ?: return emptyList()
+        if (!photo.matches(Discovery.PHOTO_NAME)) return emptyList()
+        return try {
+            DiscoveryRules.suggest(active.read(photo), korean)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            logger.warn("DiscoveryBook") { "Text recognition unavailable" }
+            emptyList()
+        }
+    }
+
     suspend fun list(): DomainResult<List<Discovery>, DiscoveryError> =
         guardStorage(DiscoveryError.STORAGE) { DomainResult.Ok(store.all()) }
 

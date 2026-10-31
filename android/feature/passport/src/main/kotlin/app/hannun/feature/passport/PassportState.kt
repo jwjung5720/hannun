@@ -83,6 +83,12 @@ data class PassportState(
     val words: List<WordOption> = emptyList(),
     /** The Korean the learner picked (no meaning). */
     val picked: WordOption? = null,
+    /** True when on-device text reading is available in this build. */
+    val canRead: Boolean = false,
+    /** Korean found in the current photo, after the learner asked; never meanings. */
+    val suggestions: List<WordOption> = emptyList(),
+    /** The current photo was read (possibly finding nothing). */
+    val readFinished: Boolean = false,
     val guesses: List<GuessOption> = emptyList(),
     val reveal: Reveal? = null,
     val delete: DeleteRequest? = null,
@@ -100,6 +106,9 @@ sealed interface PassportIntent {
     data object PhotoUnavailable : PassportIntent
 
     data object SkipPhoto : PassportIntent
+
+    /** Runs on-device text reading on the current photo; only on the learner's request. */
+    data object FindInPhoto : PassportIntent
 
     data class Query(
         val text: String,

@@ -292,6 +292,7 @@ private fun ColumnScope.RecordFlow(
         }
         RecordStep.WORD -> {
             Heading(stringResource(R.string.passport_step_word))
+            if (draft.photo != null && state.canRead) PhotoReading(state, enabled, onIntent)
             OutlinedTextField(
                 draft.query,
                 { onIntent(PassportIntent.Query(it)) },
@@ -360,6 +361,53 @@ private fun ColumnScope.RecordFlow(
     }
     if (draft.step != RecordStep.REVEAL) {
         HannunTextButton(stringResource(R.string.passport_cancel), { onIntent(PassportIntent.Cancel) }, enabled = enabled)
+    }
+}
+
+/** On-device text reading, run only when asked; its finds are Korean choices, never meanings. */
+@Composable
+private fun PhotoReading(
+    state: PassportState,
+    enabled: Boolean,
+    onIntent: (PassportIntent) -> Unit,
+) {
+    val palette = LocalHannunPalette.current
+    if (!state.readFinished) {
+        HannunButton(
+            stringResource(R.string.passport_find_in_photo),
+            { onIntent(PassportIntent.FindInPhoto) },
+            Modifier.fillMaxWidth(),
+            enabled,
+            prominent = false,
+        )
+        Text(stringResource(R.string.passport_read_privacy), style = MaterialTheme.typography.bodySmall, color = palette.muted)
+        if (state.busy) CircularProgressIndicator()
+        return
+    }
+    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (state.suggestions.isEmpty()) {
+            Text(stringResource(R.string.passport_found_nothing), style = MaterialTheme.typography.bodyMedium, color = palette.muted)
+        } else {
+            Text(stringResource(R.string.passport_found_in_photo), style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                state.suggestions.forEach { word ->
+                    Surface(
+                        onClick = { onIntent(PassportIntent.PickWord(word.id)) },
+                        enabled = enabled,
+                        shape = RoundedCornerShape(HannunRadii.Control),
+                        color = palette.primarySoft,
+                        contentColor = palette.brandInk,
+                        modifier = Modifier.heightIn(min = HannunSpacing.Touch),
+                    ) {
+                        HannunKoreanText(
+                            word.korean,
+                            MaterialTheme.typography.titleLarge,
+                            Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -3,6 +3,7 @@ package app.hannun.core.testing
 import app.hannun.core.domain.model.Discovery
 import app.hannun.core.domain.port.DiscoveryPhotos
 import app.hannun.core.domain.port.DiscoveryStore
+import app.hannun.core.domain.port.SignTextReader
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -53,4 +54,17 @@ class FakeDiscoveryPhotos : DiscoveryPhotos {
     }
 
     override suspend fun names(): Set<String> = stored.toSet()
+}
+
+class FakeSignTextReader(
+    var lines: List<String> = emptyList(),
+) : SignTextReader {
+    var fail = false
+    val requested = mutableListOf<String>()
+
+    override suspend fun read(photo: String): List<String> {
+        requested += photo
+        check(!fail) { "recognizer unavailable" }
+        return lines
+    }
 }
