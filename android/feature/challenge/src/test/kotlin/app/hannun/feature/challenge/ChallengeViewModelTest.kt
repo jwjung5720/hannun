@@ -249,6 +249,25 @@ class ChallengeViewModelTest {
         }
 
     @Test
+    fun `language change while the write is suspended in storage still relocalizes its result`(): Unit =
+        runTest {
+            val model = startedAt("compare")
+            val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+            store.gate = gate
+            model.accept(ChallengeIntent.Choose("yes"))
+            runCurrent()
+            model.updateLanguage(AppLanguage.JA)
+            runCurrent()
+            store.gate = null
+            gate.complete(Unit)
+            runCurrent()
+            val shown = model.state.value.activity!!
+            shown.outcome!!.correct shouldBe true
+            shown.language shouldBe AppLanguage.JA
+            shown.question shouldBe "駐車できるのはどちら"
+        }
+
+    @Test
     fun `recreated screen offers the unfinished challenge and resumes on the saved activity`(): Unit =
         runTest {
             val first = startedAt("compare")
@@ -361,8 +380,12 @@ internal class FailingChallengeStore(
     var lost = false
     val attempted = mutableListOf<ChallengeAttempt>()
 
+    /** Holds the next transaction open, like a slow Room write, until completed. */
+    var gate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+
     override suspend fun <T> transaction(block: suspend (ChallengeTransaction) -> T): T =
         inner.transaction { tx ->
+            gate?.await()
             block(
                 object : ChallengeTransaction by tx {
                     override suspend fun session(id: String): ChallengeSession? = if (lost) null else tx.session(id)

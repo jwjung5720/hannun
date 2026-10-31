@@ -112,7 +112,7 @@ class ChallengeViewModel(
             try {
                 action()
                 // A language change that arrived during the save is applied to its result.
-                if (shownLanguage != language) relocalize()
+                while (shownLanguage != language) relocalize()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -161,8 +161,9 @@ class ChallengeViewModel(
     }
 
     private suspend fun start(lessonId: String) {
-        when (val started = engine.start(lessonId, language)) {
-            is DomainResult.Ok -> show(started.value)
+        val target = language
+        when (val started = engine.start(lessonId, target)) {
+            is DomainResult.Ok -> show(started.value, target)
             is DomainResult.Err ->
                 when (started.error) {
                     ChallengeError.STORAGE -> fail(ChallengeUiError.STORAGE) { start(lessonId) }
@@ -178,28 +179,32 @@ class ChallengeViewModel(
         sessionId: String,
         keepError: Boolean = false,
     ) {
-        handle(engine.load(sessionId, language), keepError) { open(sessionId) }
+        val target = language
+        handle(engine.load(sessionId, target), target, keepError) { open(sessionId) }
     }
 
     private suspend fun submit(command: ChallengeAnswer) {
         // Retrying re-sends the identical request so a commit that was reported as failed is not duplicated.
-        handle(engine.answer(command, language)) { submit(command) }
+        val target = language
+        handle(engine.answer(command, target), target) { submit(command) }
     }
 
     private suspend fun advance(
         sessionId: String,
         activityId: String,
     ) {
-        handle(engine.advance(sessionId, activityId, language)) { advance(sessionId, activityId) }
+        val target = language
+        handle(engine.advance(sessionId, activityId, target), target) { advance(sessionId, activityId) }
     }
 
     private suspend fun handle(
         result: DomainResult<ChallengeView, ChallengeError>,
+        requested: AppLanguage,
         keepError: Boolean = false,
         again: suspend () -> Unit,
     ) {
         when (result) {
-            is DomainResult.Ok -> show(result.value, keepError)
+            is DomainResult.Ok -> show(result.value, requested, keepError)
             is DomainResult.Err ->
                 when (result.error) {
                     ChallengeError.STORAGE -> fail(ChallengeUiError.STORAGE, again = again)
@@ -211,15 +216,14 @@ class ChallengeViewModel(
                     }
                     // Another tap or an older request already moved on: show what is saved.
                     ChallengeError.STALE, ChallengeError.ALREADY_ANSWERED, ChallengeError.INVALID_CHOICE ->
-                        state.value.activity?.let { activity ->
-                            handle(engine.load(activity.sessionId, language), again = { open(activity.sessionId) })
-                        }
+                        state.value.activity?.let { activity -> open(activity.sessionId) }
                 }
         }
     }
 
     private suspend fun show(
         view: ChallengeView,
+        requested: AppLanguage,
         keepError: Boolean = false,
     ) {
         val catalog = catalog(view.session.catalogVersion)
@@ -227,7 +231,8 @@ class ChallengeViewModel(
             fail(ChallengeUiError.CONTENT) { open(view.session.id) }
             return
         }
-        shownLanguage = language
+        // The language this view was localized in; a newer switch is applied by launchAction afterwards.
+        shownLanguage = requested
         mutableState.value =
             if (view.session.completed) {
                 state.value.copy(

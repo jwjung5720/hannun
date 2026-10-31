@@ -148,6 +148,24 @@ class ChallengeScreenTest {
     }
 
     @Test
+    fun `a failed lesson list save disables starting until retry succeeds`() {
+        show(
+            ChallengeState(
+                loading = false,
+                lessons = listOf(ChallengeLessonOption("permission", listOf("가능"), 3, 2, false)),
+                resume =
+                    app.hannun.feature.challenge
+                        .ChallengeResumeOption("s1", "permission", 1, 3),
+                error = ChallengeUiError.STORAGE,
+                canRetry = true,
+            ),
+        )
+        compose.onNodeWithText("Start").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Continue").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Try again").assertIsEnabled()
+    }
+
+    @Test
     fun `an empty release catalog explains that nothing is available yet`() {
         show(ChallengeState(loading = false))
         compose.onNodeWithText("No challenges are available yet.").assertIsDisplayed()

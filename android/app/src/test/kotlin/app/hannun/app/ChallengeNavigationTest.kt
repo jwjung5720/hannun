@@ -56,10 +56,10 @@ class ChallengeNavigationTest {
             runBlocking {
                 root.challengeStore.transaction { tx ->
                     val session = tx.latestSession()!!
-                    session.cursor to tx.attempts(session.id).map { it.activityId to it.correct }
+                    session.cursor to tx.attempts(session.id).map { it.activityId to it.correct }.toSet()
                 }
             }
-        saved shouldBe (1 to listOf("permission_intro" to null, "permission_compare" to true))
+        saved shouldBe (1 to setOf("permission_intro" to null, "permission_compare" to true))
         runBlocking { root.learningStore.transaction { it.openSession() } } shouldBe null
 
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }

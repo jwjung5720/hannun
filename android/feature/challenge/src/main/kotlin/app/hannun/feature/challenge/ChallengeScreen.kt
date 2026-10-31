@@ -162,7 +162,8 @@ private fun LessonList(
     onIntent: (ChallengeIntent) -> Unit,
 ) {
     val palette = LocalHannunPalette.current
-    val enabled = !state.busy
+    // A failed save on this list keeps its exact request; only retrying it may continue.
+    val enabled = !state.locked
     Text(stringResource(R.string.challenge_intro), style = MaterialTheme.typography.bodyMedium, color = palette.muted)
     state.resume?.let { resume ->
         Surface(color = palette.primarySoft, shape = RoundedCornerShape(HannunRadii.Card), border = BorderStroke(1.dp, palette.border)) {
