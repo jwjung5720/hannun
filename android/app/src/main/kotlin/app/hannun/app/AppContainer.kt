@@ -79,6 +79,19 @@ class AppContainer(
         app.hannun.core.domain.usecase
             .ChallengeEngine(challengeStore, challengeContent, idGenerator, currentTime)
     }
+    val discoveryPhotos by lazy {
+        app.hannun.core.data
+            .AndroidDiscoveryPhotos(requireNotNull(context), dispatchers.io, idGenerator)
+    }
+    val discoveries by lazy {
+        app.hannun.core.domain.usecase.DiscoveryBook(
+            app.hannun.core.data
+                .RoomDiscoveryStore(database, logger),
+            discoveryPhotos,
+            currentTime,
+            logger,
+        )
+    }
     val progressResetter: ProgressResetter get() = roomStore
     val analytics: AnalyticsTracker by lazy { ConsentAnalyticsTracker(settings, NoopAnalyticsQueue) }
     internal val appLanguageController by lazy {

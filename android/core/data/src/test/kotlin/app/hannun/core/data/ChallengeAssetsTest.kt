@@ -66,12 +66,24 @@ class ChallengeAssetsTest {
             .use { it.readBytes() }
 
     @Test
-    fun `runtime catalog matches editable source and keeps all nine activities in draft`(): Unit =
+    fun `current catalog adds transit and restroom lessons in draft and keeps version one restorable`(): Unit =
         runBlocking {
             val assets = RuntimeEnvironment.getApplication().assets
             val catalog = BundledChallengeRepository(assets, Dispatchers.IO).catalog()!!
-            assertEquals(9, catalog.activities.size)
-            assertEquals(6, catalog.activities.count { it.kind != ChallengeKind.EXPLAIN })
+            assertEquals("challenge-2", catalog.version)
+            assertEquals(listOf("permission", "exclusive", "payment", "transit", "restroom"), catalog.lessons.map { it.id })
+            assertEquals(15, catalog.activities.size)
+            assertEquals(10, catalog.activities.count { it.kind != ChallengeKind.EXPLAIN })
+            // The permission explanation names 금지, so it must also show a 금지 sign.
+            assertTrue(
+                catalog.activities
+                    .first { it.id == "permission_intro" }
+                    .promptIds
+                    .contains("no_photos"),
+            )
+            val first = BundledChallengeRepository(assets, Dispatchers.IO).catalog("challenge-1")!!
+            assertEquals(9, first.activities.size)
+            assertEquals(listOf("parking_yes", "parking_no"), first.activities.first { it.id == "permission_intro" }.promptIds)
             assertTrue(catalog.activities.all { activity -> activity.translations.values.all { it.status == PublicationStatus.DRAFT } })
             assertTrue(catalog.activities.all { ChallengeLocalizer.localize(it, AppLanguage.EN) == null })
             assertTrue(

@@ -76,10 +76,39 @@ class MigrationTest {
                         LearningDatabase.MIGRATION_3_4,
                     ).close()
                 LearningDatabase.open(context, name).use { database ->
-                    database.openHelper.writableDatabase.version shouldBe 4
+                    database.openHelper.writableDatabase.version shouldBe 5
                     RoomLearningStore(database).transaction { it.progress(CardId("c1"))?.consecutiveKnown } shouldBe 2
                     RoomLearningStore(database).transaction { it.events(SessionId("s1")).size } shouldBe 1
                     RoomChallengeStore(database).transaction { it.attempts("missing") } shouldBe emptyList()
+                }
+            }
+        }
+
+    @Test
+    fun `MIG-07 v1 to v4 migrate to v5 with an empty passport and preserved challenges`(): Unit =
+        runBlocking {
+            for (version in 1..4) {
+                context.deleteDatabase(name)
+                createLegacy(version)
+                if (version == 4) {
+                    SQLiteDatabase.openDatabase(context.getDatabasePath(name).path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+                        db.execSQL("INSERT INTO challenge_session VALUES ('cs','challenge-1','payment','[\"a\"]',0,0)")
+                    }
+                }
+                helper
+                    .runMigrationsAndValidate(
+                        name,
+                        5,
+                        true,
+                        LearningDatabase.MIGRATION_1_2,
+                        LearningDatabase.MIGRATION_2_3,
+                        LearningDatabase.MIGRATION_3_4,
+                        LearningDatabase.MIGRATION_4_5,
+                    ).close()
+                LearningDatabase.open(context, name).use { database ->
+                    RoomLearningStore(database).transaction { it.progress(CardId("c1"))?.consecutiveKnown } shouldBe 2
+                    RoomDiscoveryStore(database).all() shouldBe emptyList()
+                    if (version == 4) RoomChallengeStore(database).transaction { it.session("cs")?.lessonId } shouldBe "payment"
                 }
             }
         }
@@ -158,7 +187,7 @@ class MigrationTest {
                     it.events(SessionId("s1")).size shouldBe 1
                 }
                 val sql = db.openHelper.writableDatabase
-                sql.version shouldBe 4
+                sql.version shouldBe 5
                 sql.query("SELECT name FROM sqlite_master WHERE type='index' AND name IN ('ux_rating_active','ux_session_open')").use {
                     it.count shouldBe 2
                 }

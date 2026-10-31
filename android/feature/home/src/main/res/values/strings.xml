@@ -26,6 +26,11 @@
     <string name="home_explore_detail">Your pocket guide to Korean signs</string>
     <string name="home_challenge">Sign challenges</string>
     <string name="home_challenge_detail">Read a sign, then choose what to do</string>
+    <!-- home_challenge_mark, home_passport_mark / decorative Korean glyph badges / hidden from TalkBack / do not translate. -->
+    <string name="home_challenge_mark" translatable="false">문</string>
+    <string name="home_passport_mark" translatable="false">발</string>
+    <string name="home_passport">My sign passport</string>
+    <string name="home_passport_detail">Record the signs you spot on your trip</string>
     <string name="home_learn_tab">Learn</string>
     <string name="home_explore_tab">Signs</string>
     <!-- Home overline. Short, uppercase editorial label. -->

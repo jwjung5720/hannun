@@ -30,21 +30,19 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.hannun.core.designsystem.HannunBackButton
 import app.hannun.core.designsystem.HannunButton
 import app.hannun.core.designsystem.HannunDraftBadge
-import app.hannun.core.designsystem.HannunKorean
+import app.hannun.core.designsystem.HannunKoreanText
 import app.hannun.core.designsystem.HannunRadii
 import app.hannun.core.designsystem.HannunSpacing
 import app.hannun.core.designsystem.HannunTag
@@ -144,6 +142,8 @@ private fun lessonTitle(id: String): String =
             "permission" -> R.string.challenge_lesson_permission
             "exclusive" -> R.string.challenge_lesson_exclusive
             "payment" -> R.string.challenge_lesson_payment
+            "transit" -> R.string.challenge_lesson_transit
+            "restroom" -> R.string.challenge_lesson_restroom
             else -> R.string.challenge_lesson_other
         },
     )
@@ -207,10 +207,12 @@ private fun LessonList(
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.muted,
                 )
+                // Several lessons share the visible label, so TalkBack hears which lesson starts.
+                val startLabel = stringResource(R.string.challenge_start_label, lessonTitle(lesson.id))
                 HannunButton(
                     stringResource(R.string.challenge_start),
                     { onIntent(ChallengeIntent.Start(lesson.id)) },
-                    Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth().semantics { contentDescription = startLabel },
                     enabled,
                 )
             }
@@ -393,20 +395,4 @@ private fun KoreanText(
     highlights: List<ChallengeHighlight>,
     style: TextStyle,
     modifier: Modifier = Modifier,
-) {
-    val palette = LocalHannunPalette.current
-    val annotated =
-        buildAnnotatedString {
-            append(text)
-            // The span (not just the paragraph style) is what TalkBack reads to switch to a Korean voice.
-            addStyle(SpanStyle(localeList = LocaleList("ko")), 0, text.length)
-            highlights.filter { it.start >= 0 && it.end <= text.length && it.start < it.end }.forEach {
-                addStyle(
-                    SpanStyle(background = palette.studyTag, color = palette.onStudyTag, fontWeight = FontWeight.Bold),
-                    it.start,
-                    it.end,
-                )
-            }
-        }
-    Text(annotated, modifier, style = style.copy(fontFamily = HannunKorean, localeList = LocaleList("ko")))
-}
+) = HannunKoreanText(text, style, modifier, highlights.map { it.start until it.end })

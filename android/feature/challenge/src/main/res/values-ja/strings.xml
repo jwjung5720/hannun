@@ -5,7 +5,10 @@
     <string name="challenge_lesson_permission">できる・できない</string>
     <string name="challenge_lesson_exclusive">だれのための表示か</string>
     <string name="challenge_lesson_payment">支払うタイミング</string>
+    <string name="challenge_lesson_transit">駅の表示</string>
+    <string name="challenge_lesson_restroom">トイレの案内</string>
     <string name="challenge_lesson_other">チャレンジ</string>
+    <string name="challenge_start_label">%1$sを始める</string>
     <plurals name="challenge_lesson_questions">
         <item quantity="other">%1$d問</item>
     </plurals>

@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -79,6 +80,9 @@ import app.hannun.feature.learn.LearnViewModel
 import app.hannun.feature.learn.ReportContext
 import app.hannun.feature.onboarding.OnboardingScreen
 import app.hannun.feature.onboarding.OnboardingViewModel
+import app.hannun.feature.passport.PassportIntent
+import app.hannun.feature.passport.PassportScreen
+import app.hannun.feature.passport.PassportViewModel
 import app.hannun.feature.result.ResultEffect
 import app.hannun.feature.result.ResultScreen
 import app.hannun.feature.result.ResultViewModel
@@ -187,6 +191,9 @@ private fun AppNavigation(
                     }
                     composable("challenge") {
                         ChallengeRoute(container) { nav.popBackStack("home", false) }
+                    }
+                    composable("passport") {
+                        PassportRoute(container) { nav.popBackStack("home", false) }
                     }
                     composable("learn/{sessionId}") { entry ->
                         LearningRoute(container, nav, SessionId(requireNotNull(entry.arguments?.getString("sessionId")))) { message ->
@@ -487,12 +494,112 @@ private fun HomeRoute(
     val challengesReady by produceState(false, container, language) {
         value = container.challengeContent.hasStartableLessons(language)
     }
+    // Recording needs at least one installed card to link a find to.
+    val passportReady by produceState(false, container, language) {
+        value =
+            try {
+                container.content
+                    .catalog(language)
+                    .cards
+                    .isNotEmpty()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
+            }
+    }
     HomeScreen(
         state,
         model::accept,
         { nav.navigate("settings") },
         onGuide,
         onChallenge = if (challengesReady) ({ nav.navigate("challenge") { launchSingleTop = true } }) else null,
+        onPassport = if (passportReady) ({ nav.navigate("passport") { launchSingleTop = true } }) else null,
+    )
+}
+
+@Composable
+private fun PassportRoute(
+    container: AppContainer,
+    onExit: () -> Unit,
+) {
+    val language = LocalConfiguration.current.resolveAppLanguage()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val factory =
+        remember(container) {
+            viewModelFactory {
+                initializer {
+                    PassportViewModel(
+                        container.discoveries,
+                        container.content,
+                        container.idGenerator,
+                        language,
+                        CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                    )
+                }
+            }
+        }
+    val model: PassportViewModel = viewModel(key = "passport", factory = factory)
+    LaunchedEffect(model, language) { model.updateLanguage(language) }
+    val state by model.state.collectAsStateWithLifecycle()
+    // One reused cache file; the import re-encodes it into private storage, so nothing accumulates.
+    // The URI is created only when the camera is requested, so a provider failure cannot break the screen.
+    var capture by rememberSaveable { mutableStateOf<String?>(null) }
+    val camera =
+        androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts
+                .TakePicture(),
+        ) { taken -> capture?.takeIf { taken }?.let { model.accept(PassportIntent.PhotoPicked(it)) } }
+    val picker =
+        androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts
+                .PickVisualMedia(),
+        ) { uri -> uri?.let { model.accept(PassportIntent.PhotoPicked(it.toString())) } }
+    PassportScreen(
+        state,
+        model::accept,
+        onExit,
+        onTakePhoto = {
+            try {
+                val file = java.io.File(context.cacheDir, "camera/capture.jpg").apply { parentFile?.mkdirs() }
+                val uri =
+                    androidx.core.content.FileProvider
+                        .getUriForFile(context, "${context.packageName}.photos", file)
+                capture = uri.toString()
+                camera.launch(uri)
+            } catch (_: android.content.ActivityNotFoundException) {
+                model.accept(PassportIntent.PhotoUnavailable)
+            } catch (_: IllegalArgumentException) {
+                model.accept(PassportIntent.PhotoUnavailable)
+            }
+        },
+        onChoosePhoto = {
+            try {
+                picker.launch(
+                    androidx.activity.result.PickVisualMediaRequest(
+                        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly,
+                    ),
+                )
+            } catch (_: android.content.ActivityNotFoundException) {
+                model.accept(PassportIntent.PhotoUnavailable)
+            }
+        },
+        photo = { name, description, modifier ->
+            val file = container.discoveryPhotos.file(name)
+            if (file != null) {
+                coil3.compose.AsyncImage(
+                    model = file,
+                    contentDescription = description,
+                    imageLoader = container.images,
+                    modifier =
+                        modifier.clip(
+                            androidx.compose.foundation.shape
+                                .RoundedCornerShape(12.dp),
+                        ),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                )
+            }
+        },
     )
 }
 

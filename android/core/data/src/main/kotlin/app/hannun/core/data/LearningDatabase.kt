@@ -12,8 +12,9 @@ import kotlinx.coroutines.sync.Mutex
     entities = [
         ProgressEntity::class, SessionEntity::class, EventEntity::class,
         ChallengeSessionEntity::class, ChallengeAttemptEntity::class,
+        DiscoveryEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class LearningDatabase : RoomDatabase() {
@@ -23,7 +24,20 @@ abstract class LearningDatabase : RoomDatabase() {
 
     abstract fun challengeDao(): ChallengeDao
 
+    abstract fun discoveryDao(): DiscoveryDao
+
     companion object {
+        /** Adds the personal sign passport; learning and challenge rows are untouched. */
+        val MIGRATION_4_5: Migration =
+            object : Migration(4, 5) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    dropCustomIndices(db)
+                    db.execSQL(
+                        "CREATE TABLE IF NOT EXISTS discovery (discovery_id TEXT NOT NULL PRIMARY KEY, card_id TEXT NOT NULL, " +
+                            "found_at INTEGER NOT NULL, mode TEXT NOT NULL, guessed_correctly INTEGER, photo TEXT, note TEXT)",
+                    )
+                }
+            }
         val MIGRATION_3_4: Migration =
             object : Migration(3, 4) {
                 override fun migrate(db: SupportSQLiteDatabase) {
@@ -69,7 +83,7 @@ abstract class LearningDatabase : RoomDatabase() {
                 }
             return builder
                 .openHelperFactory(PreservingOpenHelperFactory())
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .addCallback(
                     object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) = createIndices(db)

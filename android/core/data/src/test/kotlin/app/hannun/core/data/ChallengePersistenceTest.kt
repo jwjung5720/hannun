@@ -61,10 +61,10 @@ class ChallengePersistenceTest {
         }
 
     @Test
-    fun `database is upgraded to v4 before challenge writes`() {
+    fun `database is upgraded to at least v4 before challenge writes`() {
         val database = LearningDatabase.open(RuntimeEnvironment.getApplication(), null)
         try {
-            database.openHelper.writableDatabase.version shouldBe 4
+            (database.openHelper.writableDatabase.version >= 4) shouldBe true
         } finally {
             database.close()
         }

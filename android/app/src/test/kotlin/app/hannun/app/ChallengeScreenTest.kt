@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -211,6 +212,24 @@ class ChallengeScreenTest {
         compose.onNodeWithText("Start").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Continue").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Try again").assertIsEnabled()
+    }
+
+    @Test
+    fun `each start button names its lesson for TalkBack and new lessons have titles`() {
+        show(
+            ChallengeState(
+                loading = false,
+                lessons =
+                    listOf(
+                        ChallengeLessonOption("transit", listOf("출구"), 3, 2, true),
+                        ChallengeLessonOption("restroom", listOf("화장실"), 3, 2, true),
+                    ),
+            ),
+        )
+        compose.onNodeWithText("Station signs").assertIsDisplayed()
+        compose.onNodeWithText("Restroom notices").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Start: Station signs").assertExists()
+        compose.onNodeWithContentDescription("Start: Restroom notices").assertExists()
     }
 
     @Test

@@ -87,6 +87,7 @@ dependencies {
     implementation(project(":feature:result"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:challenge"))
+    implementation(project(":feature:passport"))
     implementation(libs.coil.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

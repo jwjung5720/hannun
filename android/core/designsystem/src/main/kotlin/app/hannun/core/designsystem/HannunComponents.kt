@@ -282,3 +282,49 @@ fun HannunSheet(
         content()
     }
 }
+
+/**
+ * Korean source text: bundled Korean font and a ko locale for line breaking, plus a ko locale span in
+ * the semantics text, which is what makes TalkBack switch to a Korean voice. [highlights] are UTF-16
+ * ranges (end exclusive) drawn as decoded fragments.
+ */
+@Composable
+fun HannunKoreanText(
+    text: String,
+    style: androidx.compose.ui.text.TextStyle,
+    modifier: Modifier = Modifier,
+    highlights: List<IntRange> = emptyList(),
+) {
+    val palette = LocalHannunPalette.current
+    val annotated =
+        buildAnnotatedString {
+            append(text)
+            addStyle(
+                SpanStyle(
+                    localeList =
+                        androidx.compose.ui.text.intl
+                            .LocaleList("ko"),
+                ),
+                0,
+                text.length,
+            )
+            highlights.filter { it.first >= 0 && it.last < text.length && !it.isEmpty() }.forEach {
+                addStyle(
+                    SpanStyle(background = palette.studyTag, color = palette.onStudyTag, fontWeight = FontWeight.Bold),
+                    it.first,
+                    it.last + 1,
+                )
+            }
+        }
+    Text(
+        annotated,
+        modifier,
+        style =
+            style.copy(
+                fontFamily = HannunKorean,
+                localeList =
+                    androidx.compose.ui.text.intl
+                        .LocaleList("ko"),
+            ),
+    )
+}

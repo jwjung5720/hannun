@@ -6,7 +6,10 @@
     <string name="challenge_lesson_permission">Allowed or not</string>
     <string name="challenge_lesson_exclusive">Who it’s for</string>
     <string name="challenge_lesson_payment">When to pay</string>
+    <string name="challenge_lesson_transit">Station signs</string>
+    <string name="challenge_lesson_restroom">Restroom notices</string>
     <string name="challenge_lesson_other">Challenge</string>
+    <string name="challenge_start_label">Start: %1$s</string>
     <plurals name="challenge_lesson_questions">
         <item quantity="one">%1$d question</item>
         <item quantity="other">%1$d questions</item>

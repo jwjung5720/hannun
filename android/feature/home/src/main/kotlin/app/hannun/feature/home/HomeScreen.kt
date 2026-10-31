@@ -43,6 +43,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -72,6 +73,8 @@ fun HomeScreen(
     onExplore: () -> Unit = {},
     /** Null hides the entry, e.g. in release builds where no challenge is published yet. */
     onChallenge: (() -> Unit)? = null,
+    /** Null hides the entry, e.g. when no sign is installed to record. */
+    onPassport: (() -> Unit)? = null,
 ) {
     val colors = LocalHannunPalette.current
     val enabled = !state.busy && !state.navigating
@@ -185,31 +188,25 @@ fun HomeScreen(
                             HannunIcon(HannunSymbol.OPEN)
                         }
                     }
-                    if (onChallenge != null) {
-                        Surface(
-                            onClick = onChallenge,
-                            shape = RoundedCornerShape(20.dp),
-                            color = colors.surface,
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("home-challenge"),
-                            enabled = enabled,
-                        ) {
-                            Row(
-                                Modifier.padding(18.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            ) {
-                                HannunIcon(HannunSymbol.EXPLORE)
-                                Column(Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.home_challenge), style = MaterialTheme.typography.titleMedium)
-                                    Text(
-                                        stringResource(R.string.home_challenge_detail),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = colors.muted,
-                                    )
-                                }
-                                HannunIcon(HannunSymbol.OPEN)
-                            }
-                        }
+                    onChallenge?.let {
+                        FeatureEntry(
+                            stringResource(R.string.home_challenge_mark),
+                            stringResource(R.string.home_challenge),
+                            stringResource(R.string.home_challenge_detail),
+                            it,
+                            enabled,
+                            "home-challenge",
+                        )
+                    }
+                    onPassport?.let {
+                        FeatureEntry(
+                            stringResource(R.string.home_passport_mark),
+                            stringResource(R.string.home_passport),
+                            stringResource(R.string.home_passport_detail),
+                            it,
+                            enabled,
+                            "home-passport",
+                        )
                     }
                     Text(
                         stringResource(R.string.home_collections),
@@ -281,6 +278,40 @@ fun HomeScreen(
                 }
             },
         )
+    }
+}
+
+/** A Korean glyph badge (like the brand mark) keeps these entries distinct from the tab icons. */
+@Composable
+private fun FeatureEntry(
+    mark: String,
+    title: String,
+    detail: String,
+    onClick: () -> Unit,
+    enabled: Boolean,
+    tag: String,
+) {
+    val colors = LocalHannunPalette.current
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = colors.surface,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag(tag),
+        enabled = enabled,
+    ) {
+        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Surface(shape = RoundedCornerShape(10.dp), color = colors.primarySoft, contentColor = colors.brandInk) {
+                Box(Modifier.size(32.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+                    app.hannun.core.designsystem
+                        .HannunKoreanText(mark, MaterialTheme.typography.titleMedium)
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = colors.muted)
+            }
+            HannunIcon(HannunSymbol.OPEN)
+        }
     }
 }
 
