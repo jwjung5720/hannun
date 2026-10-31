@@ -32,6 +32,11 @@
             android:exported="false">
             <meta-data android:name="autoStoreLocales" android:value="true" />
         </service>
+        <!-- ML Kit must not start with every launch; MlKitSignTextReader initializes it on the first read request. -->
+        <provider
+            android:name="com.google.mlkit.common.internal.MlKitInitProvider"
+            android:authorities="${applicationId}.mlkitinitprovider"
+            tools:node="remove" />
         <!-- Only for handing the camera app a cache file to write one passport photo into. -->
         <provider
             android:name="androidx.core.content.FileProvider"

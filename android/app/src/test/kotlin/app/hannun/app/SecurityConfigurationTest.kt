@@ -50,6 +50,17 @@ class SecurityConfigurationTest {
     }
 
     @Test
+    fun `ML Kit does not start with the app but only when a photo is read`() {
+        val providers =
+            context.packageManager
+                .getPackageInfo(context.packageName, PackageManager.GET_PROVIDERS)
+                .providers
+                .orEmpty()
+                .map { it.name }
+        providers.none { it == "com.google.mlkit.common.internal.MlKitInitProvider" } shouldBe true
+    }
+
+    @Test
     fun `only required normal permissions survive manifest merging`() {
         val permissions =
             context.packageManager

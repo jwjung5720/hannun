@@ -5,6 +5,7 @@ import android.net.Uri
 import app.hannun.core.data.AndroidDiscoveryPhotos
 import app.hannun.core.domain.port.SignTextReader
 import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.common.MlKit
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
@@ -21,7 +22,10 @@ internal class MlKitSignTextReader(
     private val photos: AndroidDiscoveryPhotos,
     private val io: CoroutineDispatcher,
 ) : SignTextReader {
-    private val recognizer by lazy { TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build()) }
+    private val recognizer by lazy {
+        initializeOnce(context.applicationContext)
+        TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
+    }
 
     override suspend fun read(photo: String): List<String> =
         withContext(io) {
@@ -35,5 +39,14 @@ internal class MlKitSignTextReader(
 
     private companion object {
         const val TIMEOUT_SECONDS = 20L
+        private var initialized = false
+
+        /** Replaces the removed MlKitInitProvider; nothing of ML Kit runs until a photo is read. */
+        @Synchronized
+        fun initializeOnce(context: Context) {
+            if (initialized) return
+            MlKit.initialize(context)
+            initialized = true
+        }
     }
 }
