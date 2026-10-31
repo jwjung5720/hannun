@@ -41,7 +41,7 @@
 3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~35). 사용자 요청 홈 개편·사전·전체 디자인은 ADR-33~34와 PRD 18장/F-45~46이 이전 HTML 외형 기준보다 우선한다. 실전 도전 기반은 ADR-35·F-47을 따른다.
 4. [SCREEN-SPEC.md](SCREEN-SPEC.md), [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md)
 
-전체 디자인 개선 요청(2026-10-21)은 ADR-34와 [Android 디자인 기준](design-system/android-field-guide.md)을 따른다. 이전 HTML의 외형 좌표/픽셀 기준을 새 네이티브 회귀로 대체하며 학습 동작·세션 규칙은 유지한다. 현재 ADR은 01~35다.
+전체 디자인 개선 요청(2026-10-21)은 ADR-34와 [Android 디자인 기준](design-system/android-field-guide.md)을 따른다. 이전 HTML의 외형 좌표/픽셀 기준을 새 네이티브 회귀로 대체하며 학습 동작·세션 규칙은 유지한다. 현재 ADR은 01~36이다.
 
 ## 3. 저장소 구조
 
@@ -105,6 +105,8 @@ cd android
 9. Compose/Robolectric에서 화면 제목만 보고 즉시 `runBlocking`으로 DB를 읽으면 진행 중인 메인 코루틴이 저장소 잠금을 놓지 못해 교착될 수 있다. 데이터 로딩이 끝난 행동·상태를 기다리거나 비동기 결과의 완료 플래그를 `waitUntil`로 확인한다. 전환 중에는 이전 화면도 남으므로 행동 레이블뿐 아니라 클릭 가능·활성 상태까지 선택한다.
 
 ## 7. 현재 인수인계: Phase 20 준비까지 진행, 실제 출시 게이트 대기
+
+2026-10-31 후속 2: 간판 여권(`:feature:passport`, Room v5 `discovery`, ADR-36)·목적별 미션·실전 도전 `challenge-2`(교통·화장실 단원)를 추가했다(`24c0566`→리뷰 수정 `11c72ce`). 여권 사진은 앱 전용 폴더에 재인코딩해 EXIF를 제거하고 백업하지 않는다. 진도 초기화와 분리한다. OCR·온라인 사전·위젯은 사용자 결정 대기다. 전체 build Android/JVM 681개 실패/건너뜀 0. 상세는 docs/feature-implementation-report-2026-10-31.md와 IMPLEMENTATION-PLAN.md 18장.
 
 2026-10-31 후속: 도전 기반 위에 `:feature:challenge` 화면과 홈 진입·`challenge` 경로를 추가했다(`dd37785`→리뷰 수정 `f201992`→화면 검토 수정 `a9f9d11`). 표시 모델은 응답 저장 전 정답·피드백·해설·강조를 갖지 않고, 저장 실패 시 같은 요청만 재시도하며, 언어는 표시만 바꾼다. 홈 진입은 `hasStartableLessons`(엔진과 같은 초안 게이트)일 때만 보여 현재 debug 전용이다. 한국어 원문은 낭독 텍스트에도 `ko` 구간을 둔다. 전체 build Android/JVM 636개 실패/건너뜀 0. 상세는 docs/sign-challenge-screen.md와 IMPLEMENTATION-PLAN.md 17장. 사람 검수·사진·실기기 TalkBack·새 화면 PNG는 후속이다.
 
