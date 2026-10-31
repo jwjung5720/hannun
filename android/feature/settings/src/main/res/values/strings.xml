@@ -38,11 +38,13 @@
     <string name="privacy_storage_title">A little learning, on your device.</string>
     <string name="privacy_storage_body">Your sign ratings, review dates, selected category and saved sessions are stored on this device. Your device’s backup and restore settings may also apply.</string>
     <string name="privacy_analytics_title">No account needed.</string>
-    <string name="privacy_analytics_body">Usage analytics are optional and off by default. This version sends no usage statistics. Turning the option off removes unsent events. No location, camera, microphone or contact access is requested.</string>
+    <string name="privacy_analytics_body">Usage analytics are optional and off by default. HANNUN itself sends no usage statistics. Turning the option off removes unsent events. No location, camera, microphone or contact permission is requested; passport photos are taken with your camera app.</string>
     <string name="privacy_audio_title">Listen to the included audio.</string>
     <string name="privacy_audio_body">Prepared pronunciation files play locally. Your voice is never recorded. The app does not send requests or credentials to a speech generation service.</string>
     <string name="privacy_reset_title">Reset your progress.</string>
     <string name="privacy_reset_body">Reset progress removes your ratings, review schedule and saved sessions. Your settings and sign files stay. Removing the app may remove your progress.</string>
+    <string name="privacy_passport_title">Your sign passport.</string>
+    <string name="privacy_passport_body">Records, notes and photos you add stay on this device and are not included in backups. Location and other details are removed from saved photos. Reading Korean in a photo runs on this device only when you ask, using Google ML Kit, which may send anonymous diagnostics such as device model, performance and errors to Google. Your photo is not sent. Delete records in the passport; resetting progress does not remove them.</string>
     <string name="privacy_reports_title">Your report stays in your hands.</string>
     <string name="privacy_reports_body">Copy a sign reference to keep with your question. When a support address is available, you can open an email draft and choose whether to send it in your email app. No report is sent automatically.</string>
     <string name="privacy_photos_title">About the photographs.</string>

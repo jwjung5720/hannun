@@ -943,3 +943,7 @@ Gradle 캐시 포장과 홈 Lint 생성물 누락 오류 후 해당 모듈 생�
 - 첫 전체 build 후 `24c0566` 커밋. 커밋 후 리뷰에서 카메라 복귀 중 프로세스 종료 시 사진 유실, 답을 본 뒤 추측이 '먼저 맞힘'으로 저장되는 문제를 재현 테스트 3개로 확인하고 수정해 `11c72ce`로 커밋했다.
 - 최종 전체 `build --max-workers=2` 5분 37초 통과. Android/JVM **681개 실패/오류/건너뜀 0**. 콘텐츠 도구 Python 14개 통과. 로컬 로그 android/features-build.log·features-review-build.log.
 - 모든 새 콘텐츠는 편집 초안이며 release 진입은 숨겨진다. 실기기·TalkBack·사용자 검증은 후속이다.
+
+## 19. ML Kit 한국어 OCR (2026-10-31)
+
+사용자가 ML Kit 약관에 동의해 간판 여권에 요청 시에만 동작하는 기기 내 한국어 OCR 후보 제안을 추가했다(`com.google.mlkit:text-recognition-korean:16.0.1`, 앱 포함형). 도메인 규칙·ViewModel·화면 Red를 확인한 뒤 구현해 `5a2ac97`로 커밋했다. 커밋 후 리뷰에서 ML Kit 시작 Provider가 모든 실행에서 초기화되는 문제를 매니페스트 재현 테스트로 확인하고, Provider 제거와 첫 요청 시 초기화로 수정했다(`d2be7ac`). ML Kit 진단 전송을 반영해 개인정보 안내를 고치고 개인정보 화면 PNG 5장을 명시적으로 갱신·확인했다. release 범용 APK는 9.4MB → 52.8MB(ABI 4종 네이티브 라이브러리)이며, 최종 전체 build Android/JVM 689개 실패/건너뜀 0. 실기기 인식률·전송 시점은 확인하지 않았다. 상세는 docs/feature-implementation-report-2026-10-31.md 8장.

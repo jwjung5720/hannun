@@ -35,11 +35,13 @@
     <string name="privacy_storage_title">学びの記録は、この端末に。</string>
     <string name="privacy_storage_body">評価・復習予定・選んだカテゴリ・保存中の学習は、この端末に保存されます。端末のバックアップと復元の設定も適用される場合があります。</string>
     <string name="privacy_analytics_title">アカウントは不要です。</string>
-    <string name="privacy_analytics_body">利用状況の共有は任意で、最初はオフになっています。このバージョンでは利用統計を送信しません。オフにすると未送信の記録を削除します。位置情報・カメラ・マイク・連絡先へのアクセスは求めません。</string>
+    <string name="privacy_analytics_body">利用状況の共有は任意で、最初はオフになっています。HANNUN自体は利用統計を送信しません。オフにすると未送信の記録を削除します。位置情報・カメラ・マイク・連絡先の権限は求めません。パスポートの写真は端末のカメラアプリで撮影します。</string>
     <string name="privacy_audio_title">用意された音声で発音を確認。</string>
     <string name="privacy_audio_body">発音音声は端末内で再生します。声を録音することはありません。音声生成サービスにリクエストや認証情報を送信しません。</string>
     <string name="privacy_reset_title">学習記録をリセットするには。</string>
     <string name="privacy_reset_body">リセットすると評価・復習予定・保存中の学習を削除します。設定と看板ファイルは残ります。アプリを削除すると記録も失われることがあります。</string>
+    <string name="privacy_passport_title">看板パスポートについて。</string>
+    <string name="privacy_passport_body">追加した記録・メモ・写真はこの端末にだけ保存され、バックアップには含まれません。保存する写真から位置情報などは削除されます。写真の韓国語の読み取りは、求めたときだけ端末内でGoogle ML Kitを使って行います。ML Kitは端末の機種・性能・エラーなどの匿名の診断情報をGoogleに送ることがあります。写真は送信しません。記録はパスポートで削除できます。学習記録のリセットでは削除されません。</string>
     <string name="privacy_reports_title">報告の送信は、ご自身で。</string>
     <string name="privacy_reports_body">看板の情報をコピーして、問い合わせに添えられます。サポート窓口が用意されたらメールの下書きを開けます。送信するかどうかは、メールアプリでご自身で決められます。自動送信はしません。</string>
     <string name="privacy_photos_title">写真について。</string>
