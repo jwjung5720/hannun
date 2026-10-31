@@ -1,0 +1,43 @@
+<resources>
+    <!-- Sign challenges: separate from card reviews. Korean sign text never comes from these resources. -->
+    <string name="challenge_title">Sign challenges</string>
+    <string name="challenge_intro">Short questions about words that often appear on signs.</string>
+    <string name="challenge_back">Back</string>
+    <string name="challenge_lesson_permission">Allowed or not</string>
+    <string name="challenge_lesson_exclusive">Who it’s for</string>
+    <string name="challenge_lesson_payment">When to pay</string>
+    <string name="challenge_lesson_other">Challenge</string>
+    <plurals name="challenge_lesson_questions">
+        <item quantity="one">%1$d question</item>
+        <item quantity="other">%1$d questions</item>
+    </plurals>
+    <string name="challenge_start">Start</string>
+    <string name="challenge_resume_title">Pick up where you left off</string>
+    <string name="challenge_resume_detail">%1$s · step %2$d of %3$d</string>
+    <string name="challenge_continue">Continue</string>
+    <string name="challenge_empty">No challenges are available yet.</string>
+    <string name="challenge_loading">Loading challenges…</string>
+    <string name="challenge_step">Step %1$d of %2$d</string>
+    <string name="challenge_kind_explain">Read</string>
+    <string name="challenge_kind_compare">Compare</string>
+    <string name="challenge_kind_action">What to do</string>
+    <string name="challenge_sign">Sign</string>
+    <string name="challenge_acknowledge">I’ve read this</string>
+    <string name="challenge_next">Next</string>
+    <string name="challenge_finish">See results</string>
+    <string name="challenge_correct">Correct</string>
+    <string name="challenge_incorrect">Not this one</string>
+    <string name="challenge_right_answer">Right answer</string>
+    <string name="challenge_your_choice">Your choice</string>
+    <string name="challenge_fallback">Shown in English</string>
+    <string name="challenge_complete_title">Challenge complete</string>
+    <string name="challenge_complete_score">%1$d of %2$d correct</string>
+    <string name="challenge_complete_note">Your card reviews are not affected.</string>
+    <string name="challenge_more">Choose another challenge</string>
+    <string name="challenge_home">Back to Home</string>
+    <string name="challenge_retry">Try again</string>
+    <string name="challenge_storage_error">Your answer could not be saved. Nothing was lost. Try again.</string>
+    <string name="challenge_content_error">This challenge could not be opened. Your saved answers are kept.</string>
+    <string name="challenge_unavailable">This challenge is not available right now.</string>
+    <string name="challenge_missing">This challenge is no longer saved. It may have been reset in Settings.</string>
+</resources>

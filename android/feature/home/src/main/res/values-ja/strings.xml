@@ -24,6 +24,8 @@
     <plurals name="library_count"><item quantity="other">%1$d件・オフラインで使えます</item></plurals>
     <string name="home_explore">看板を探す</string>
     <string name="home_explore_detail">旅先で頼れる、ポケット看板ガイド</string>
+    <string name="home_challenge">看板チャレンジ</string>
+    <string name="home_challenge_detail">看板を読んで、どうするかを選ぶ</string>
     <string name="home_learn_tab">学習</string>
     <string name="home_explore_tab">看板</string>
     <!-- Japanese draft UI copy. Native review is a Phase 15 release gate. -->

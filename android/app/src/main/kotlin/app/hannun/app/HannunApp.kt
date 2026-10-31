@@ -63,6 +63,9 @@ import app.hannun.core.domain.usecase.SkipCard
 import app.hannun.core.domain.usecase.StartSession
 import app.hannun.core.domain.usecase.UndoRating
 import app.hannun.core.domain.usecase.reportAnalytics
+import app.hannun.feature.challenge.ChallengeScreen
+import app.hannun.feature.challenge.ChallengeViewModel
+import app.hannun.feature.challenge.hasStartableLessons
 import app.hannun.feature.home.HomeIntent
 import app.hannun.feature.home.HomeScreen
 import app.hannun.feature.home.HomeViewModel
@@ -181,6 +184,9 @@ private fun AppNavigation(
                     }
                     composable("library") {
                         LibraryRoute(container, { nav.popBackStack() })
+                    }
+                    composable("challenge") {
+                        ChallengeRoute(container) { nav.popBackStack("home", false) }
                     }
                     composable("learn/{sessionId}") { entry ->
                         LearningRoute(container, nav, SessionId(requireNotNull(entry.arguments?.getString("sessionId")))) { message ->
@@ -477,7 +483,44 @@ private fun HomeRoute(
     LaunchedEffect(model, nav) {
         model.effects.collect { effect -> nav.navigate("learn/${Uri.encode(effect.sessionId.value)}") { launchSingleTop = true } }
     }
-    HomeScreen(state, model::accept, { nav.navigate("settings") }, onGuide)
+    // The bundled catalog is draft-only today, so release builds hide the entry instead of opening an empty screen.
+    val challengesReady by produceState(false, container, language) {
+        value = container.challengeContent.hasStartableLessons(language)
+    }
+    HomeScreen(
+        state,
+        model::accept,
+        { nav.navigate("settings") },
+        onGuide,
+        onChallenge = if (challengesReady) ({ nav.navigate("challenge") { launchSingleTop = true } }) else null,
+    )
+}
+
+@Composable
+private fun ChallengeRoute(
+    container: AppContainer,
+    onExit: () -> Unit,
+) {
+    val language = LocalConfiguration.current.resolveAppLanguage()
+    val factory =
+        remember(container) {
+            viewModelFactory {
+                initializer {
+                    ChallengeViewModel(
+                        container.challenges,
+                        container.challengeContent,
+                        container.idGenerator,
+                        language,
+                        CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                    )
+                }
+            }
+        }
+    // Language is display only: it is not part of the key, so a switch keeps the same challenge and answers.
+    val model: ChallengeViewModel = viewModel(key = "challenge", factory = factory)
+    LaunchedEffect(model, language) { model.updateLanguage(language) }
+    val state by model.state.collectAsStateWithLifecycle()
+    ChallengeScreen(state, model::accept, onExit)
 }
 
 @Composable

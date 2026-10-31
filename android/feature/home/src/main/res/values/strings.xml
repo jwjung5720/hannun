@@ -24,6 +24,8 @@
     <plurals name="library_count"><item quantity="one">%1$d sign · available offline</item><item quantity="other">%1$d signs · available offline</item></plurals>
     <string name="home_explore">Find a sign</string>
     <string name="home_explore_detail">Your pocket guide to Korean signs</string>
+    <string name="home_challenge">Sign challenges</string>
+    <string name="home_challenge_detail">Read a sign, then choose what to do</string>
     <string name="home_learn_tab">Learn</string>
     <string name="home_explore_tab">Signs</string>
     <!-- Home overline. Short, uppercase editorial label. -->

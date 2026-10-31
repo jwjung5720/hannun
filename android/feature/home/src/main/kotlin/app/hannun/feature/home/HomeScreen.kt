@@ -70,6 +70,8 @@ fun HomeScreen(
     onIntent: (HomeIntent) -> Unit,
     onSettings: () -> Unit,
     onExplore: () -> Unit = {},
+    /** Null hides the entry, e.g. in release builds where no challenge is published yet. */
+    onChallenge: (() -> Unit)? = null,
 ) {
     val colors = LocalHannunPalette.current
     val enabled = !state.busy && !state.navigating
@@ -181,6 +183,32 @@ fun HomeScreen(
                                 )
                             }
                             HannunIcon(HannunSymbol.OPEN)
+                        }
+                    }
+                    if (onChallenge != null) {
+                        Surface(
+                            onClick = onChallenge,
+                            shape = RoundedCornerShape(20.dp),
+                            color = colors.surface,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("home-challenge"),
+                            enabled = enabled,
+                        ) {
+                            Row(
+                                Modifier.padding(18.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            ) {
+                                HannunIcon(HannunSymbol.EXPLORE)
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.home_challenge), style = MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        stringResource(R.string.home_challenge_detail),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.muted,
+                                    )
+                                }
+                                HannunIcon(HannunSymbol.OPEN)
+                            }
                         }
                     }
                     Text(
