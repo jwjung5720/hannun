@@ -90,6 +90,54 @@ class ChallengeScreenTest {
         return results.single()
     }
 
+    /** TalkBack switches voice only from locale spans in the semantics text, not from the paragraph style. */
+    private fun announcedAsKorean(text: String): Boolean =
+        compose
+            .onAllNodesWithText(text, useUnmergedTree = true)[0]
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.Text]
+            .any { line ->
+                line.text == text &&
+                    line.spanStyles.any {
+                        it.start == 0 &&
+                            it.end == text.length &&
+                            it.item.localeList
+                                ?.get(0)
+                                ?.language == "ko"
+                    }
+            }
+
+    @Test
+    fun `TalkBack announces signs and Korean choices with a Korean locale`() {
+        val explain =
+            compare.copy(
+                kind = ChallengeKind.ACTION,
+                signs = listOf(ChallengeSign("촬영 금지", emptyList())),
+                choices = listOf(ChallengeOptionUi("y", "주차 가능", true, emptyList()), ChallengeOptionUi("n", "Leave", false, emptyList())),
+            )
+        show(ChallengeState(loading = false, activity = explain))
+        announcedAsKorean("촬영 금지") shouldBe true
+        announcedAsKorean("주차 가능") shouldBe true
+        announcedAsKorean("Leave") shouldBe false
+    }
+
+    @Test
+    fun `TalkBack announces lesson terms with a Korean locale`() {
+        show(ChallengeState(loading = false, lessons = listOf(ChallengeLessonOption("permission", listOf("가능"), 3, 2, false))))
+        announcedAsKorean("가능") shouldBe true
+    }
+
+    @Test
+    fun `at 200 percent the header title wraps only between words`() {
+        show(ChallengeState(loading = false, activity = compare), fontScale = 2f)
+        compose.onNodeWithText("Step 2 of 3").performScrollTo().assertIsDisplayed()
+        val title = textStyleOf("Sign challenges")
+        val text = title.layoutInput.text.text
+        (0 until title.lineCount - 1).forEach { line ->
+            text[title.getLineEnd(line) - 1].isWhitespace() shouldBe true
+        }
+    }
+
     @Test
     fun `lesson list shows the localized title and Korean terms and starts by lesson id`() {
         var last: ChallengeIntent? = null

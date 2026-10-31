@@ -83,14 +83,6 @@ fun ChallengeScreen(
                     Modifier.weight(1f).semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                 )
-                state.activity?.let {
-                    Text(
-                        stringResource(R.string.challenge_step, it.index + 1, it.total),
-                        Modifier.padding(end = 12.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.muted,
-                    )
-                }
             }
             Column(
                 Modifier
@@ -248,6 +240,12 @@ private fun ActivityContent(
             ),
         )
         HannunDraftBadge(activity.draft)
+        // Kept out of the header so the title never shares its width and splits mid-word at large text sizes.
+        Text(
+            stringResource(R.string.challenge_step, activity.index + 1, activity.total),
+            style = MaterialTheme.typography.labelSmall,
+            color = palette.muted,
+        )
         if (activity.fellBack) {
             Text(stringResource(R.string.challenge_fallback), style = MaterialTheme.typography.labelSmall, color = palette.muted)
         }
@@ -400,6 +398,8 @@ private fun KoreanText(
     val annotated =
         buildAnnotatedString {
             append(text)
+            // The span (not just the paragraph style) is what TalkBack reads to switch to a Korean voice.
+            addStyle(SpanStyle(localeList = LocaleList("ko")), 0, text.length)
             highlights.filter { it.start >= 0 && it.end <= text.length && it.start < it.end }.forEach {
                 addStyle(
                     SpanStyle(background = palette.studyTag, color = palette.onStudyTag, fontWeight = FontWeight.Bold),
