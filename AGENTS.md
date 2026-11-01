@@ -108,6 +108,8 @@ cd android
 
 ## 7. 현재 인수인계: Phase 20 준비까지 진행, 실제 출시 게이트 대기
 
+2026-11-01 후속 3: S20의 첫 OCR 요청 실패를 수정했다(`df15502`). `InputImage.fromFilePath`도 ML Kit 서비스가 필요하므로 초기화를 지연 인식기 생성에서 이미지 입력 생성 앞으로 옮겼다. 공급자 없는 첫 요청의 `MlKitContext has not been initialized` Red를 재현·수정했고 앱 시작 시 비활성 정책은 유지한다. 전체 build **6분 34초, Android/JVM 762개 실패·오류·건너뜀 0**. S20 Ultra에 데이터 보존 업데이트 설치 후 기존 갤러리 사진 한 장의 한국어 OCR 결과 표시·오류 해소를 실제 확인했다. 다양한 조건의 인식률·카메라/선택기·TalkBack 전체 검증은 별도다. docs/sign-gallery.md·IMPLEMENTATION-PLAN.md 22장 참조.
+
 2026-11-01 후속 2: 개인 간판 사진 갤러리(`:feature:gallery`, `SignGallery`, Room v7 `gallery_photo`, ADR-38)를 추가했다(`e3f6c08`→리뷰 수정 `0fb4952`). 홈/하단 Photos에서 설치 카드가 없어도 열 수 있고, 촬영/선택 직후 사진을 보관해 여권 기록 취소·매칭 실패에도 유지한다. 기존 여권 사진은 중복 없이 이관하고 독립 JPEG 사본을 지연 복사한다. 사진 목록·상세·1~4배 확대/이동·OCR 원문·읽기 재시도·개별 삭제 확인을 제공한다. 여권과 갤러리의 파일은 서로 독립이며 진도 초기화는 갤러리를 지우지 않는다. OCR은 요청 시에만 기존 ML Kit를 사용한다. 원시 DB 사진 참조는 손상된 표시 행과 별도로 보호한다. 초기 촬영 복귀·선택/목록 동기화·재진입 갱신·손상 참조·저장 복구·JPEG 디코딩·화면 복원의 Red 7개를 재현·수정했다. 최종 전체 build Android/JVM **761개 실패·오류·건너뜀 0**. 상세는 docs/sign-gallery.md·IMPLEMENTATION-PLAN.md 21장을 따른다. 실기기 카메라/사진 선택기·실제 OCR·TalkBack 검증은 별도다.
 
 2026-11-01 후속: 인수인계된 한눈 속도 훈련(`:feature:glance`, Room v6 `glance_trial`, ADR-37)을 완료했다(`56aec3d`→리뷰 수정 `88d28a8`). 구조 테스트 실패를 재현·수정하고 이미지 페이드를 명시적으로 껐다. 리뷰에서 오류 잔류·백그라운드 진행·언어 경쟁·기록 순서·사진 실패/무응답·200% 재시도 잘림을 Red 7개로 재현해 수정했다. 최종 전체 build는 Android/JVM **726개 실패·오류·건너뜀 0**이며 상세는 docs/glance-training.md·IMPLEMENTATION-PLAN.md 20장이다. 준비·노출·차폐·4지선다·적응 시간·회차 그래프이며 기존 SRS를 바꾸지 않는다. 노출 시간은 목표 설정과 프레임 기반 추정치를 구분한다. 실기기 노출 정확도·TalkBack·효과 검증·검수·발행은 별도 게이트다. 루트 CODEX-HANDOFF.md는 작업 시작 당시의 기록이다.
