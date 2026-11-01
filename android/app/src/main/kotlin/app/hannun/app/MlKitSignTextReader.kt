@@ -23,19 +23,24 @@ internal class MlKitSignTextReader(
     private val io: CoroutineDispatcher,
 ) : SignTextReader {
     private val recognizer by lazy {
-        initializeOnce(context.applicationContext)
         TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
     }
 
     override suspend fun read(photo: String): List<String> =
         withContext(io) {
-            val file = requireNotNull(photoFile(photo)) { "Photo is missing" }
-            val image = InputImage.fromFilePath(context, Uri.fromFile(file))
+            val image = inputImage(photo)
             Tasks
                 .await(recognizer.process(image), TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .textBlocks
                 .flatMap { block -> block.lines.map { it.text } }
         }
+
+    internal fun inputImage(photo: String): InputImage {
+        val file = requireNotNull(photoFile(photo)) { "Photo is missing" }
+        // InputImage also uses ML Kit services, before recognizer.process is evaluated.
+        initializeOnce(context.applicationContext)
+        return InputImage.fromFilePath(context, Uri.fromFile(file))
+    }
 
     private companion object {
         const val TIMEOUT_SECONDS = 20L
