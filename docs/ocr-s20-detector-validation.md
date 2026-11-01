@@ -57,3 +57,5 @@ ML Kit 단독의 완전 일치는 이전과 같이 원본3·저장2개다. 이�
 [실행 안내](../android/tools/ocr_lab/README.md), [요청·원시 결과·집계·참조 계산](../android/tools/ocr_lab/results/detector-04). 최종96개 출력 행은 대조32·진단32·측정32개다. 요청은 LF 바이트로 보관한다. 모델/AAR/소스/맵/입력 사진과 APK 해시를 기록했다.
 
 전처리/크기/정렬/확장4개·APK 로더1개·Clipper 골든1개의 Kotlin Red→Green과 기기 합성 검사4종(사각형/확장·축별 좌표 환산·빈 맵·낮은 점수 거절)을 실행했다. 별도 ktlintFormat 후 최종 전체 build33초, Android/JVM **778개 실패·오류·건너뜀0**(과거 외부 팩1개 제외), 기존 Python **16개 통과**다. 로그는 android/ocr-detector-red.log·ocr-detector-native-red.log·ocr-detector-offset-red.log·ocr-detector-final-build.log다. 기존 제품 앱·개인 사진·DB와 보호된 HTML/Gemini 작업은 보존했다. 출시 게이트 완료를 뜻하지 않는다.
+
+첫 커밋 `1d93fc5` 후 모델/의존성 해시·RGB/BGR/형상·정수 오프셋 범위·원근/좌표 환산·네이티브 로더·실패 분모·ML Kit와의 분리·맵 기록/측정 분리·라이선스를 리뷰했다. Git의 LF 요청 바이트·최종96행·입력/맵/APK 해시·원시 결과 재채점·집계·대상별 위치 대조를 확인했다. 후처리의 잔여 수치 차이와 낮은 실제 성적/표본 편향/자원 비용은 미해결로 유지하며 제품 도입 승인을 뜻하지 않는다. 실험 패키지를 S20에서 제거해 공개 자료/두 모델/맵을 정리했고 기존 `app.hannun` 설치 유지를 확인했다.
