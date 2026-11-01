@@ -38,10 +38,10 @@
 충돌하면 위가 이긴다.
 1. **HTML 프로토타입의 동작** — `design/index.html`(단독본 `HANNUN.html`). 사용자가 "CP-002 HTML"이라 부르는 것이 이것.
 2. [PRD-SRS.md](PRD-SRS.md) (v1.0, Android 기준)
-3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~37). 사용자 요청 홈 개편·사전·전체 디자인은 ADR-33~34와 PRD 18장/F-45~46이 이전 HTML 외형 기준보다 우선한다. 실전 도전 기반은 ADR-35·F-47, 여권은 ADR-36, 한눈 속도 훈련은 ADR-37을 따른다.
+3. [IMPLEMENTATION-DESIGN.md](IMPLEMENTATION-DESIGN.md) — **구현 시 준수해야 하는 규범 문서**(아키텍처·인터랙션·TDD·다국어·테스트 케이스 ID). 설계를 바꾸면 ADR을 추가한다(현재 ADR-01~38). 사용자 요청 홈 개편·사전·전체 디자인은 ADR-33~34와 PRD 18장/F-45~46이 이전 HTML 외형 기준보다 우선한다. 실전 도전 기반은 ADR-35·F-47, 여권은 ADR-36, 한눈 속도 훈련은 ADR-37, 개인 사진 갤러리는 ADR-38을 따른다.
 4. [SCREEN-SPEC.md](SCREEN-SPEC.md), [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md)
 
-전체 디자인 개선 요청(2026-10-21)은 ADR-34와 [Android 디자인 기준](design-system/android-field-guide.md)을 따른다. 이전 HTML의 외형 좌표/픽셀 기준을 새 네이티브 회귀로 대체하며 학습 동작·세션 규칙은 유지한다. 현재 ADR은 01~37이다.
+전체 디자인 개선 요청(2026-10-21)은 ADR-34와 [Android 디자인 기준](design-system/android-field-guide.md)을 따른다. 이전 HTML의 외형 좌표/픽셀 기준을 새 네이티브 회귀로 대체하며 학습 동작·세션 규칙은 유지한다. 현재 ADR은 01~38이다.
 
 ## 3. 저장소 구조
 
@@ -49,12 +49,13 @@
 android/                     ← 모든 Android 작업은 여기서 (Gradle 루트)
   core/domain/               순수 Kotlin(안쪽 헥사곤): model, rules, usecase, port(인터페이스만), result
   core/testing/              포트의 테스트용 어댑터·빌더·LearningStoreContract (다른 모듈이 재사용)
-  core/data/                 Room·DataStore·매퍼·스키마 v1~6·실제 저장소 계약 테스트
+  core/data/                 Room·DataStore·매퍼·스키마 v1~7·실제 저장소 계약 테스트
   core/designsystem/         Compose 토큰·공통 컴포넌트·검증한 번들 폰트·라이선스
   feature/onboarding/        저장 가능한 3단계 온보딩·재소개
   feature/home/              홈 MVI·범주 저장·세션 확인·이어하기
   feature/learn/             순수 제스처·Reducer·학습 ViewModel·가상 시간 테스트·분기 100% 게이트
   feature/glance/            사진 노출·차폐·4지선다·카드별 적응 시간·별도 응답 기록
+  feature/gallery/           촬영·OCR 사진 보관·상세·확대·인식 원문·독립 삭제
   design-reference/          HTML 기준 캡처·위치 지표(네이티브 스냅샷은 app/src/test/snapshots)
   content/                   카드 스키마·편집 원본·검수 대기 문구·자산 출처
   app/src/main/assets/content/base/  WebP/Ogg 기본 10장 팩(초안은 학습 목록에서 제외)
@@ -106,6 +107,8 @@ cd android
 9. Compose/Robolectric에서 화면 제목만 보고 즉시 `runBlocking`으로 DB를 읽으면 진행 중인 메인 코루틴이 저장소 잠금을 놓지 못해 교착될 수 있다. 데이터 로딩이 끝난 행동·상태를 기다리거나 비동기 결과의 완료 플래그를 `waitUntil`로 확인한다. 전환 중에는 이전 화면도 남으므로 행동 레이블뿐 아니라 클릭 가능·활성 상태까지 선택한다.
 
 ## 7. 현재 인수인계: Phase 20 준비까지 진행, 실제 출시 게이트 대기
+
+2026-11-01 후속 2: 개인 간판 사진 갤러리(`:feature:gallery`, `SignGallery`, Room v7 `gallery_photo`, ADR-38)를 추가했다(`e3f6c08`→리뷰 수정 `0fb4952`). 홈/하단 Photos에서 설치 카드가 없어도 열 수 있고, 촬영/선택 직후 사진을 보관해 여권 기록 취소·매칭 실패에도 유지한다. 기존 여권 사진은 중복 없이 이관하고 독립 JPEG 사본을 지연 복사한다. 사진 목록·상세·1~4배 확대/이동·OCR 원문·읽기 재시도·개별 삭제 확인을 제공한다. 여권과 갤러리의 파일은 서로 독립이며 진도 초기화는 갤러리를 지우지 않는다. OCR은 요청 시에만 기존 ML Kit를 사용한다. 원시 DB 사진 참조는 손상된 표시 행과 별도로 보호한다. 초기 촬영 복귀·선택/목록 동기화·재진입 갱신·손상 참조·저장 복구·JPEG 디코딩·화면 복원의 Red 7개를 재현·수정했다. 최종 전체 build Android/JVM **761개 실패·오류·건너뜀 0**. 상세는 docs/sign-gallery.md·IMPLEMENTATION-PLAN.md 21장을 따른다. 실기기 카메라/사진 선택기·실제 OCR·TalkBack 검증은 별도다.
 
 2026-11-01 후속: 인수인계된 한눈 속도 훈련(`:feature:glance`, Room v6 `glance_trial`, ADR-37)을 완료했다(`56aec3d`→리뷰 수정 `88d28a8`). 구조 테스트 실패를 재현·수정하고 이미지 페이드를 명시적으로 껐다. 리뷰에서 오류 잔류·백그라운드 진행·언어 경쟁·기록 순서·사진 실패/무응답·200% 재시도 잘림을 Red 7개로 재현해 수정했다. 최종 전체 build는 Android/JVM **726개 실패·오류·건너뜀 0**이며 상세는 docs/glance-training.md·IMPLEMENTATION-PLAN.md 20장이다. 준비·노출·차폐·4지선다·적응 시간·회차 그래프이며 기존 SRS를 바꾸지 않는다. 노출 시간은 목표 설정과 프레임 기반 추정치를 구분한다. 실기기 노출 정확도·TalkBack·효과 검증·검수·발행은 별도 게이트다. 루트 CODEX-HANDOFF.md는 작업 시작 당시의 기록이다.
 
