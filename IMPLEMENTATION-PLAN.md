@@ -947,3 +947,21 @@ Gradle 캐시 포장과 홈 Lint 생성물 누락 오류 후 해당 모듈 생�
 ## 19. ML Kit 한국어 OCR (2026-10-31)
 
 사용자가 ML Kit 약관에 동의해 간판 여권에 요청 시에만 동작하는 기기 내 한국어 OCR 후보 제안을 추가했다(`com.google.mlkit:text-recognition-korean:16.0.1`, 앱 포함형). 도메인 규칙·ViewModel·화면 Red를 확인한 뒤 구현해 `5a2ac97`로 커밋했다. 커밋 후 리뷰에서 ML Kit 시작 Provider가 모든 실행에서 초기화되는 문제를 매니페스트 재현 테스트로 확인하고, Provider 제거와 첫 요청 시 초기화로 수정했다(`d2be7ac`). ML Kit 진단 전송을 반영해 개인정보 안내를 고치고 개인정보 화면 PNG 5장을 명시적으로 갱신·확인했다. release 범용 APK는 9.4MB → 52.8MB(ABI 4종 네이티브 라이브러리)이며, 최종 전체 build Android/JVM 689개 실패/건너뜀 0. 실기기 인식률·전송 시점은 확인하지 않았다. 상세는 docs/feature-implementation-report-2026-10-31.md 8장.
+
+## 20. 한눈 속도 훈련 인수인계 완료 (2026-11-01)
+
+Claude가 미커밋으로 남긴 `:feature:glance`·도메인·Room v6·홈 진입·E2E를 이어받았다. 구조 테스트의 `Text("+")` 하드코딩 실패를 실제 재현한 뒤 준비 십자를 Canvas로 바꾸고, 사진 요청에 `crossfade(false)`를 명시했다. ADR-37과 docs/glance-training.md에 별도 저장·계단법·진도 초기화·측정 해석을 기록했다.
+
+### 첫 전체 build → 커밋 → 리뷰
+
+`ktlintFormat`을 별도로 실행한 뒤 전체 `build --max-workers=2`가 4분 33초에 통과했다. Android/JVM **718개 실패·오류·건너뜀 0**(외부 팩의 과거 결과 1개 제외), 기존 PNG 갱신 없음. `56aec3d`로 커밋했다. 로컬 로그 android/glance-red.log·glance-build.log.
+
+커밋 후 리뷰에서 콘텐츠 오류 잔류·백그라운드 노출 진행·늦은 언어 읽기·동일 시각 기록 순서·사진 실패의 글자 대체·사진 무응답을 **실패하는 테스트 6개**로 먼저 확인했다. 성공 시 오류 해제와 시작 게이트, PAUSED/Resumed 상태, 현재 언어 확인, 밀리초 시각/ID 순 재계산, 사진 전용 재시도와 10초 시간 초과로 수정했다. 사진 재시도가 실제 새 요청을 만들고 준비 후 진행하는 것과 일본어 360×640·200%의 선택지 도달도 회귀로 확인했다. 관련 도메인·ViewModel·화면 검사는 모두 통과했다. 로컬 로그 android/glance-review-red.log·glance-image-red.log·glance-review-green.log.
+
+후속 전체 build는 5분 58초에 통과했다. 추가로 영어 200% 오류 화면의 실제 재시도 클릭이 실패하는 Red 1개를 확인해, 오류 안내·버튼을 고정 사진 영역 밖으로 옮겼다. 총 리뷰 재현은 7건이다. 로컬 로그 android/glance-large-error-red.log·glance-large-error-green.log.
+
+큰 글꼴 수정 후 화면 10개를 별도 통과하고, 스타일 정리 뒤 최종 전체 `build --max-workers=2`가 **6분 48초에 통과**했다. Android/JVM **726개 실패·오류·건너뜀 0**(기능 도입 전 689개 대비 +37, 외부 팩의 과거 결과 1개 제외)이며, 기존 PNG·현지화·구조·Reducer 분기·Lint·debug/release APK 검사를 포함한다. 홈→훈련→실제 Room 저장 E2E와 일본어 200% 선택지·영어 200% 재시도 클릭도 통과했다. 리뷰 수정은 `88d28a8`로 커밋했고, 최종 실행 기록은 별도 문서 커밋으로 남긴다. 최종 로그 android/glance-final-build.log. 변경 없는 별도 Python 검사·외부 팩 결과를 새 실행으로 집계하지 않았다.
+
+### 남은 범위
+
+새 외부 API 호출 없이 설치 카드 사진을 사용하며 카드 평가·SRS·여권 기록과 분리한다. 시간 지표는 목표 설정과 프레임 기반 추정치를 구분한다. 회차별 그래프는 목표 노출 평균이고 중도 종료 회차도 포함하므로 실력 향상·최소 인식 시간으로 단정하지 않는다. 실제 프레임·TalkBack·사용자 효과·영/일 검수·콘텐츠 발행·출시 게이트는 별도다. 보호된 HTML/Gemini와 루트 CLAUDE-HANDOFF.md·CODEX-HANDOFF.md는 수정·커밋하지 않는다.
