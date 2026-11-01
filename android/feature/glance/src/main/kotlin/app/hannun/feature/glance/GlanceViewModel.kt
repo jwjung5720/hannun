@@ -58,7 +58,13 @@ class GlanceViewModel(
         val round = current.round
         when (intent) {
             GlanceIntent.Start ->
-                if (current.available && !current.busy && current.phase in setOf(GlancePhase.INTRO, GlancePhase.SUMMARY)) startSession()
+                if (current.available &&
+                    !current.busy &&
+                    current.error == null &&
+                    current.phase in setOf(GlancePhase.INTRO, GlancePhase.SUMMARY)
+                ) {
+                    startSession()
+                }
             GlanceIntent.Shown -> if (current.phase == GlancePhase.LOADING) update { copy(phase = GlancePhase.SHOWING) }
             is GlanceIntent.Hidden ->
                 if (current.phase == GlancePhase.SHOWING && round != null) {
@@ -69,8 +75,9 @@ class GlanceViewModel(
                 if (current.phase == GlancePhase.LOADING ||
                     current.phase == GlancePhase.SHOWING
                 ) {
-                    update { copy(phase = GlancePhase.LOADING) }
+                    update { copy(phase = GlancePhase.PAUSED) }
                 }
+            GlanceIntent.Resumed -> if (current.phase == GlancePhase.PAUSED) update { copy(phase = GlancePhase.LOADING) }
             is GlanceIntent.Choose -> {
                 // A failed save keeps its exact answer; only Retry may send it.
                 if (current.phase != GlancePhase.CHOOSING || current.busy || pending != null || round == null) return
@@ -171,26 +178,45 @@ class GlanceViewModel(
         }
 
     private suspend fun load() {
-        readCards()
+        if (!readCards()) {
+            update { copy(loading = false, available = false) }
+            return
+        }
         when (val loaded = training.history()) {
-            is DomainResult.Ok -> history = loaded.value
+            is DomainResult.Ok -> {
+                history = loaded.value
+                clearError()
+            }
             is DomainResult.Err -> fail(GlanceError.STORAGE) { load() }
         }
-        update { copy(loading = false, available = cards.size >= MIN_CARDS, sessions = GlanceRules.sessions(history)) }
+        update { copy(loading = false, available = cards.size >= MIN_CARDS && error == null, sessions = GlanceRules.sessions(history)) }
     }
 
-    private suspend fun readCards() {
-        try {
-            cards = content.catalog(language).cards.associateBy { it.card.id }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            fail(GlanceError.CONTENT) { load() }
+    private suspend fun readCards(): Boolean {
+        while (true) {
+            val requested = language
+            try {
+                val loaded = content.catalog(requested).cards.associateBy { it.card.id }
+                if (requested != language) continue
+                cards = loaded
+                return true
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (requested != language) continue
+                fail(GlanceError.CONTENT) { relabel() }
+                return false
+            }
         }
     }
 
     private suspend fun relabel() {
-        readCards()
+        if (!readCards()) return
+        if (state.value.loading || !state.value.available) {
+            load()
+            return
+        }
+        if (state.value.error == GlanceError.CONTENT) clearError()
         val current = state.value
         val round = current.round
         update {

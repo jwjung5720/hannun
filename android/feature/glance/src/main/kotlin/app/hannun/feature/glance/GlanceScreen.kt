@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,7 +56,7 @@ import app.hannun.core.domain.model.GlanceSessionStat
 import app.hannun.core.domain.model.GlanceTrial
 import kotlinx.coroutines.delay
 
-/** Draws a sign image; it must call onLoaded once drawn or onFailed so the round can still run. */
+/** Loads a sign image; failure never substitutes text into photo-training records. */
 typealias GlanceImage = @Composable (
     image: String,
     description: String,
@@ -138,7 +139,7 @@ private fun ColumnScope.Intro(
     if (state.available) {
         HannunButton(stringResource(R.string.glance_start), {
             onIntent(GlanceIntent.Start)
-        }, Modifier.fillMaxWidth(), !state.busy, trailingArrow = true)
+        }, Modifier.fillMaxWidth(), !state.busy && state.error == null, trailingArrow = true)
     } else {
         Text(stringResource(R.string.glance_unavailable), style = MaterialTheme.typography.bodyLarge)
     }
@@ -222,8 +223,8 @@ private fun ColumnScope.Round(
 }
 
 /**
- * LOADING draws the image invisibly; once drawn, a fixation cross shows, then SHOWING reveals the
- * image for the exposure measured on frame timestamps, and a pattern mask covers it.
+ * LOADING loads the image invisibly; after loading, a fixation cross shows, then SHOWING reveals
+ * the image for an exposure estimated on frame timestamps, and a pattern mask covers it.
  */
 @Composable
 private fun Stimulus(
@@ -235,10 +236,17 @@ private fun Stimulus(
     val palette = LocalHannunPalette.current
     var loaded by remember(round.index) { mutableStateOf(false) }
     var failed by remember(round.index) { mutableStateOf(false) }
-    LaunchedEffect(round.index, loaded, phase) {
-        if (loaded && phase == GlancePhase.LOADING) {
+    var reload by remember(round.index) { mutableStateOf(0) }
+    LaunchedEffect(round.index, loaded, failed, phase) {
+        if (loaded && !failed && phase == GlancePhase.LOADING) {
             delay(GLANCE_FIXATION_MS)
             onIntent(GlanceIntent.Shown)
+        }
+    }
+    LaunchedEffect(round.index, reload, loaded, failed, phase) {
+        if (phase == GlancePhase.LOADING && !loaded && !failed) {
+            delay(IMAGE_TIMEOUT_MS)
+            failed = true
         }
     }
     LaunchedEffect(round.index, phase) {
@@ -259,27 +267,49 @@ private fun Stimulus(
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (visible) 1f else 0f }, contentAlignment = Alignment.Center) {
-            if (failed) {
-                HannunKoreanText(round.stimulus.korean, MaterialTheme.typography.displaySmall)
-            } else {
-                image(round.stimulus.image, label, { loaded = true }, {
-                    failed = true
-                    loaded = true
-                }, Modifier.fillMaxSize())
+            if (!failed) {
+                key(reload) {
+                    val request = reload
+                    image(round.stimulus.image, label, {
+                        if (reload == request) loaded = true
+                    }, {
+                        if (reload == request) {
+                            loaded = false
+                            failed = true
+                        }
+                    }, Modifier.fillMaxSize())
+                }
             }
         }
         when (phase) {
             GlancePhase.LOADING ->
-                if (loaded) {
+                if (loaded && !failed) {
                     Canvas(Modifier.height(32.dp).aspectRatio(1f)) {
                         drawLine(palette.muted, Offset(center.x, 0f), Offset(center.x, size.height), strokeWidth = 2.dp.toPx())
                         drawLine(palette.muted, Offset(0f, center.y), Offset(size.width, center.y), strokeWidth = 2.dp.toPx())
                     }
                 }
             GlancePhase.CHOOSING -> Mask()
+            GlancePhase.PAUSED -> Text(stringResource(R.string.glance_ready), color = palette.muted)
             else -> Unit
         }
-        if (phase == GlancePhase.LOADING && !loaded) Text(stringResource(R.string.glance_ready), color = palette.muted)
+        if (phase == GlancePhase.LOADING && !loaded && !failed) {
+            Text(stringResource(R.string.glance_ready), color = palette.muted)
+        }
+    }
+    // Keep recovery actions in the scrolling body, outside the photo's fixed and clipped bounds.
+    if (phase == GlancePhase.LOADING && failed) {
+        Column(
+            Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(stringResource(R.string.glance_image_error), color = palette.error)
+            HannunTextButton(stringResource(R.string.glance_retry), {
+                reload++
+                loaded = false
+                failed = false
+            })
+        }
     }
 }
 
@@ -360,3 +390,4 @@ private fun ColumnScope.Summary(
 
 private const val NANOS_PER_MS = 1_000_000L
 private const val MAX_POINTS = 12
+private const val IMAGE_TIMEOUT_MS = 10_000L

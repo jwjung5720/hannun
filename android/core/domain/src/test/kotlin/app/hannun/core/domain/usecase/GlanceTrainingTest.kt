@@ -22,6 +22,13 @@ class GlanceTrainingTest {
     private fun at(second: Int) = "2026-10-31T00:00:%02dZ".format(second)
 
     @Test
+    fun `equal timestamp history produces the same level before and after reopening storage`() {
+        val live = listOf(aGlance("z"), aGlance("a"), aGlance("m", choice = "takeout"))
+        val reloaded = live.sortedBy { it.id }
+        GlanceRules.level(live, CardId("exit")) shouldBe GlanceRules.level(reloaded, CardId("exit"))
+    }
+
+    @Test
     fun `two correct glances in a row shorten exposure and a miss lengthens it`() {
         GlanceRules.levels(emptyList()) shouldBe emptyMap()
         GlanceRules.level(emptyList(), CardId("exit")) shouldBe 1000

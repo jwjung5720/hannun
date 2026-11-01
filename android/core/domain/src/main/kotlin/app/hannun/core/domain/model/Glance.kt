@@ -4,7 +4,8 @@ import java.time.Instant
 
 /**
  * One glance-training answer. [exposureMs] is the planned exposure; [shownMs] is what the screen
- * measured between the first drawn frame and the mask. Correctness is derived, never supplied.
+ * estimated from Compose frame timestamps during exposure. It is not a display measurement.
+ * Correctness is derived, never supplied.
  */
 data class GlanceTrial(
     val id: String,

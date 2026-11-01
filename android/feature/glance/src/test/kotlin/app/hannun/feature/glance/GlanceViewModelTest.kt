@@ -16,6 +16,7 @@ import app.hannun.core.testing.InMemoryGlanceStore
 import app.hannun.core.testing.SequentialIdGenerator
 import app.hannun.core.testing.aGlance
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -61,6 +62,48 @@ class GlanceViewModelTest {
             }
         go(model, GlanceIntent.Choose(pick))
     }
+
+    @Test
+    fun `a failed content load can recover without retaining the error`(): Unit =
+        runTest {
+            content.failReads = true
+            val model = model()
+            model.state.value.error shouldBe GlanceError.CONTENT
+            content.failReads = false
+            go(model, GlanceIntent.Retry)
+            model.state.value.error shouldBe null
+            model.state.value.available shouldBe true
+            go(model, GlanceIntent.Start)
+            answer(model, correct = true)
+            model.state.value.phase shouldBe GlancePhase.FEEDBACK
+        }
+
+    @Test
+    fun `background callbacks cannot finish an interrupted exposure`(): Unit =
+        runTest {
+            val model = model()
+            go(model, GlanceIntent.Start, GlanceIntent.Shown, GlanceIntent.Interrupted)
+            go(model, GlanceIntent.Shown, GlanceIntent.Hidden(1000))
+            (model.state.value.phase == GlancePhase.CHOOSING) shouldBe false
+            store.trials() shouldBe emptyList()
+        }
+
+    @Test
+    fun `a late language read cannot replace choices in the current language`(): Unit =
+        runTest {
+            val model = model()
+            go(model, GlanceIntent.Start, GlanceIntent.Shown, GlanceIntent.Hidden(1000))
+            val gate = CompletableDeferred<Unit>()
+            content.beforeRead = { if (it == AppLanguage.JA) gate.await() }
+            model.updateLanguage(AppLanguage.JA)
+            runCurrent()
+            model.updateLanguage(AppLanguage.EN)
+            runCurrent()
+            gate.complete(Unit)
+            runCurrent()
+            model.state.value.choices
+                .all { it.language == AppLanguage.EN } shouldBe true
+        }
 
     @Test
     fun `intro offers training only with enough signs for four choices`(): Unit =
@@ -135,11 +178,13 @@ class GlanceViewModelTest {
         runTest {
             val model = model()
             go(model, GlanceIntent.Start, GlanceIntent.Shown, GlanceIntent.Interrupted)
-            model.state.value.phase shouldBe GlancePhase.LOADING
+            model.state.value.phase shouldBe GlancePhase.PAUSED
             model.state.value.round!!
                 .index shouldBe 0
             go(model, GlanceIntent.Interrupted)
             store.trials() shouldBe emptyList()
+            go(model, GlanceIntent.Resumed)
+            model.state.value.phase shouldBe GlancePhase.LOADING
             go(model, GlanceIntent.Shown, GlanceIntent.Hidden(1000), GlanceIntent.Interrupted)
             model.state.value.phase shouldBe GlancePhase.CHOOSING
         }
@@ -228,6 +273,8 @@ class GlanceViewModelTest {
 }
 
 internal class GlanceContent : ContentRepository {
+    var failReads = false
+    var beforeRead: suspend (AppLanguage) -> Unit = {}
     var cards: List<Triple<String, String, Pair<String, String>>> =
         listOf(
             Triple("exit", "출구", "Way out" to "出口"),
@@ -239,8 +286,10 @@ internal class GlanceContent : ContentRepository {
 
     override suspend fun version(): String = "v1"
 
-    override suspend fun cards(language: AppLanguage): List<LocalizedCard> =
-        cards.map { (id, korean, meanings) ->
+    override suspend fun cards(language: AppLanguage): List<LocalizedCard> {
+        beforeRead(language)
+        check(!failReads) { "injected" }
+        return cards.map { (id, korean, meanings) ->
             fun translation(meaning: String) = CardTranslation(meaning, "", "", "", "", null, null, PublicationStatus.DRAFT)
             val meaning = if (language == AppLanguage.JA) meanings.second else meanings.first
             LocalizedCard(
@@ -257,4 +306,5 @@ internal class GlanceContent : ContentRepository {
                 LocalizedContent(translation(meaning), language, false),
             )
         }
+    }
 }

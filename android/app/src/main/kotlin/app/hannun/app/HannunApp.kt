@@ -552,6 +552,7 @@ private fun GlanceRoute(
     LaunchedEffect(model, language) { model.updateLanguage(language) }
     // A round interrupted by leaving the app is shown again rather than recorded with a wrong time.
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { model.accept(GlanceIntent.Interrupted) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.accept(GlanceIntent.Resumed) }
     val state by model.state.collectAsStateWithLifecycle()
     GlanceScreen(state, model::accept, onExit) { image, description, onLoaded, onFailed, modifier ->
         coil3.compose.AsyncImage(

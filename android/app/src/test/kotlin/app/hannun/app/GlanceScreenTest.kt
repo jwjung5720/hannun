@@ -1,7 +1,9 @@
 package app.hannun.app
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -11,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
 import app.hannun.core.designsystem.HannunTheme
 import app.hannun.core.domain.model.AppLanguage
 import app.hannun.core.domain.model.CardId
@@ -51,6 +54,66 @@ class GlanceScreenTest {
     }
 
     @Test
+    fun `a failed photo never starts a timed text substitute and can be retried`() {
+        val intents = mutableListOf<GlanceIntent>()
+        var requests = 0
+        val failedImage: GlanceImage = { _, _, onLoaded, onFailed, modifier ->
+            LaunchedEffect(Unit) { if (requests++ == 0) onFailed() else onLoaded() }
+            Box(modifier)
+        }
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            HannunTheme { GlanceScreen(base.copy(phase = GlancePhase.LOADING, round = round), { intents += it }, {}, failedImage) }
+        }
+        compose.mainClock.advanceTimeBy(1000)
+        intents shouldBe emptyList()
+        compose.onNodeWithText("출구", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("Try again").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Try again").performClick()
+        compose.mainClock.advanceTimeBy(1000)
+        requests shouldBe 2
+        intents shouldBe listOf(GlanceIntent.Shown)
+    }
+
+    @Test
+    fun `photo retry remains clickable at 200 percent text size`() {
+        var requests = 0
+        val failedImage: GlanceImage = { _, _, _, onFailed, modifier ->
+            LaunchedEffect(Unit) {
+                requests++
+                onFailed()
+            }
+            Box(modifier)
+        }
+        compose.setContent {
+            HannunTheme {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                    GlanceScreen(base.copy(phase = GlancePhase.LOADING, round = round), {}, {}, failedImage)
+                }
+            }
+        }
+        compose
+            .onNodeWithText("Try again")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+        compose.waitUntil { requests == 2 }
+    }
+
+    @Test
+    fun `a photo that never loads offers retry after a bounded wait`() {
+        val intents = mutableListOf<GlanceIntent>()
+        val stalledImage: GlanceImage = { _, _, _, _, modifier -> Box(modifier) }
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            HannunTheme { GlanceScreen(base.copy(phase = GlancePhase.LOADING, round = round), { intents += it }, {}, stalledImage) }
+        }
+        compose.mainClock.advanceTimeBy(12_000)
+        intents shouldBe emptyList()
+        compose.onNodeWithText("Try again").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun `intro explains the exercise and summarizes glance time`() {
         var last: GlanceIntent? = null
         val sessions =
@@ -59,7 +122,7 @@ class GlanceScreenTest {
                 GlanceSessionStat("b", Instant.parse("2026-10-31T00:00:00Z"), 10, 8, 640),
             )
         compose.setContent { HannunTheme { GlanceScreen(base.copy(sessions = sessions), { last = it }, {}, instantImage) } }
-        compose.onNodeWithText("First session 1000 ms, latest 640 ms").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("First session target 1000 ms, latest 640 ms").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Start").performClick()
         last shouldBe GlanceIntent.Start
     }
@@ -127,7 +190,7 @@ class GlanceScreenTest {
             }
         }
         compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)).assertExists()
-        compose.onNodeWithText("Seen for 412 ms", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Frame estimate: 412 ms", useUnmergedTree = true).assertExists()
         compose.onNodeWithText("Next time: 320 ms", useUnmergedTree = true).assertExists()
         val korean = compose.onNodeWithText("출구", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text]
         korean.any { line ->
@@ -142,6 +205,22 @@ class GlanceScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "ja-w360dp-h640dp-mdpi")
+    fun `Japanese choices remain reachable at 200 percent text size`() {
+        val choices =
+            listOf("出口を探す", "持ち帰り用の注文をする", "乗り換え口へ進む", "トイレの場所を確認する")
+                .mapIndexed { index, text -> GlanceChoice(CardId("choice-$index"), text, AppLanguage.JA) }
+        compose.setContent {
+            HannunTheme(japanese = true) {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                    GlanceScreen(base.copy(phase = GlancePhase.CHOOSING, round = round, choices = choices), {}, {}, instantImage)
+                }
+            }
+        }
+        choices.forEach { compose.onNodeWithText(it.meaning).performScrollTo().assertIsDisplayed() }
+    }
+
+    @Test
     fun `summary shows score and the change in glance time`() {
         compose.setContent {
             HannunTheme {
@@ -149,7 +228,7 @@ class GlanceScreenTest {
             }
         }
         compose.onNodeWithText("8 of 10 correct").assertIsDisplayed()
-        compose.onNodeWithText("Average glance time: 1000 ms → 820 ms").assertIsDisplayed()
+        compose.onNodeWithText("Average target setting: 1000 ms → 820 ms").assertIsDisplayed()
         compose.onNodeWithText("Card reviews are not affected.").assertIsDisplayed()
     }
 }

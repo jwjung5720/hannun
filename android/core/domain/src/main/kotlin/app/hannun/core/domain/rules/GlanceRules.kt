@@ -10,8 +10,7 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 /**
- * Adaptive exposure per card: a 2-down-1-up staircase (Levitt, 1971), which settles where a card is
- * recognized about 71% of the time. Two correct answers in a row shorten the exposure by 20%; a miss
+ * Adaptive exposure per card: a 2-down-1-up staircase. Two correct answers in a row shorten the exposure by 20%; a miss
  * lengthens it by 25%. Levels are replayed from the answer history, the only stored truth.
  */
 object GlanceRules {
@@ -25,18 +24,23 @@ object GlanceRules {
     ): Int {
         var exposure = GLANCE_START_MS
         var streak = 0
-        history.filter { it.cardId == card }.forEach { trial ->
-            if (trial.correct) {
-                streak++
-                if (streak == 2) {
-                    exposure = maxOf(GLANCE_MIN_MS, (exposure * SHORTER).roundToInt())
+        // Room stores millisecond timestamps and breaks ties by ID. Use that same order live,
+        // including when the device clock moves backwards, so reopening cannot change the level.
+        history
+            .filter { it.cardId == card }
+            .sortedWith(compareBy<GlanceTrial> { it.answeredAt.toEpochMilli() }.thenBy { it.id })
+            .forEach { trial ->
+                if (trial.correct) {
+                    streak++
+                    if (streak == 2) {
+                        exposure = maxOf(GLANCE_MIN_MS, (exposure * SHORTER).roundToInt())
+                        streak = 0
+                    }
+                } else {
+                    exposure = minOf(GLANCE_MAX_MS, (exposure * LONGER).roundToInt())
                     streak = 0
                 }
-            } else {
-                exposure = minOf(GLANCE_MAX_MS, (exposure * LONGER).roundToInt())
-                streak = 0
             }
-        }
         return exposure
     }
 

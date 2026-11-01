@@ -6,10 +6,10 @@ import app.hannun.core.domain.model.GlanceSessionStat
 
 enum class GlanceError { STORAGE, CONTENT }
 
-/** LOADING: waiting for the sign image to be drawn. SHOWING: the timed exposure. CHOOSING: masked. */
-enum class GlancePhase { INTRO, LOADING, SHOWING, CHOOSING, FEEDBACK, SUMMARY }
+/** LOADING: waiting for the photo and fixation. SHOWING: timed exposure. CHOOSING: masked. PAUSED: inactive. */
+enum class GlancePhase { INTRO, LOADING, SHOWING, PAUSED, CHOOSING, FEEDBACK, SUMMARY }
 
-/** What is flashed: the sign image (and its Korean only as a fallback when the image fails). */
+/** Photo stimulus and source metadata. Korean text must not substitute for a failed photo. */
 data class GlanceStimulus(
     val cardId: CardId,
     val image: String,
@@ -67,7 +67,7 @@ data class GlanceState(
 sealed interface GlanceIntent {
     data object Start : GlanceIntent
 
-    /** The sign image was drawn; timing starts now. */
+    /** The photo loaded and fixation finished; reveal the photo and start frame timing. */
     data object Shown : GlanceIntent
 
     /** The screen masked the image after measuring [shownMs] on frame timestamps. */
@@ -83,6 +83,8 @@ sealed interface GlanceIntent {
 
     /** The app left the foreground during loading or exposure; the round is shown again, unrecorded. */
     data object Interrupted : GlanceIntent
+
+    data object Resumed : GlanceIntent
 
     data object Retry : GlanceIntent
 
