@@ -1,6 +1,11 @@
 package app.hannun.core.data
 
+import app.hannun.core.domain.CurrentTime
 import app.hannun.core.domain.model.GalleryPhoto
+import app.hannun.core.domain.usecase.SignGallery
+import app.hannun.core.testing.FakeClock
+import app.hannun.core.testing.FakeDiscoveryPhotos
+import app.hannun.core.testing.FakeGalleryPhotos
 import app.hannun.core.testing.GalleryStoreContract
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
@@ -19,6 +24,18 @@ class RoomGalleryStoreTest : GalleryStoreContract() {
     private fun open() = LearningDatabase.open(RuntimeEnvironment.getApplication(), null).also(databases::add)
 
     override fun createStore() = RoomGalleryStore(open())
+
+    @Test fun `a corrupt metadata row cannot cause its valid photo file to be cleaned up`(): Unit =
+        runBlocking {
+            val db = open()
+            db.galleryDao().insert(GalleryPhotoEntity("keep.jpg", 0, "가".repeat(GalleryPhoto.MAX_TEXT + 1)))
+            val source = FakeDiscoveryPhotos()
+            val photos = FakeGalleryPhotos(source)
+            photos.stored += "keep.jpg"
+            val gallery = SignGallery(RoomGalleryStore(db), photos, source, CurrentTime(FakeClock()))
+            gallery.list().valueOrNull() shouldBe emptyList()
+            photos.stored shouldBe setOf("keep.jpg")
+        }
 
     @Test fun `progress reset preserves gallery photos and recognized text`(): Unit =
         runBlocking {

@@ -71,9 +71,15 @@ fun GalleryScreen(
     image: GalleryImage,
 ) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var consumedCapture by rememberSaveable { mutableStateOf<String?>(null) }
     var zoom by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(state.latestPhoto) { state.latestPhoto?.let { selected = it } }
+    LaunchedEffect(state.latestPhoto) {
+        state.latestPhoto?.takeIf { it != consumedCapture }?.let {
+            consumedCapture = it
+            selected = it
+        }
+    }
     LaunchedEffect(state.loading, state.photos, selected) {
         if (!state.loading && selected != null && state.photos.none { it.photo == selected }) {
             selected = null
@@ -163,7 +169,9 @@ fun GalleryScreen(
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Error(state, onIntent)
-                            Text(stringResource(R.string.gallery_intro), style = MaterialTheme.typography.bodyMedium)
+                            if (state.photos.isEmpty()) {
+                                Text(stringResource(R.string.gallery_intro), style = MaterialTheme.typography.bodyMedium)
+                            }
                             HannunButton(stringResource(R.string.gallery_take_photo), onTakePhoto, Modifier.fillMaxWidth(), !state.busy)
                             HannunButton(
                                 stringResource(R.string.gallery_choose_photo),

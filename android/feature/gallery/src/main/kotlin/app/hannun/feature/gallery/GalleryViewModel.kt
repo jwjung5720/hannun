@@ -17,13 +17,18 @@ class GalleryViewModel(
     private val mutableState = MutableStateFlow(GalleryState())
     val state: StateFlow<GalleryState> = mutableState
     private var retry: (suspend () -> Unit)? = null
+    private var pendingCapture: String? = null
+    private var pendingSelection: String? = null
 
     init {
         launchAction { reload() }
     }
 
     fun accept(intent: GalleryIntent) {
-        if (state.value.busy) return
+        if (state.value.busy) {
+            if (state.value.loading && intent is GalleryIntent.AddPhoto) pendingCapture = intent.source
+            return
+        }
         when (intent) {
             is GalleryIntent.AddPhoto -> launchAction { capture(intent.source) }
             is GalleryIntent.Read -> launchAction { read(intent.photo) }
@@ -37,7 +42,7 @@ class GalleryViewModel(
     private suspend fun capture(source: String) {
         when (val saved = gallery.capture(source)) {
             is DomainResult.Ok -> {
-                mutableState.value = state.value.copy(latestPhoto = saved.value.photo)
+                pendingSelection = saved.value.photo
                 reload()
             }
             is DomainResult.Err -> fail(saved.error) { capture(source) }
@@ -63,7 +68,15 @@ class GalleryViewModel(
             is DomainResult.Ok -> {
                 retry = null
                 mutableState.value =
-                    state.value.copy(photos = result.value, loading = false, canRead = gallery.canRead, error = null, canRetry = false)
+                    state.value.copy(
+                        photos = result.value,
+                        loading = false,
+                        canRead = gallery.canRead,
+                        error = null,
+                        canRetry = false,
+                        latestPhoto = pendingSelection?.takeIf { name -> result.value.any { it.photo == name } } ?: state.value.latestPhoto,
+                    )
+                pendingSelection = null
             }
             is DomainResult.Err -> fail(result.error) { reload() }
         }
@@ -80,6 +93,10 @@ class GalleryViewModel(
                 fail(GalleryError.STORAGE) { reload() }
             } finally {
                 mutableState.value = state.value.copy(busy = false, loading = false)
+                pendingCapture?.let { source ->
+                    pendingCapture = null
+                    accept(GalleryIntent.AddPhoto(source))
+                }
             }
         }
     }

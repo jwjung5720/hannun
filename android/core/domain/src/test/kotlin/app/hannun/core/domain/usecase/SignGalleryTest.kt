@@ -21,6 +21,14 @@ class SignGalleryTest {
     private val reader = FakeSignTextReader(listOf("출구 →", "모르는 간판"))
     private val gallery = SignGallery(store, photos, source, time, reader)
 
+    @Test fun `an archive committed before an exception is recovered without another capture`(): Unit =
+        runBlocking {
+            store.failAfterInsert = true
+            val result = gallery.capture("camera")
+            result.valueOrNull()!!.photo shouldBe store.all().single().photo
+            store.all().size shouldBe 1
+        }
+
     @Test
     fun `capture persists a photo without any card or OCR and survives source cleanup`(): Unit =
         runBlocking {

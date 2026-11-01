@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,6 +52,8 @@ internal fun GalleryRoute(
         }
     val model: GalleryViewModel = viewModel(key = "gallery", factory = factory)
     val state by model.state.collectAsStateWithLifecycle()
+    // Re-entering a saved navigation destination reuses its ViewModel but must refresh its photos.
+    LaunchedEffect(model) { model.accept(GalleryIntent.Refresh) }
     var capture by rememberSaveable { mutableStateOf<String?>(null) }
     val camera =
         rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
@@ -91,16 +95,26 @@ internal fun GalleryRoute(
         image = { name, description, fit, modifier ->
             val file = container.galleryPhotos.file(name)
             var failed by remember(name, file) { mutableStateOf(false) }
+            var loaded by remember(name, file) { mutableStateOf(false) }
             if (file == null || failed) {
                 Box(modifier, contentAlignment = Alignment.Center) { Text(stringResource(GalleryR.string.gallery_missing)) }
             } else {
                 AsyncImage(
-                    file,
+                    remember(context, file, fit) {
+                        coil3.request.ImageRequest
+                            .Builder(context)
+                            .data(file)
+                            .apply {
+                                // The source is bounded to 1600px; retain its pixels when magnifying text.
+                                if (fit) size(coil3.size.Size.ORIGINAL)
+                            }.build()
+                    },
                     description,
-                    container.images,
-                    modifier.fillMaxSize(),
+                    container.galleryImages,
+                    modifier.fillMaxSize().testTag(if (loaded) "gallery-loaded-$name" else "gallery-loading-$name"),
                     contentScale = if (fit) ContentScale.Fit else ContentScale.Crop,
                     onError = { failed = true },
+                    onSuccess = { loaded = true },
                 )
             }
         },

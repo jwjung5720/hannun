@@ -11,12 +11,16 @@ class InMemoryGalleryStore : GalleryStore {
     private val rows = linkedMapOf<String, GalleryPhoto>()
     var failWrites = false
     var failReads = false
+    var failAfterInsert = false
+    var beforeRead: suspend () -> Unit = {}
 
-    override suspend fun all(): List<GalleryPhoto> =
-        mutex.withLock {
+    override suspend fun all(): List<GalleryPhoto> {
+        beforeRead()
+        return mutex.withLock {
             check(!failReads)
             rows.values.sortedWith(compareByDescending<GalleryPhoto> { it.capturedAt }.thenByDescending { it.photo })
         }
+    }
 
     override suspend fun find(photo: String): GalleryPhoto? =
         mutex.withLock {
@@ -28,6 +32,7 @@ class InMemoryGalleryStore : GalleryStore {
         mutex.withLock {
             check(!failWrites && photo.photo !in rows)
             rows[photo.photo] = photo
+            check(!failAfterInsert) { "uncertain commit" }
         }
 
     override suspend fun updateText(

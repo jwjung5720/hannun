@@ -194,6 +194,11 @@ class AppContainer(
             }.build()
     }
 
+    /** App-private photos are sanitized JPEGs; keep their decoder separate from bundled content. */
+    val galleryImages: ImageLoader by lazy {
+        images.newBuilder().components { add(coil3.decode.BitmapFactoryDecoder.Factory()) }.build()
+    }
+
     internal val motion by lazy {
         DeviceMotionSettings(requireNotNull(context).contentResolver, android.os.Handler(android.os.Looper.getMainLooper()))
     }

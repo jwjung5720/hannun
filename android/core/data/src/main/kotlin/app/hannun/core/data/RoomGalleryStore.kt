@@ -25,6 +25,9 @@ interface GalleryDao {
     @Query("SELECT * FROM gallery_photo ORDER BY captured_at DESC, photo DESC")
     suspend fun all(): List<GalleryPhotoEntity>
 
+    @Query("SELECT photo FROM gallery_photo")
+    suspend fun referencedPhotos(): List<String>
+
     @Query("SELECT * FROM gallery_photo WHERE photo = :photo")
     suspend fun find(photo: String): GalleryPhotoEntity?
 
@@ -44,6 +47,8 @@ class RoomGalleryStore(
     private val database: LearningDatabase,
     private val logger: Logger = NoopLogger,
 ) : GalleryStore {
+    override suspend fun referencedPhotos(): Set<String> = database.galleryDao().referencedPhotos().toSet()
+
     override suspend fun all(): List<GalleryPhoto> = database.galleryDao().all().mapNotNull(::decode)
 
     override suspend fun find(photo: String): GalleryPhoto? = database.galleryDao().find(photo)?.let(::decode)

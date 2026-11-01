@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -32,6 +34,21 @@ class GalleryScreenTest {
     @get:Rule val compose = createComposeRule()
     private val item = GalleryPhoto("a.jpg", Instant.parse("2026-11-01T09:00:00Z"), "출구\n화장실")
     private val image: GalleryImage = { _, _, _, modifier -> Box(modifier) }
+
+    @Test fun `restoring the gallery keeps the selected photo instead of reopening the last capture`() {
+        val second = item.copy(photo = "b.jpg", recognizedText = "두 번째 사진")
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            HannunTheme {
+                GalleryScreen(GalleryState(loading = false, photos = listOf(item, second), latestPhoto = item.photo), {}, {}, {}, {}, image)
+            }
+        }
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithTag("gallery-photo-b.jpg").performScrollTo().performClick()
+        compose.onNodeWithText("두 번째 사진").performScrollTo().assertIsDisplayed()
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("두 번째 사진").performScrollTo().assertIsDisplayed()
+    }
 
     @Test fun `empty gallery explains automatic saving and offers capture and picker`() {
         var camera = false

@@ -29,7 +29,7 @@ class SignGallery(
                 val items = store.all()
                 // v7 migrates legacy metadata once; copy the corresponding files on first access.
                 items.forEach { bestEffort { photos.retain(it.photo) } }
-                val referenced = items.map { it.photo }.toSet()
+                val referenced = store.referencedPhotos()
                 bestEffort { (photos.names() - referenced).forEach { photos.delete(it) } }
                 DomainResult.Ok(items)
             }
@@ -47,7 +47,17 @@ class SignGallery(
             return DomainResult.Err(GalleryError.PHOTO)
         }
         return guardStorage(GalleryError.STORAGE) {
-            val item = store.find(photo) ?: GalleryPhoto(photo, time.now()).also { store.insert(it) }
+            val item =
+                store.find(photo) ?: GalleryPhoto(photo, time.now()).let { pending ->
+                    try {
+                        store.insert(pending)
+                        pending
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (failure: Exception) {
+                        store.find(photo) ?: throw failure
+                    }
+                }
             DomainResult.Ok(item)
         }
     }
@@ -108,7 +118,7 @@ class SignGallery(
     suspend fun canDiscardSource(photo: String): Boolean =
         mutex.withLock {
             try {
-                if (store.find(photo) == null) return@withLock true
+                if (photo !in store.referencedPhotos()) return@withLock true
                 photos.retain(photo)
                 true
             } catch (cancelled: CancellationException) {
@@ -120,7 +130,7 @@ class SignGallery(
 
     suspend fun sourceReferences(): Set<String> =
         mutex.withLock {
-            store.all().map { it.photo }.toSet() - photos.names()
+            store.referencedPhotos() - photos.names()
         }
 
     private fun text(lines: List<String>): String = lines.joinToString("\n").trim().take(GalleryPhoto.MAX_TEXT)

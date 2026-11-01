@@ -6,6 +6,9 @@ interface GalleryStore {
     /** Newest first, ties broken by descending photo name. */
     suspend fun all(): List<GalleryPhoto>
 
+    /** Includes file references in corrupt metadata rows, which must never trigger photo deletion. */
+    suspend fun referencedPhotos(): Set<String> = all().map { it.photo }.toSet()
+
     suspend fun find(photo: String): GalleryPhoto?
 
     /** Reject duplicate photo names. */

@@ -9,6 +9,7 @@ import app.hannun.core.testing.FakeGalleryPhotos
 import app.hannun.core.testing.FakeSignTextReader
 import app.hannun.core.testing.InMemoryGalleryStore
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -31,6 +32,35 @@ class GalleryViewModelTest {
         model.accept(intent)
         runCurrent()
     }
+
+    @Test fun `camera result received during initial loading is saved after loading`(): Unit =
+        runTest {
+            val gate = CompletableDeferred<Unit>()
+            store.beforeRead = { gate.await() }
+            val model = model()
+            model.accept(GalleryIntent.AddPhoto("camera-return"))
+            gate.complete(Unit)
+            runCurrent()
+            model.state.value.photos.size shouldBe 1
+        }
+
+    @Test fun `new photo selection is published only after its gallery row is visible`(): Unit =
+        runTest {
+            val model = model()
+            val gate = CompletableDeferred<Unit>()
+            store.beforeRead = { gate.await() }
+            model.accept(GalleryIntent.AddPhoto("camera"))
+            runCurrent()
+            val snapshot = model.state.value
+            val missingSelection = snapshot.latestPhoto != null && snapshot.photos.none { it.photo == snapshot.latestPhoto }
+            gate.complete(Unit)
+            runCurrent()
+            missingSelection shouldBe false
+            model.state.value.latestPhoto shouldBe
+                model.state.value.photos
+                    .single()
+                    .photo
+        }
 
     @Test fun `gallery lists saved photos without any installed cards`(): Unit =
         runTest {
