@@ -76,7 +76,7 @@ class MigrationTest {
                         LearningDatabase.MIGRATION_3_4,
                     ).close()
                 LearningDatabase.open(context, name).use { database ->
-                    database.openHelper.writableDatabase.version shouldBe 5
+                    database.openHelper.writableDatabase.version shouldBe 6
                     RoomLearningStore(database).transaction { it.progress(CardId("c1"))?.consecutiveKnown } shouldBe 2
                     RoomLearningStore(database).transaction { it.events(SessionId("s1")).size } shouldBe 1
                     RoomChallengeStore(database).transaction { it.attempts("missing") } shouldBe emptyList()
@@ -110,6 +110,28 @@ class MigrationTest {
                     RoomDiscoveryStore(database).all() shouldBe emptyList()
                     if (version == 4) RoomChallengeStore(database).transaction { it.session("cs")?.lessonId } shouldBe "payment"
                 }
+            }
+        }
+
+    @Test
+    fun `MIG-08 v5 migrates to v6 with empty glance history and preserved passport`(): Unit =
+        runBlocking {
+            createLegacy(1)
+            helper
+                .runMigrationsAndValidate(
+                    name,
+                    5,
+                    true,
+                    LearningDatabase.MIGRATION_1_2,
+                    LearningDatabase.MIGRATION_2_3,
+                    LearningDatabase.MIGRATION_3_4,
+                    LearningDatabase.MIGRATION_4_5,
+                ).use { db -> db.execSQL("INSERT INTO discovery VALUES ('d1','exit',0,'HELPED',NULL,NULL,NULL)") }
+            helper.runMigrationsAndValidate(name, 6, true, LearningDatabase.MIGRATION_5_6).close()
+            LearningDatabase.open(context, name).use { database ->
+                RoomGlanceStore(database).trials() shouldBe emptyList()
+                RoomDiscoveryStore(database).all().map { it.id } shouldBe listOf("d1")
+                RoomLearningStore(database).transaction { it.progress(CardId("c1"))?.consecutiveKnown } shouldBe 2
             }
         }
 
@@ -187,7 +209,7 @@ class MigrationTest {
                     it.events(SessionId("s1")).size shouldBe 1
                 }
                 val sql = db.openHelper.writableDatabase
-                sql.version shouldBe 5
+                sql.version shouldBe 6
                 sql.query("SELECT name FROM sqlite_master WHERE type='index' AND name IN ('ux_rating_active','ux_session_open')").use {
                     it.count shouldBe 2
                 }

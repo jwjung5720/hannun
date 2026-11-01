@@ -93,6 +93,13 @@ class AppContainer(
             reader = MlKitSignTextReader(requireNotNull(context), discoveryPhotos, dispatchers.io),
         )
     }
+    val glance by lazy {
+        app.hannun.core.domain.usecase.GlanceTraining(
+            app.hannun.core.data
+                .RoomGlanceStore(database, logger),
+            currentTime,
+        )
+    }
     val progressResetter: ProgressResetter get() = roomStore
     val analytics: AnalyticsTracker by lazy { ConsentAnalyticsTracker(settings, NoopAnalyticsQueue) }
     internal val appLanguageController by lazy {

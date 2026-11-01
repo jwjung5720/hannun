@@ -13,8 +13,9 @@ import kotlinx.coroutines.sync.Mutex
         ProgressEntity::class, SessionEntity::class, EventEntity::class,
         ChallengeSessionEntity::class, ChallengeAttemptEntity::class,
         DiscoveryEntity::class,
+        GlanceTrialEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class LearningDatabase : RoomDatabase() {
@@ -26,7 +27,22 @@ abstract class LearningDatabase : RoomDatabase() {
 
     abstract fun discoveryDao(): DiscoveryDao
 
+    abstract fun glanceDao(): GlanceDao
+
     companion object {
+        /** Adds glance-training answers; earlier tables are untouched. */
+        val MIGRATION_5_6: Migration =
+            object : Migration(5, 6) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    dropCustomIndices(db)
+                    db.execSQL(
+                        "CREATE TABLE IF NOT EXISTS glance_trial (trial_id TEXT NOT NULL PRIMARY KEY, session_id TEXT NOT NULL, " +
+                            "card_id TEXT NOT NULL, exposure_ms INTEGER NOT NULL, shown_ms INTEGER NOT NULL, choice_id TEXT NOT NULL, " +
+                            "answered_at INTEGER NOT NULL)",
+                    )
+                }
+            }
+
         /** Adds the personal sign passport; learning and challenge rows are untouched. */
         val MIGRATION_4_5: Migration =
             object : Migration(4, 5) {
@@ -83,7 +99,7 @@ abstract class LearningDatabase : RoomDatabase() {
                 }
             return builder
                 .openHelperFactory(PreservingOpenHelperFactory())
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .addCallback(
                     object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) = createIndices(db)

@@ -67,6 +67,9 @@ import app.hannun.core.domain.usecase.reportAnalytics
 import app.hannun.feature.challenge.ChallengeScreen
 import app.hannun.feature.challenge.ChallengeViewModel
 import app.hannun.feature.challenge.hasStartableLessons
+import app.hannun.feature.glance.GlanceIntent
+import app.hannun.feature.glance.GlanceScreen
+import app.hannun.feature.glance.GlanceViewModel
 import app.hannun.feature.home.HomeIntent
 import app.hannun.feature.home.HomeScreen
 import app.hannun.feature.home.HomeViewModel
@@ -90,6 +93,7 @@ import app.hannun.feature.settings.ContactDialog
 import app.hannun.feature.settings.PrivacyScreen
 import app.hannun.feature.settings.SettingsScreen
 import app.hannun.feature.settings.SettingsViewModel
+import coil3.request.crossfade
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -191,6 +195,9 @@ private fun AppNavigation(
                     }
                     composable("challenge") {
                         ChallengeRoute(container) { nav.popBackStack("home", false) }
+                    }
+                    composable("glance") {
+                        GlanceRoute(container) { nav.popBackStack("home", false) }
                     }
                     composable("passport") {
                         PassportRoute(container) { nav.popBackStack("home", false) }
@@ -494,20 +501,20 @@ private fun HomeRoute(
     val challengesReady by produceState(false, container, language) {
         value = container.challengeContent.hasStartableLessons(language)
     }
-    // Recording needs at least one installed card to link a find to.
-    val passportReady by produceState(false, container, language) {
+    // Recording needs one installed card; glance training needs four for its answer choices.
+    val installedCards by produceState(0, container, language) {
         value =
             try {
                 container.content
                     .catalog(language)
-                    .cards
-                    .isNotEmpty()
+                    .cards.size
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                false
+                0
             }
     }
+    val passportReady = installedCards > 0
     HomeScreen(
         state,
         model::accept,
@@ -515,7 +522,55 @@ private fun HomeRoute(
         onGuide,
         onChallenge = if (challengesReady) ({ nav.navigate("challenge") { launchSingleTop = true } }) else null,
         onPassport = if (passportReady) ({ nav.navigate("passport") { launchSingleTop = true } }) else null,
+        onGlance = if (installedCards >= 4) ({ nav.navigate("glance") { launchSingleTop = true } }) else null,
     )
+}
+
+@Composable
+private fun GlanceRoute(
+    container: AppContainer,
+    onExit: () -> Unit,
+) {
+    val language = LocalConfiguration.current.resolveAppLanguage()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val factory =
+        remember(container) {
+            viewModelFactory {
+                initializer {
+                    GlanceViewModel(
+                        container.glance,
+                        container.content,
+                        container.idGenerator,
+                        language,
+                        CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                    )
+                }
+            }
+        }
+    // Language only relabels meanings, so it is not part of the key.
+    val model: GlanceViewModel = viewModel(key = "glance", factory = factory)
+    LaunchedEffect(model, language) { model.updateLanguage(language) }
+    // A round interrupted by leaving the app is shown again rather than recorded with a wrong time.
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { model.accept(GlanceIntent.Interrupted) }
+    val state by model.state.collectAsStateWithLifecycle()
+    GlanceScreen(state, model::accept, onExit) { image, description, onLoaded, onFailed, modifier ->
+        coil3.compose.AsyncImage(
+            model =
+                remember(container, context, image) {
+                    coil3.request.ImageRequest
+                        .Builder(context)
+                        .data(container.imageModel(image))
+                        .crossfade(false)
+                        .build()
+                },
+            contentDescription = description,
+            imageLoader = container.images,
+            modifier = modifier,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            onSuccess = { onLoaded() },
+            onError = { onFailed() },
+        )
+    }
 }
 
 @Composable

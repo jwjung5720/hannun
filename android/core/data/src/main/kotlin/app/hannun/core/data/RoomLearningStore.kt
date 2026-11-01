@@ -31,6 +31,7 @@ class RoomLearningStore(
     override suspend fun resetProgress() =
         database.writeMutex.withLock {
             database.withTransaction {
+                database.glanceDao().deleteAll()
                 database.challengeDao().deleteAttempts()
                 database.challengeDao().deleteSessions()
                 database.learningDao().deleteEvents()

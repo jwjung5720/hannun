@@ -75,6 +75,8 @@ fun HomeScreen(
     onChallenge: (() -> Unit)? = null,
     /** Null hides the entry, e.g. when no sign is installed to record. */
     onPassport: (() -> Unit)? = null,
+    /** Null hides the entry when fewer than four signs are installed. */
+    onGlance: (() -> Unit)? = null,
 ) {
     val colors = LocalHannunPalette.current
     val enabled = !state.busy && !state.navigating
@@ -187,6 +189,16 @@ fun HomeScreen(
                             }
                             HannunIcon(HannunSymbol.OPEN)
                         }
+                    }
+                    onGlance?.let {
+                        FeatureEntry(
+                            stringResource(R.string.home_glance_mark),
+                            stringResource(R.string.home_glance),
+                            stringResource(R.string.home_glance_detail),
+                            it,
+                            enabled,
+                            "home-glance",
+                        )
                     }
                     onChallenge?.let {
                         FeatureEntry(

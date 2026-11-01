@@ -1,0 +1,32 @@
+<resources>
+    <!-- Glance training: timed sign recognition, separate from card reviews. -->
+    <string name="glance_title">Glance training</string>
+    <string name="glance_back">Back</string>
+    <string name="glance_intro">A sign appears for a moment, then it is covered. Pick what it meant. Two right answers in a row make that sign flash faster next time.</string>
+    <string name="glance_visual_note">This exercise is visual and timed.</string>
+    <string name="glance_start">Start</string>
+    <string name="glance_unavailable">At least four signs are needed for this training.</string>
+    <string name="glance_progress_title">Your glance time</string>
+    <string name="glance_progress_summary">First session %1$d ms, latest %2$d ms</string>
+    <string name="glance_progress_empty">Your first session sets your starting time.</string>
+    <string name="glance_round">Sign %1$d of %2$d</string>
+    <string name="glance_exposure">Shown for %1$d ms</string>
+    <string name="glance_ready">Get ready</string>
+    <string name="glance_sign_label">Sign</string>
+    <string name="glance_question">What did the sign mean?</string>
+    <string name="glance_correct">Correct</string>
+    <string name="glance_incorrect">Not this time</string>
+    <string name="glance_seen_for">Seen for %1$d ms</string>
+    <string name="glance_next_time">Next time: %1$d ms</string>
+    <string name="glance_next">Next</string>
+    <string name="glance_finish">See results</string>
+    <string name="glance_summary_title">Session complete</string>
+    <string name="glance_summary_score">%1$d of %2$d correct</string>
+    <string name="glance_summary_change">Average glance time: %1$d ms → %2$d ms</string>
+    <string name="glance_summary_note">Card reviews are not affected.</string>
+    <string name="glance_again">Train again</string>
+    <string name="glance_home">Back to Home</string>
+    <string name="glance_retry">Try again</string>
+    <string name="glance_storage_error">Your answer could not be saved. Nothing was lost. Try again.</string>
+    <string name="glance_content_error">Signs could not be opened. Try again.</string>
+</resources>

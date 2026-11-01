@@ -28,6 +28,8 @@
     <string name="home_challenge_detail">看板を読んで、どうするかを選ぶ</string>
     <string name="home_passport">私の看板パスポート</string>
     <string name="home_passport_detail">旅先で見つけた看板を記録する</string>
+    <string name="home_glance">ひと目トレーニング</string>
+    <string name="home_glance_detail">通りすがりの一瞬で看板を読む</string>
     <string name="home_learn_tab">学習</string>
     <string name="home_explore_tab">看板</string>
     <!-- Japanese draft UI copy. Native review is a Phase 15 release gate. -->
