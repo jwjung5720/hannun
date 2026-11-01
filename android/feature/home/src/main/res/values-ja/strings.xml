@@ -92,4 +92,7 @@
     <string name="home_unavailable">この学習は現在利用できません。新しく学習を始めてください。</string>
     <string name="home_retry">もう一度試す</string>
     <string name="home_dismiss">閉じる</string>
+    <string name="home_gallery">撮った看板</string>
+    <string name="home_gallery_detail">撮影・読み取った看板を見返せます。</string>
+    <string name="home_gallery_tab">写真</string>
 </resources>

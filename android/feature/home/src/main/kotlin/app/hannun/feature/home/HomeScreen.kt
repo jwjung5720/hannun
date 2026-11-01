@@ -77,6 +77,7 @@ fun HomeScreen(
     onPassport: (() -> Unit)? = null,
     /** Null hides the entry when fewer than four signs are installed. */
     onGlance: (() -> Unit)? = null,
+    onGallery: (() -> Unit)? = null,
 ) {
     val colors = LocalHannunPalette.current
     val enabled = !state.busy && !state.navigating
@@ -189,6 +190,16 @@ fun HomeScreen(
                             }
                             HannunIcon(HannunSymbol.OPEN)
                         }
+                    }
+                    onGallery?.let {
+                        FeatureEntry(
+                            stringResource(R.string.home_gallery_mark),
+                            stringResource(R.string.home_gallery),
+                            stringResource(R.string.home_gallery_detail),
+                            it,
+                            enabled,
+                            "home-gallery",
+                        )
                     }
                     onGlance?.let {
                         FeatureEntry(

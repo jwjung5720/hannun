@@ -22,14 +22,14 @@
     <string name="passport_delete_all">Delete all records</string>
     <string name="passport_delete_title">Delete this record?</string>
     <string name="passport_delete_all_title">Delete all records?</string>
-    <string name="passport_delete_body">The record and its photo are removed from this phone.</string>
+    <string name="passport_delete_body">Delete this passport record and its photo? The copy in your photo gallery will stay.</string>
     <string name="passport_cancel">Cancel</string>
     <string name="passport_step_photo">Add a photo (optional)</string>
     <string name="passport_take_photo">Take a photo</string>
     <string name="passport_choose_photo">Choose a photo</string>
     <string name="passport_skip_photo">Continue without a photo</string>
     <string name="passport_continue">Continue</string>
-    <string name="passport_photo_privacy">Location and other photo details are removed when the photo is saved.</string>
+    <string name="passport_photo_privacy">Photos are also saved in your photo gallery, even if you cancel this record. Location and other photo details are removed.</string>
     <string name="passport_step_word">Which Korean did you see?</string>
     <string name="passport_search">Search the Korean</string>
     <string name="passport_find_in_photo">Find Korean in this photo</string>

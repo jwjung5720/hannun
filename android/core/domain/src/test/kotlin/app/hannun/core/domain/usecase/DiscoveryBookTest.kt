@@ -3,11 +3,14 @@ package app.hannun.core.domain.usecase
 import app.hannun.core.domain.CurrentTime
 import app.hannun.core.domain.model.CardId
 import app.hannun.core.domain.model.DiscoveryMode
+import app.hannun.core.domain.model.GalleryPhoto
 import app.hannun.core.domain.model.MissionId
 import app.hannun.core.domain.rules.DiscoveryRules
 import app.hannun.core.testing.FakeDiscoveryPhotos
+import app.hannun.core.testing.FakeGalleryPhotos
 import app.hannun.core.testing.FakeSignTextReader
 import app.hannun.core.testing.InMemoryDiscoveryStore
+import app.hannun.core.testing.InMemoryGalleryStore
 import app.hannun.core.testing.aDiscovery
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
@@ -30,6 +33,51 @@ class DiscoveryBookTest {
         photo: String? = null,
         note: String? = null,
     ) = RecordDiscovery(id, CardId(card), guess?.let(::CardId), photo, note)
+
+    @Test
+    fun `photos and raw OCR remain in the gallery after passport cancellation or deletion`(): Unit =
+        runBlocking {
+            val archiveStore = InMemoryGalleryStore()
+            val archive = FakeGalleryPhotos(photos)
+            val gallery = SignGallery(archiveStore, archive, photos, time)
+            val reading = DiscoveryBook(store, photos, time, reader = FakeSignTextReader(listOf("출구", "모르는 간판")), gallery = gallery)
+            val name = reading.importPhoto("camera").valueOrNull()!!
+            reading.suggest(name, mapOf(CardId("exit") to "출구")) shouldBe listOf(CardId("exit"))
+            reading.discardPhoto(name)
+            reading.cleanOrphans(emptySet())
+            gallery
+                .list()
+                .valueOrNull()!!
+                .single()
+                .recognizedText shouldBe "출구\n모르는 간판"
+            archive.stored shouldBe setOf(name)
+            photos.stored shouldBe emptySet()
+            val second = reading.importPhoto("camera").valueOrNull()!!
+            reading.record(command(photo = second), available)
+            reading.delete("d1")
+            archive.stored shouldBe setOf(name, second)
+        }
+
+    @Test
+    fun `legacy source photos are kept until the migrated gallery copy can be made`(): Unit =
+        runBlocking {
+            val name = photos.import("camera")
+            val archiveStore = InMemoryGalleryStore()
+            archiveStore.insert(GalleryPhoto(name, time.now()))
+            val archive = FakeGalleryPhotos(photos)
+            archive.failCopy = true
+            val gallery = SignGallery(archiveStore, archive, photos, time)
+            val preserving = DiscoveryBook(store, photos, time, gallery = gallery)
+            store.insert(aDiscovery("d1", photo = name))
+            preserving.delete("d1")
+            preserving.cleanOrphans(emptySet())
+            photos.stored shouldBe setOf(name)
+            archive.failCopy = false
+            gallery.list()
+            preserving.cleanOrphans(emptySet())
+            photos.stored shouldBe emptySet()
+            archive.stored shouldBe setOf(name)
+        }
 
     @Test
     fun `helped and guessed discoveries are recorded separately with a trimmed note`(): Unit =

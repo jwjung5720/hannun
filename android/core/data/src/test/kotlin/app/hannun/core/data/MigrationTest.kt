@@ -61,6 +61,23 @@ class MigrationTest {
     }
 
     @Test
+    fun `MIG-09 v6 gallery imports each passport photo once and preserves training`(): Unit =
+        runBlocking {
+            helper.createDatabase(name, 6).use { db ->
+                db.execSQL("INSERT INTO discovery VALUES ('d1','exit',100,'HELPED',NULL,'shared.jpg',NULL)")
+                db.execSQL("INSERT INTO discovery VALUES ('d2','exit',200,'HELPED',NULL,'shared.jpg',NULL)")
+                db.execSQL("INSERT INTO discovery VALUES ('d3','exit',300,'HELPED',NULL,NULL,NULL)")
+                db.execSQL("INSERT INTO glance_trial VALUES ('g1','s1','exit',1000,1010,'exit',0)")
+            }
+            helper.runMigrationsAndValidate(name, 7, true, LearningDatabase.MIGRATION_6_7).close()
+            LearningDatabase.open(context, name).use { db ->
+                RoomGalleryStore(db).all().map { it.photo to it.capturedAt.toEpochMilli() } shouldBe listOf("shared.jpg" to 100L)
+                RoomDiscoveryStore(db).all().size shouldBe 3
+                RoomGlanceStore(db).trials().single().id shouldBe "g1"
+            }
+        }
+
+    @Test
     fun `MIG-06 v1 v2 and v3 migrate to v4 with challenge schema and preserved learning`(): Unit =
         runBlocking {
             for (version in 1..3) {
@@ -76,7 +93,7 @@ class MigrationTest {
                         LearningDatabase.MIGRATION_3_4,
                     ).close()
                 LearningDatabase.open(context, name).use { database ->
-                    database.openHelper.writableDatabase.version shouldBe 6
+                    database.openHelper.writableDatabase.version shouldBe 7
                     RoomLearningStore(database).transaction { it.progress(CardId("c1"))?.consecutiveKnown } shouldBe 2
                     RoomLearningStore(database).transaction { it.events(SessionId("s1")).size } shouldBe 1
                     RoomChallengeStore(database).transaction { it.attempts("missing") } shouldBe emptyList()
@@ -209,7 +226,7 @@ class MigrationTest {
                     it.events(SessionId("s1")).size shouldBe 1
                 }
                 val sql = db.openHelper.writableDatabase
-                sql.version shouldBe 6
+                sql.version shouldBe 7
                 sql.query("SELECT name FROM sqlite_master WHERE type='index' AND name IN ('ux_rating_active','ux_session_open')").use {
                     it.count shouldBe 2
                 }

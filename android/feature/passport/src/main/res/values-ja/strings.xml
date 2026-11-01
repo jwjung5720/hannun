@@ -21,14 +21,14 @@
     <string name="passport_delete_all">すべての記録を削除</string>
     <string name="passport_delete_title">この記録を削除しますか</string>
     <string name="passport_delete_all_title">すべての記録を削除しますか</string>
-    <string name="passport_delete_body">記録と写真をこの端末から削除します。</string>
+    <string name="passport_delete_body">この記録と写真をパスポートから削除しますか？写真一覧に保存した写真は残ります。</string>
     <string name="passport_cancel">キャンセル</string>
     <string name="passport_step_photo">写真を追加（任意）</string>
     <string name="passport_take_photo">写真を撮る</string>
     <string name="passport_choose_photo">写真を選ぶ</string>
     <string name="passport_skip_photo">写真なしで続ける</string>
     <string name="passport_continue">続ける</string>
-    <string name="passport_photo_privacy">保存するときに、位置情報などの写真の情報は削除されます。</string>
+    <string name="passport_photo_privacy">記録をキャンセルしても、写真は写真一覧に残ります。位置情報などの写真の情報は削除されます。</string>
     <string name="passport_step_word">どの韓国語を見ましたか</string>
     <string name="passport_search">韓国語で検索</string>
     <string name="passport_find_in_photo">写真から韓国語を探す</string>

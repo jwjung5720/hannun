@@ -90,7 +90,22 @@ class AppContainer(
             discoveryPhotos,
             currentTime,
             logger,
-            reader = MlKitSignTextReader(requireNotNull(context), discoveryPhotos, dispatchers.io),
+            reader = MlKitSignTextReader(requireNotNull(context), discoveryPhotos::file, dispatchers.io),
+            gallery = gallery,
+        )
+    }
+    val galleryPhotos by lazy {
+        app.hannun.core.data
+            .AndroidGalleryPhotos(requireNotNull(context), discoveryPhotos, dispatchers.io)
+    }
+    val gallery by lazy {
+        app.hannun.core.domain.usecase.SignGallery(
+            app.hannun.core.data
+                .RoomGalleryStore(database, logger),
+            galleryPhotos,
+            discoveryPhotos,
+            currentTime,
+            reader = MlKitSignTextReader(requireNotNull(context), galleryPhotos::file, dispatchers.io),
         )
     }
     val glance by lazy {

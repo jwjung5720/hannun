@@ -193,6 +193,9 @@ private fun AppNavigation(
                     composable("library") {
                         LibraryRoute(container, { nav.popBackStack() })
                     }
+                    composable("gallery") {
+                        GalleryRoute(container) { nav.popBackStack("home", false) }
+                    }
                     composable("challenge") {
                         ChallengeRoute(container) { nav.popBackStack("home", false) }
                     }
@@ -216,12 +219,14 @@ private fun AppNavigation(
                     installBuildRoutes(container, nav)
                 }
             }
-            if (route == "home" || route == "library") {
+            if (route == "home" || route == "library" || route == "gallery") {
                 MainNavigation(
                     route == "library",
                     { selectDestination("home") },
                     { selectDestination("library") },
-                    route == "library" || homeNavigationEnabled,
+                    route != "home" || homeNavigationEnabled,
+                    onGallery = { selectDestination("gallery") },
+                    gallerySelected = route == "gallery",
                 )
             }
         }
@@ -523,6 +528,7 @@ private fun HomeRoute(
         onChallenge = if (challengesReady) ({ nav.navigate("challenge") { launchSingleTop = true } }) else null,
         onPassport = if (passportReady) ({ nav.navigate("passport") { launchSingleTop = true } }) else null,
         onGlance = if (installedCards >= 4) ({ nav.navigate("glance") { launchSingleTop = true } }) else null,
+        onGallery = { nav.navigate("gallery") { launchSingleTop = true } },
     )
 }
 

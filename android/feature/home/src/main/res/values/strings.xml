@@ -102,4 +102,9 @@
     <string name="home_unavailable">This session is no longer available. Start a new session to keep learning.</string>
     <string name="home_retry">Try again</string>
     <string name="home_dismiss">Dismiss</string>
+    <!-- Original Korean badge for the personal photo gallery. -->
+    <string name="home_gallery_mark" translatable="false">사진</string>
+    <string name="home_gallery">Photo gallery</string>
+    <string name="home_gallery_detail">Revisit the signs you photographed or read.</string>
+    <string name="home_gallery_tab">Photos</string>
 </resources>

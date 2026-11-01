@@ -32,6 +32,7 @@ class DiscoveryBook(
     private val time: CurrentTime,
     private val logger: Logger = NoopLogger,
     private val reader: SignTextReader? = null,
+    private val gallery: SignGallery? = null,
 ) {
     val canRead: Boolean get() = reader != null
 
@@ -43,7 +44,9 @@ class DiscoveryBook(
         val active = reader ?: return emptyList()
         if (!photo.matches(Discovery.PHOTO_NAME)) return emptyList()
         return try {
-            DiscoveryRules.suggest(active.read(photo), korean)
+            val lines = active.read(photo)
+            gallery?.saveText(photo, lines)
+            DiscoveryRules.suggest(lines, korean)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -58,11 +61,16 @@ class DiscoveryBook(
     suspend fun importPhoto(source: String): DomainResult<String, DiscoveryError> =
         guardStorage(DiscoveryError.PHOTO) {
             val name = photos.import(source)
-            if (name.matches(Discovery.PHOTO_NAME)) DomainResult.Ok(name) else DomainResult.Err(DiscoveryError.PHOTO)
+            if (!name.matches(Discovery.PHOTO_NAME)) return@guardStorage DomainResult.Err(DiscoveryError.PHOTO)
+            if (gallery?.archive(name) is DomainResult.Err) return@guardStorage DomainResult.Err(DiscoveryError.PHOTO)
+            DomainResult.Ok(name)
         }
 
     /** For a photo the learner abandoned before saving. */
-    suspend fun discardPhoto(name: String) = bestEffort { photos.delete(name) }
+    suspend fun discardPhoto(name: String) =
+        bestEffort {
+            if (gallery?.canDiscardSource(name) != false) photos.delete(name)
+        }
 
     suspend fun record(
         command: RecordDiscovery,
@@ -103,20 +111,20 @@ class DiscoveryBook(
 
     suspend fun delete(id: String): DomainResult<Unit, DiscoveryError> =
         guardStorage(DiscoveryError.STORAGE) {
-            store.delete(id)?.photo?.let { name -> bestEffort { photos.delete(name) } }
+            store.delete(id)?.photo?.let { name -> discardPhoto(name) }
             DomainResult.Ok(Unit)
         }
 
     suspend fun deleteAll(): DomainResult<Unit, DiscoveryError> =
         guardStorage(DiscoveryError.STORAGE) {
-            store.deleteAll().mapNotNull { it.photo }.forEach { name -> bestEffort { photos.delete(name) } }
+            store.deleteAll().mapNotNull { it.photo }.forEach { name -> discardPhoto(name) }
             DomainResult.Ok(Unit)
         }
 
     /** Removes files left behind by a crash or a failed delete; records stay the source of truth. */
     suspend fun cleanOrphans(keep: Set<String>) =
         bestEffort {
-            val referenced = store.all().mapNotNull { it.photo }.toSet()
+            val referenced = store.all().mapNotNull { it.photo }.toSet() + (gallery?.sourceReferences() ?: emptySet())
             (photos.names() - referenced - keep).forEach { name -> bestEffort { photos.delete(name) } }
         }
 

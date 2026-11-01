@@ -14,8 +14,9 @@ import kotlinx.coroutines.sync.Mutex
         ChallengeSessionEntity::class, ChallengeAttemptEntity::class,
         DiscoveryEntity::class,
         GlanceTrialEntity::class,
+        GalleryPhotoEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class LearningDatabase : RoomDatabase() {
@@ -29,7 +30,22 @@ abstract class LearningDatabase : RoomDatabase() {
 
     abstract fun glanceDao(): GlanceDao
 
+    abstract fun galleryDao(): GalleryDao
+
     companion object {
+        val MIGRATION_6_7: Migration =
+            object : Migration(6, 7) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    dropCustomIndices(db)
+                    db.execSQL(
+                        "CREATE TABLE IF NOT EXISTS gallery_photo (photo TEXT NOT NULL PRIMARY KEY, captured_at INTEGER NOT NULL, recognized_text TEXT)",
+                    )
+                    db.execSQL(
+                        "INSERT INTO gallery_photo(photo, captured_at, recognized_text) SELECT photo, MIN(found_at), NULL FROM discovery WHERE photo IS NOT NULL GROUP BY photo",
+                    )
+                }
+            }
+
         /** Adds glance-training answers; earlier tables are untouched. */
         val MIGRATION_5_6: Migration =
             object : Migration(5, 6) {
@@ -99,7 +115,7 @@ abstract class LearningDatabase : RoomDatabase() {
                 }
             return builder
                 .openHelperFactory(PreservingOpenHelperFactory())
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                 .addCallback(
                     object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) = createIndices(db)

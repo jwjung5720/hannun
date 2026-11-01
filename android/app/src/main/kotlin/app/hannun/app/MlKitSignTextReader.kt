@@ -2,7 +2,6 @@ package app.hannun.app
 
 import android.content.Context
 import android.net.Uri
-import app.hannun.core.data.AndroidDiscoveryPhotos
 import app.hannun.core.domain.port.SignTextReader
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.common.MlKit
@@ -11,6 +10,7 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
  */
 internal class MlKitSignTextReader(
     private val context: Context,
-    private val photos: AndroidDiscoveryPhotos,
+    private val photoFile: (String) -> File?,
     private val io: CoroutineDispatcher,
 ) : SignTextReader {
     private val recognizer by lazy {
@@ -29,7 +29,7 @@ internal class MlKitSignTextReader(
 
     override suspend fun read(photo: String): List<String> =
         withContext(io) {
-            val file = requireNotNull(photos.file(photo)) { "Photo is missing" }
+            val file = requireNotNull(photoFile(photo)) { "Photo is missing" }
             val image = InputImage.fromFilePath(context, Uri.fromFile(file))
             Tasks
                 .await(recognizer.process(image), TIMEOUT_SECONDS, TimeUnit.SECONDS)

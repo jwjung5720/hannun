@@ -89,6 +89,7 @@ dependencies {
     implementation(project(":feature:challenge"))
     implementation(project(":feature:passport"))
     implementation(project(":feature:glance"))
+    implementation(project(":feature:gallery"))
     implementation(libs.coil.compose)
     implementation(libs.mlkit.text.korean)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
