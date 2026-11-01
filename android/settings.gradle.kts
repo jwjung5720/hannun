@@ -48,3 +48,5 @@ include(":feature:glance")
 include(":feature:gallery")
 include(":core:l10n")
 include(":benchmark")
+// Independent, opt-in OCR measurement APK. Never a dependency of :app.
+if (providers.gradleProperty("hannun.ocrLab").orNull == "true") include(":ocr-lab")
