@@ -108,6 +108,8 @@ cd android
 
 ## 7. 현재 인수인계: Phase 20 준비까지 진행, 실제 출시 게이트 대기
 
+2026-11-01 후속 4: 별도 `:ocr-lab`(`-Phannun.ocrLab=true`일 때만 포함)에서 공개 간판 OCR을 측정했다(`3d186de`→`04e82f2`). 한국어 PP-OCRv5 모델을 S20/ONNX Runtime Android CPU로 실행했고 이전 정답 crop64개 중49개 일치, artistic9개 중5개였다. 원본 사진8장·한국어 정답23개에서는 ML Kit 줄 제안+한국어 인식이 위치/글자6개 일치(현재 ML Kit3개), 제품 max1600/JPEG85 저장 시3개(현재2개)다. 편의 표본·장면 중복·AABB IoU 기준이므로 일반 앱 정확도로 표시하지 않는다. ML Kit가 놓친 영역을 복구하지 못해 제품 교체/발음·뜻·업종 확정 연결은 보류한다. 독립 검출기나 영역 분할 검출이 다음 비교다. 전체 build Android/JVM768개 실패/오류/건너뜀0, Python15개 통과. 실험 패키지/공개 자료는 기기에서 제거했고 제품 앱/개인 사진은 보존했다. docs/ocr-s20-full-photo-validation.md·android/tools/ocr_lab/README.md·IMPLEMENTATION-PLAN.md 24장을 따른다.
+
 2026-11-01 후속 3: S20의 첫 OCR 요청 실패를 수정했다(`df15502`). `InputImage.fromFilePath`도 ML Kit 서비스가 필요하므로 초기화를 지연 인식기 생성에서 이미지 입력 생성 앞으로 옮겼다. 공급자 없는 첫 요청의 `MlKitContext has not been initialized` Red를 재현·수정했고 앱 시작 시 비활성 정책은 유지한다. 전체 build **6분 34초, Android/JVM 762개 실패·오류·건너뜀 0**. S20 Ultra에 데이터 보존 업데이트 설치 후 기존 갤러리 사진 한 장의 한국어 OCR 결과 표시·오류 해소를 실제 확인했다. 다양한 조건의 인식률·카메라/선택기·TalkBack 전체 검증은 별도다. docs/sign-gallery.md·IMPLEMENTATION-PLAN.md 22장 참조.
 
 2026-11-01 후속 2: 개인 간판 사진 갤러리(`:feature:gallery`, `SignGallery`, Room v7 `gallery_photo`, ADR-38)를 추가했다(`e3f6c08`→리뷰 수정 `0fb4952`). 홈/하단 Photos에서 설치 카드가 없어도 열 수 있고, 촬영/선택 직후 사진을 보관해 여권 기록 취소·매칭 실패에도 유지한다. 기존 여권 사진은 중복 없이 이관하고 독립 JPEG 사본을 지연 복사한다. 사진 목록·상세·1~4배 확대/이동·OCR 원문·읽기 재시도·개별 삭제 확인을 제공한다. 여권과 갤러리의 파일은 서로 독립이며 진도 초기화는 갤러리를 지우지 않는다. OCR은 요청 시에만 기존 ML Kit를 사용한다. 원시 DB 사진 참조는 손상된 표시 행과 별도로 보호한다. 초기 촬영 복귀·선택/목록 동기화·재진입 갱신·손상 참조·저장 복구·JPEG 디코딩·화면 복원의 Red 7개를 재현·수정했다. 최종 전체 build Android/JVM **761개 실패·오류·건너뜀 0**. 상세는 docs/sign-gallery.md·IMPLEMENTATION-PLAN.md 21장을 따른다. 실기기 카메라/사진 선택기·실제 OCR·TalkBack 검증은 별도다.
