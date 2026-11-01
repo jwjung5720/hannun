@@ -108,6 +108,8 @@ cd android
 
 ## 7. 현재 인수인계: Phase 20 준비까지 진행, 실제 출시 게이트 대기
 
+2026-11-02 후속: 분할·확대 OCR을 별도 실험 모듈에서 S20 비교했다(`39ea053`). 전체1회+겹치는60% 구역4회, 최대1.5배/긴 변3072px, 고정 IoU0.5 NMS다. 같은 공개 사진8장/한국어 정답23개에서 한국어 모델 원본은 전체6개→분할6개(새 정답1·손실1), 저장본은3개→5개이나 상충 출력1개를 빼면4개다. 중앙값은 원본1.20→2.90초·저장0.83→2.18초다. 기존 장면 반복의 진단 실험이며 일반 정확도/안전한 응답률로 표시하지 않는다. 분할 기본 적용과 자동 발음/뜻/업종 확정은 보류하고 독립 문자 검출기가 다음 비교다. 전체 build Android/JVM772개 실패/오류/건너뜀0, Python16개 통과. 실험 앱/공개 사진/모델은 기기에서 제거했고 제품 앱·개인 자료는 보존했다. docs/ocr-s20-tile-validation.md·tools 결과 tiles-03·IMPLEMENTATION-PLAN.md 25장 참조.
+
 2026-11-01 후속 4: 별도 `:ocr-lab`(`-Phannun.ocrLab=true`일 때만 포함)에서 공개 간판 OCR을 측정했다(`3d186de`→`04e82f2`). 한국어 PP-OCRv5 모델을 S20/ONNX Runtime Android CPU로 실행했고 이전 정답 crop64개 중49개 일치, artistic9개 중5개였다. 원본 사진8장·한국어 정답23개에서는 ML Kit 줄 제안+한국어 인식이 위치/글자6개 일치(현재 ML Kit3개), 제품 max1600/JPEG85 저장 시3개(현재2개)다. 편의 표본·장면 중복·AABB IoU 기준이므로 일반 앱 정확도로 표시하지 않는다. ML Kit가 놓친 영역을 복구하지 못해 제품 교체/발음·뜻·업종 확정 연결은 보류한다. 독립 검출기나 영역 분할 검출이 다음 비교다. 전체 build Android/JVM768개 실패/오류/건너뜀0, Python15개 통과. 실험 패키지/공개 자료는 기기에서 제거했고 제품 앱/개인 사진은 보존했다. docs/ocr-s20-full-photo-validation.md·android/tools/ocr_lab/README.md·IMPLEMENTATION-PLAN.md 24장을 따른다.
 
 2026-11-01 후속 3: S20의 첫 OCR 요청 실패를 수정했다(`df15502`). `InputImage.fromFilePath`도 ML Kit 서비스가 필요하므로 초기화를 지연 인식기 생성에서 이미지 입력 생성 앞으로 옮겼다. 공급자 없는 첫 요청의 `MlKitContext has not been initialized` Red를 재현·수정했고 앱 시작 시 비활성 정책은 유지한다. 전체 build **6분 34초, Android/JVM 762개 실패·오류·건너뜀 0**. S20 Ultra에 데이터 보존 업데이트 설치 후 기존 갤러리 사진 한 장의 한국어 OCR 결과 표시·오류 해소를 실제 확인했다. 다양한 조건의 인식률·카메라/선택기·TalkBack 전체 검증은 별도다. docs/sign-gallery.md·IMPLEMENTATION-PLAN.md 22장 참조.

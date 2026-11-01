@@ -54,3 +54,5 @@ S20 Ultra SM-G988N·Android13/API33에서 이전과 같은 공개 원본8장·�
 [원시 결과·요청·집계](../android/tools/ocr_lab/results/tiles-03), [재현 안내](../android/tools/ocr_lab/README.md). 사진/모델 바이너리·사용자 사진은 저장소에 추가하지 않았다. 사진8장/기기 출력64행(대조32+분할32)과 요청 SHA256·측정 APK SHA256을 보관했다. suppressed 영역 좌표는 디코딩 입력 픽셀, 출력 lines의 bounds는 원본 사진 픽셀이다.
 
 구역 전체 커버·업스케일/오프셋 좌표 환산·서로 다른 중복 답 억제·인접 영역 보존/순서 안정성의 Kotlin4개 Red를 실제 실행 후 구현했다. 상충 후보 진단 Python Red1개도 확인 후 구현했다. 별도 ktlintFormat 후 전체 build18초, Android/JVM **772개 실패·오류·건너뜀0**(과거 외부 팩1개 제외), Python **16개 통과**다. 로그는 android/ocr-tiles-red.log·ocr-tiles-green.log·ocr-tiles-build.log다. 기존 제품 앱·사진·DB와 보호된 HTML/Gemini 작업은 유지했다. 출시 게이트 완료를 뜻하지 않는다.
+
+첫 커밋 `39ea053` 후 구역 경계/좌표·확대 상한·비트맵 수명·NMS 중복/회귀·상충 후보 진단·실패 분모·요청 바인딩·대조군 보존을 리뷰했다. 보관된64개 결과 행·원시 결과 재채점·집계·측정 APK 해시가 일치했고 Git에 정규화된 요청 바이트도 실제 요청 SHA256과 일치했다. 추가 코드 수정이 필요한 명백한 오류는 발견하지 않았다. 실험 패키지를 S20에서 제거해 공개 사진/모델을 정리했고 기존 `app.hannun`의 설치 유지를 확인했다.
