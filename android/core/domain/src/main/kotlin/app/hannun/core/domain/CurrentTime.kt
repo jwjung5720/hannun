@@ -28,6 +28,6 @@ class CurrentTime(
 
     fun stamp(): TimeStamp {
         val instant = clock.instant()
-        return TimeStamp(now = instant, today = LocalDate.ofInstant(instant, clock.zone))
+        return TimeStamp(now = instant, today = instant.atZone(clock.zone).toLocalDate())
     }
 }

@@ -1086,3 +1086,28 @@ PC에서 나은 전체1536을 실기기에서 검증하기 위해 선택형 :ocr
 첫 커밋 `aa692cb` 뒤 정답 비전달·고정 조건·crop 오프셋/치수·누락 분모·공통203개·같은 인식기·모델별 설정·새 정답/손실·PC/기기 구분·메모리/시간 범위·네이티브 기본값/자원 해제·제품 격리를 리뷰했다. 추가 명백한 버그는 발견하지 않았다. Git LF manifest의모든JSON/YAML·고정요청·PC600/기기80행·357/203/86분모·전체보고서 재채점(시점/회귀/시간 포함)·실제APK해시를 대조했다. 기기960 문자/좌표/상태가 과거 angles-05의같은사진과모두같음을 재확인했다. 회수 후 실험 패키지만 제거하고 제품 설치/개인 사진/DB·보호된 HTML/Gemini 변경을 보존했다.
 
 상세는 docs/ocr-roi-resolution-validation.md·android/tools/ocr_lab/README.md·results/roi-07이다. 다음 후보는 저장 축소 전에 원본 URI에서 사용자가 지정한 영역에 처리를 집중하는 흐름이며 실제 영역 선택 UI/외국인 사용성·새 독립 장면/야간·전체 오독/거절·장식 글꼴 게이트는 남는다. 자동 의미/발음/업종 연결·출시 검증 완료로 표시하지 않는다.
+
+## 30. 출시 후보 자동 점검·런타임 호환성 수정·실기기 E2E 검증 (2026-11-07)
+
+개발 마무리 지침에 따라 새 기능 추가 및 OCR 연구를 중단하고, 기존 코드베이스의 출시 준비 점검, 런타임 호환성 결함 수정, 실제 기기 Baseline Profile 수집, 실기기 E2E 검증 및 소유자 요청서 작성을 완료했다. 보호 대상인 HTML 프로토타입 및 Gemini 음성 비교 작업물은 일체 변경·커밋하지 않고 온전히 보존했다.
+
+1. **런타임 호환성 중대 결함 수정 (API 26+ 호환성 보장)**:
+   - SM-G9980(Android 12, API 31/32) 기기에서 학습 세션 시작 시 `java.lang.NoSuchMethodError: No static method ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/LocalDate;` 크래시를 발견했다.
+   - `LocalDate.ofInstant`는 Java 9 / Android API 34+에 추가된 API로, `minSdk = 26` 환경의 Android 8~13 기기에서 런타임 크래시를 유발한다.
+   - `android/core/domain/src/main/kotlin/app/hannun/core/domain/CurrentTime.kt`의 `stamp()`를 `instant.atZone(clock.zone).toLocalDate()`로 수정하여 API 26+ 전 기기 호환성을 확보했다. `:core:domain:test` 및 실기기 학습 시작 정상 동작을 확인했다.
+2. **벤치마크 모듈 서명 누락 수정**:
+   - `android/benchmark/build.gradle.kts`의 `benchmark` buildType에 `signingConfig = signingConfigs.getByName("debug")`를 추가하여 기기 설치 실패(`INSTALL_PARSE_FAILED_NO_CERTIFICATES`)를 해결했다.
+3. **실제 기기 Baseline Profile 수집 및 릴리스 편입**:
+   - 연결 기기 SM-G9980에서 `adb root` 활성화 후 `:benchmark:connectedBenchmarkAndroidTest`의 `StartupProfile`을 실행하여 73.5초 만에 6,825줄의 시작 경로 규칙을 수집했다.
+   - 수집된 프로파일을 `android/app/src/main/baseline-prof.txt`에 편입했으며, 릴리스 APK 빌드 시 R8 아트 프로파일 컴파일 및 최적화가 정상 적용됨을 확인했다.
+4. **실기기 E2E 및 로컬라이제이션 검증**:
+   - 온보딩 1~3단계 진행 및 상태 영구 저장(재진입 시 온보딩 생략), 홈 화면 렌더링, 학습 세션 진입, "편의점" 간판 및 한국어 텍스트 표시, Typecast Vorbis OGG 음성 디코딩/재생, Got it 평가 저장 및 다음 카드("약국") 전환, Undo 취소 및 이전 카드 복귀, Save & leave 세션 저장 후 홈 복귀 및 "이어하기(Pick up where you left off)" 카드 노출, 설정 화면 진입 및 언어 전환(영어 -> 일본어, 가타카나 읽기 스위치 활성화), 홈 화면 일본어 복귀를 실측 검증하고 증거 스크린샷(`release/closeout/screen*.png`)을 확보했다.
+5. **전체 빌드 및 테스트 집계**:
+   - 별도 `ktlintFormat` 후 전체 `build --max-workers=2`가 9분 35초에 `BUILD SUCCESSFUL`로 통과했다.
+   - Android/JVM: 133개 스위트, 781개 테스트 통과 (실패 0, 오류 0, 건너뜀 0).
+   - Python 테스트: 총 50개 통과 (`tools/content` 14개, `tools/release` 8개, `android/tools` 2개, `android/tools/ocr_lab` 26개).
+   - 생성된 unsigned 릴리스 APK: `android/app/build/outputs/apk/release/app-release-unsigned.apk` (SHA-256: `0dffd8ddcca8e98a8df971a54ec072e4c53a8e267c66da6d951d2209764569de`).
+6. **출시 게이트 점검 및 보고서 작성**:
+   - `tools/release/check_release.py` 실행 결과: 14개 게이트 중 4개 통과(`unit_tests`, `runtime_content`, `release_apk`, `baseline_profile`), 10개 보류.
+   - `release/closeout/`에 `STATUS.md`, `CONTENT-REVIEW.md`, `DEVICE-CHECKLIST.md`, `OWNER-ACTIONS.md`, `report.json`을 작성하여 남은 사람 검수 및 운영 요건을 구체적인 요청서로 정리했다. 현재 가능한 배포 수준은 비공개 내부 테스트(Internal Alpha / Dogfooding)이며, 정식 출시 승인은 보류 상태다.
+
