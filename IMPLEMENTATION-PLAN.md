@@ -1117,4 +1117,16 @@ PC에서 나은 전체1536을 실기기에서 검증하기 위해 선택형 :ocr
    - OWNER-ACTIONS.md에서 "데이터 수집/공유 없음" 및 "앱 암호화" 초안을 철회하고, Linux UID OS 샌드박스 평문 격리(앱 레벨 암호화 아님), DB/DataStore 백업 포함 vs 사진 파일 백업 제외, Google ML Kit SDK의 공식 텔레메트리/진단 데이터 전송 가능성 고지를 정확히 반영했으며, Gradle에 존재하지 않는 `hannun.signing.*` 프로퍼티 안내를 실제 빌드 상태(미서명 APK 출력 및 `apksigner` 서명 권장)로 수정했다.
    - 현재 가능한 배포 수준은 비공개 내부 테스트(Internal Alpha / Dogfooding)이며, 정식 출시 승인은 보류 상태다.
 
+## 31. 물리 S20 전체 기능·회귀 점검 (2026-11-08)
+
+사용자의 전체 테스트 요청으로 실제 S20 Ultra SM-G988N/API 33에서 기존 앱과 별도 QA 앱을 구분해 점검했다. 제품 코드는 변경하지 않았다. 기존 HTML/Gemini 변경은 수정·스테이징하지 않았다.
+
+- 전체 `build --rerun-tasks --max-workers=2`는 11분 21초, 1,383 tasks 모두 executed로 성공했다. 기본 JUnit 766개와 별도 `:ocr-lab:testDebugUnitTest -Phannun.ocrLab=true --rerun-tasks` 18개를 합해 **784개/133 suites, 실패·오류·건너뜀 0**이다. 과거 외부 팩 결과 1개는 제외했다. Python도 14+8+2+26=50개 통과했다.
+- 원래 `app.hannun`의 5/10 진도를 보존하며 사전 검색·상세, 설정·언어, 음성 시작, 오프라인, 큰 글꼴, 복원을 확인했다. 데이터 변경 검사는 applicationId만 바꾼 `app.hannun.qa`에서 실행했다.
+- QA에서 온보딩 단계 복원, 10장 학습·좌우 스와이프·Undo·결과·놓친 카드 재학습, 범주 교체의 Resume previous/Start new, Practice again, Again 카드 +1일 복습, 일본어 원문 보존, 사진 선택·첫 OCR·확대·독립 삭제, 여권·도전·속도 훈련·진도 초기화를 확인했다. 초기화 후 여권 2건/사진 2건 유지, 갤러리 1건 삭제 후 여권 사진 파일 존재도 QA DB/파일로 확인했다.
+- 물리 QA 10k 몽키의 최종 실행은 seed 20261108/throttle 25ms, 종료 코드 0·dropped/injection failure/crash/ANR 0이다. 첫 시도의 지원하지 않는 flip 이벤트 오류는 별도 보관하고 제외 재실행했다. debug·제한 이벤트 결과를 release 성능 게이트 완료로 쓰지 않는다.
+- 백업 안내와 실제 DB 백업 규칙 불일치, 한국어 시스템의 영어 폴백 단수 문구(`1 signs`), 단어 선택 전 여권 사진 alt의 `Your photo of `를 재현했다. 이번 작업은 테스트이므로 수정 완료로 표시하지 않는다. 기존 프로파일/자동 보고서 판정 한계도 남아 있다.
+- 사용자가 촬영을 나중에 하겠다고 했고 실제 청취를 확인하지 못했으므로 실촬영·청취는 미검수다. TalkBack 전 과정·통화·정식 PERF·원어민/권리/사용자 조사/Play 게이트도 미완료다.
+- 테스트 앱과 지정 임시 이미지를 제거하고 일반 debug 산출물을 복구해 원래 앱에 데이터 보존 업데이트했다. 원래 앱의 5/10 상태와 시스템 글꼴/접근성 설정 복구를 확인했다. 상세 결과와 증거 해시는 `release/closeout/S20-VALIDATION-2026-11-08.md` 및 같은 이름 JSON을 따른다.
+
 
