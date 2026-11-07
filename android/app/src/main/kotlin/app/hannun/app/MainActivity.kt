@@ -1,5 +1,6 @@
 package app.hannun.app
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -14,6 +15,10 @@ import app.hannun.core.domain.model.AppLanguage
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.withAppResourceLocale())
+    }
+
     override fun onResume() {
         super.onResume()
         window.applyHannunImmersiveMode()

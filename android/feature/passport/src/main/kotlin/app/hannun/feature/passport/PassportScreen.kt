@@ -276,7 +276,10 @@ private fun ColumnScope.RecordFlow(
     val palette = LocalHannunPalette.current
     val enabled = !state.busy
     draft.photo?.let { name ->
-        photo(name, stringResource(R.string.passport_photo_alt, state.picked?.korean ?: ""), Modifier.fillMaxWidth().heightIn(max = 220.dp))
+        val description =
+            state.picked?.korean?.let { stringResource(R.string.passport_photo_alt, it) }
+                ?: stringResource(R.string.passport_unidentified_photo_alt)
+        photo(name, description, Modifier.fillMaxWidth().heightIn(max = 220.dp))
     }
     when (draft.step) {
         RecordStep.PHOTO -> {

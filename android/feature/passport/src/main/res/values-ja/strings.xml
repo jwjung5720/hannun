@@ -48,6 +48,7 @@
     <string name="passport_save">パスポートに保存</string>
     <string name="passport_close">閉じる</string>
     <string name="passport_photo_alt">%1$sの写真</string>
+    <string name="passport_unidentified_photo_alt">追加した看板の写真</string>
     <string name="passport_retry">再試行</string>
     <string name="passport_dismiss">閉じる</string>
     <string name="passport_storage_error">パスポートを更新できませんでした。記録は失われていません。もう一度お試しください。</string>

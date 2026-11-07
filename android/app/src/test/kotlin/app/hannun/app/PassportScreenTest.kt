@@ -1,13 +1,18 @@
 package app.hannun.app
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -48,6 +53,39 @@ class PassportScreenTest {
 
     private val exit = PassportCard(CardId("exit"), "출구", "Way out", "Follow it to leave the station.", AppLanguage.EN, true)
     private val base = PassportState(loading = false, available = true)
+
+    @Test
+    fun `unidentified photo has a neutral description until a Korean word is picked`() {
+        val state = mutableStateOf(base.copy(draft = RecordDraft("r", RecordStep.WORD, photo = "p.jpg")))
+        compose.setContent {
+            HannunTheme {
+                PassportScreen(state.value, {}, {}, {}, {}, photo = { _, description, modifier ->
+                    Box(modifier.semantics { contentDescription = description })
+                })
+            }
+        }
+        compose.onNodeWithContentDescription("Your sign photo").assertExists()
+        compose.onNodeWithContentDescription("Your photo of ").assertDoesNotExist()
+        state.value = state.value.copy(picked = WordOption(CardId("exit"), "출구"))
+        compose.onNodeWithContentDescription("Your photo of 출구").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "ja-w360dp-h640dp-mdpi")
+    fun `unidentified photo description is localized in Japanese`() {
+        compose.setContent {
+            HannunTheme(japanese = true) {
+                PassportScreen(base.copy(draft = RecordDraft("r", RecordStep.WORD, photo = "p.jpg")), {}, {}, {}, {}, photo = {
+                    _,
+                    description,
+                    modifier,
+                    ->
+                    Box(modifier.semantics { contentDescription = description })
+                })
+            }
+        }
+        compose.onNodeWithContentDescription("追加した看板の写真").assertExists()
+    }
 
     private fun show(
         state: PassportState,

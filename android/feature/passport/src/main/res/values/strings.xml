@@ -49,6 +49,7 @@
     <string name="passport_save">Save to passport</string>
     <string name="passport_close">Close</string>
     <string name="passport_photo_alt">Your photo of %1$s</string>
+    <string name="passport_unidentified_photo_alt">Your sign photo</string>
     <string name="passport_retry">Try again</string>
     <string name="passport_dismiss">Dismiss</string>
     <string name="passport_storage_error">Your passport could not be updated. Nothing was lost. Try again.</string>

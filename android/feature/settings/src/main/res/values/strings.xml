@@ -44,7 +44,7 @@
     <string name="privacy_reset_title">Reset your progress.</string>
     <string name="privacy_reset_body">Reset progress removes your ratings, review schedule and saved sessions. Your settings and sign files stay. Removing the app may remove your progress.</string>
     <string name="privacy_passport_title">Your sign passport.</string>
-    <string name="privacy_passport_body">Records, notes and photos you add stay on this device and are not included in backups. Location and other details are removed from saved photos. Reading Korean in a photo runs on this device only when you ask, using Google ML Kit, which may send anonymous diagnostics such as device model, performance and errors to Google. Your photo is not sent. Delete records in the passport; resetting progress does not remove them.</string>
+    <string name="privacy_passport_body">Records, notes and recognized text may follow your device’s backup settings. Photo files are excluded from backups. Location and other details are removed from saved photos. Reading Korean in a photo runs on this device only when you ask, using Google ML Kit, which may send anonymous diagnostics such as device model, performance and errors to Google. Your photo is not sent. Delete records in the passport; resetting progress does not remove them.</string>
     <string name="privacy_reports_title">Your report stays in your hands.</string>
     <string name="privacy_reports_body">Copy a sign reference to keep with your question. When a support address is available, you can open an email draft and choose whether to send it in your email app. No report is sent automatically.</string>
     <string name="privacy_photos_title">About the photographs.</string>
