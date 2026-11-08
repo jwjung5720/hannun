@@ -55,6 +55,24 @@ class PassportScreenTest {
     private val base = PassportState(loading = false, available = true)
 
     @Test
+    fun `photo from a retired sign never announces its internal file name`() {
+        compose.setContent {
+            HannunTheme {
+                PassportScreen(
+                    base.copy(entries = listOf(PassportEntry(aDiscovery("missing", photo = "internal-photo.jpg"), null))),
+                    {},
+                    {},
+                    {},
+                    {},
+                    photo = { _, description, modifier -> Box(modifier.semantics { contentDescription = description }) },
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Your sign photo").assertExists()
+        compose.onNodeWithContentDescription("Your photo of internal-photo.jpg").assertDoesNotExist()
+    }
+
+    @Test
     fun `unidentified photo has a neutral description until a Korean word is picked`() {
         val state = mutableStateOf(base.copy(draft = RecordDraft("r", RecordStep.WORD, photo = "p.jpg")))
         compose.setContent {

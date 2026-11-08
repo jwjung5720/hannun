@@ -231,7 +231,7 @@ private fun Entry(
     Surface(color = palette.surface, shape = RoundedCornerShape(HannunRadii.Card), border = BorderStroke(1.dp, palette.border)) {
         Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             discovery.photo?.let { name ->
-                photo(name, stringResource(R.string.passport_photo_alt, card?.korean ?: name), Modifier.size(64.dp))
+                photo(name, passportPhotoDescription(card?.korean), Modifier.size(64.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (card != null) {
@@ -276,10 +276,7 @@ private fun ColumnScope.RecordFlow(
     val palette = LocalHannunPalette.current
     val enabled = !state.busy
     draft.photo?.let { name ->
-        val description =
-            state.picked?.korean?.let { stringResource(R.string.passport_photo_alt, it) }
-                ?: stringResource(R.string.passport_unidentified_photo_alt)
-        photo(name, description, Modifier.fillMaxWidth().heightIn(max = 220.dp))
+        photo(name, passportPhotoDescription(state.picked?.korean), Modifier.fillMaxWidth().heightIn(max = 220.dp))
     }
     when (draft.step) {
         RecordStep.PHOTO -> {
@@ -366,6 +363,11 @@ private fun ColumnScope.RecordFlow(
         HannunTextButton(stringResource(R.string.passport_cancel), { onIntent(PassportIntent.Cancel) }, enabled = enabled)
     }
 }
+
+@Composable
+private fun passportPhotoDescription(korean: String?): String =
+    korean?.let { stringResource(R.string.passport_photo_alt, it) }
+        ?: stringResource(R.string.passport_unidentified_photo_alt)
 
 /** On-device text reading, run only when asked; its finds are Korean choices, never meanings. */
 @Composable
