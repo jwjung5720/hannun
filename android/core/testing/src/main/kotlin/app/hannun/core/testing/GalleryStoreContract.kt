@@ -36,4 +36,35 @@ abstract class GalleryStoreContract {
             store.updateText("a.jpg", "late")
             store.all() shouldBe emptyList()
         }
+
+    @Test
+    fun `line boxes and the sign selection round trip and plain text updates clear them`(): Unit =
+        runBlocking {
+            val store = createStore()
+            store.insert(GalleryPhoto("a.jpg", Instant.EPOCH))
+            val reading =
+                app.hannun.core.domain.model.SignTextReading(
+                    listOf(
+                        app.hannun.core.domain.model.SignTextLine(
+                            "버스정류장",
+                            app.hannun.core.domain.model
+                                .TextBox(0.125f, 0.25f, 0.875f, 0.5f),
+                            true,
+                        ),
+                        app.hannun.core.domain.model
+                            .SignTextLine("BUS \"STOP\" 2", null, false),
+                    ),
+                    1600,
+                    1200,
+                )
+            val text = listOf("버스정류장", "BUS").joinToString("\n")
+            store.updateReading("a.jpg", text, reading)
+            store.find("a.jpg") shouldBe GalleryPhoto("a.jpg", Instant.EPOCH, text, reading)
+            store.all().single().reading shouldBe reading
+            store.updateText("a.jpg", "출구")
+            store.find("a.jpg") shouldBe GalleryPhoto("a.jpg", Instant.EPOCH, "출구")
+            store.delete("a.jpg")
+            store.updateReading("a.jpg", "late", reading)
+            store.all() shouldBe emptyList()
+        }
 }

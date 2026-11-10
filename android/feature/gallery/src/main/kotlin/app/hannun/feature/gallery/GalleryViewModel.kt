@@ -39,6 +39,7 @@ class GalleryViewModel(
             is GalleryIntent.Read -> launchAction { read(intent.photo) }
             is GalleryIntent.Delete -> launchAction { delete(intent.photo) }
             is GalleryIntent.Translate -> translate(intent)
+            is GalleryIntent.SelectLine -> select(intent)
             GalleryIntent.Refresh -> launchAction { reload() }
             GalleryIntent.PhotoUnavailable -> fail(GalleryError.PHOTO)
             GalleryIntent.Retry -> retry?.let(::launchAction)
@@ -60,6 +61,18 @@ class GalleryViewModel(
         when (val read = gallery.read(photo)) {
             is DomainResult.Ok -> reload()
             is DomainResult.Err -> fail(read.error) { read(photo) }
+        }
+    }
+
+    // Selection is a small write; it keeps the screen interactive so several boxes can be tapped quickly.
+    private fun select(intent: GalleryIntent.SelectLine) {
+        scope.launch {
+            when (val changed = gallery.select(intent.photo, intent.line, intent.selected)) {
+                is DomainResult.Ok ->
+                    mutableState.value =
+                        state.value.copy(photos = state.value.photos.map { if (it.photo == intent.photo) changed.value else it })
+                is DomainResult.Err -> fail(changed.error)
+            }
         }
     }
 

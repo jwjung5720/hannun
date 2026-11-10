@@ -41,6 +41,13 @@ sealed interface GalleryIntent {
         val photo: String,
     ) : GalleryIntent
 
+    /** Adds a recognized line to the sign text or removes it. */
+    data class SelectLine(
+        val photo: String,
+        val line: Int,
+        val selected: Boolean,
+    ) : GalleryIntent
+
     data class Delete(
         val photo: String,
     ) : GalleryIntent

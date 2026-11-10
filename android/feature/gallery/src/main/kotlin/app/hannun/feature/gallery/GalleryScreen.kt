@@ -49,7 +49,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.hannun.core.designsystem.HannunBackButton
 import app.hannun.core.designsystem.HannunButton
-import app.hannun.core.designsystem.HannunKoreanText
 import app.hannun.core.designsystem.HannunRadii
 import app.hannun.core.designsystem.HannunSpacing
 import app.hannun.core.designsystem.HannunTextButton
@@ -123,13 +122,12 @@ fun GalleryScreen(
                     Error(state, onIntent)
                     Text(photoDate(item), style = MaterialTheme.typography.labelMedium, color = palette.muted)
                     Surface(shape = RoundedCornerShape(HannunRadii.Card), color = palette.surfaceLow) {
-                        image(
-                            item.photo,
+                        GalleryPhotoWithLines(
+                            item,
+                            image,
                             stringResource(R.string.gallery_photo_alt, photoDate(item)),
-                            true,
-                            Modifier.fillMaxWidth().aspectRatio(
-                                4f / 3f,
-                            ),
+                            !state.busy,
+                            onIntent,
                         )
                     }
                     HannunButton(stringResource(R.string.gallery_enlarge), { zoom = true }, Modifier.fillMaxWidth(), prominent = false)
@@ -142,7 +140,7 @@ fun GalleryScreen(
                     when {
                         recognized == null -> Text(stringResource(R.string.gallery_not_read), color = palette.muted)
                         recognized.isBlank() -> Text(stringResource(R.string.gallery_no_text), color = palette.muted)
-                        else -> HannunKoreanText(recognized, MaterialTheme.typography.bodyLarge)
+                        else -> GallerySignText(item, !state.busy, onIntent)
                     }
                     if (state.canRead) {
                         HannunButton(

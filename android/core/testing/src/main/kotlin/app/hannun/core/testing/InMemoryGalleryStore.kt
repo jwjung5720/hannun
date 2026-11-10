@@ -40,7 +40,17 @@ class InMemoryGalleryStore : GalleryStore {
         text: String,
     ) = mutex.withLock {
         check(!failWrites)
-        rows[photo]?.let { rows[photo] = it.copy(recognizedText = text) }
+        rows[photo]?.let { rows[photo] = it.copy(recognizedText = text, reading = null) }
+        Unit
+    }
+
+    override suspend fun updateReading(
+        photo: String,
+        text: String,
+        reading: app.hannun.core.domain.model.SignTextReading,
+    ) = mutex.withLock {
+        check(!failWrites)
+        rows[photo]?.let { rows[photo] = it.copy(recognizedText = text, reading = reading) }
         Unit
     }
 

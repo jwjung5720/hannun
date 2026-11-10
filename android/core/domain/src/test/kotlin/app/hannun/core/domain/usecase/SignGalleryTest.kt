@@ -21,6 +21,49 @@ class SignGalleryTest {
     private val reader = FakeSignTextReader(listOf("출구 →", "모르는 간판"))
     private val gallery = SignGallery(store, photos, source, time, reader)
 
+    @Test fun `reading keeps line boxes with the sign lines preselected and selection changes persist`(): Unit =
+        runBlocking {
+            val focusReader =
+                FakeSignTextReader().apply {
+                    reading =
+                        app.hannun.core.domain.model.SignTextReading(
+                            listOf(
+                                app.hannun.core.domain.model.SignTextLine(
+                                    "출구",
+                                    app.hannun.core.domain.model
+                                        .TextBox(0.1f, 0.1f, 0.6f, 0.3f),
+                                ),
+                                app.hannun.core.domain.model.SignTextLine(
+                                    "EXIT",
+                                    app.hannun.core.domain.model
+                                        .TextBox(0.1f, 0.4f, 0.4f, 0.5f),
+                                ),
+                            ),
+                            1000,
+                            1000,
+                        )
+                }
+            val focused = SignGallery(store, photos, source, time, focusReader)
+            val name = focused.capture("camera").valueOrNull()!!.photo
+            val read = focused.read(name).valueOrNull()!!
+            read.recognizedText shouldBe "출구\nEXIT"
+            read.signText shouldBe "출구"
+            store.find(name)!!.reading shouldBe read.reading
+
+            focused.select(name, 1, true).valueOrNull()!!.signText shouldBe "출구\nEXIT"
+            store.find(name)!!.signText shouldBe "출구\nEXIT"
+            focused.select(name, 9, true).errorOrNull() shouldBe GalleryError.MISSING
+            focused.select("missing.jpg", 0, true).errorOrNull() shouldBe GalleryError.MISSING
+        }
+
+    @Test fun `selecting lines of a photo read before boxes existed is rejected without changes`(): Unit =
+        runBlocking {
+            val name = gallery.capture("camera").valueOrNull()!!.photo
+            store.updateText(name, "출구")
+            gallery.select(name, 0, false).errorOrNull() shouldBe GalleryError.MISSING
+            store.find(name)!!.signText shouldBe "출구"
+        }
+
     @Test fun `an archive committed before an exception is recovered without another capture`(): Unit =
         runBlocking {
             store.failAfterInsert = true

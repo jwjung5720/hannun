@@ -16,7 +16,7 @@ import kotlinx.coroutines.sync.Mutex
         GlanceTrialEntity::class,
         GalleryPhotoEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class LearningDatabase : RoomDatabase() {
@@ -33,6 +33,15 @@ abstract class LearningDatabase : RoomDatabase() {
     abstract fun galleryDao(): GalleryDao
 
     companion object {
+        /** Adds OCR line boxes and the sign-text selection; existing photos and text are untouched. */
+        val MIGRATION_7_8: Migration =
+            object : Migration(7, 8) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    dropCustomIndices(db)
+                    db.execSQL("ALTER TABLE gallery_photo ADD COLUMN text_lines TEXT")
+                }
+            }
+
         val MIGRATION_6_7: Migration =
             object : Migration(6, 7) {
                 override fun migrate(db: SupportSQLiteDatabase) {
@@ -115,7 +124,7 @@ abstract class LearningDatabase : RoomDatabase() {
                 }
             return builder
                 .openHelperFactory(PreservingOpenHelperFactory())
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                 .addCallback(
                     object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) = createIndices(db)

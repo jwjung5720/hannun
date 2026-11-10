@@ -1,7 +1,11 @@
 package app.hannun.app
 
 import android.content.Context
+import android.graphics.Rect
 import android.net.Uri
+import app.hannun.core.domain.model.SignTextLine
+import app.hannun.core.domain.model.SignTextReading
+import app.hannun.core.domain.model.TextBox
 import app.hannun.core.domain.port.SignTextReader
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.common.MlKit
@@ -26,13 +30,17 @@ internal class MlKitSignTextReader(
         TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
     }
 
-    override suspend fun read(photo: String): List<String> =
+    override suspend fun read(photo: String): List<String> = readSign(photo).lines.map { it.text }
+
+    override suspend fun readSign(photo: String): SignTextReading =
         withContext(io) {
             val image = inputImage(photo)
-            Tasks
-                .await(recognizer.process(image), TIMEOUT_SECONDS, TimeUnit.SECONDS)
-                .textBlocks
-                .flatMap { block -> block.lines.map { it.text } }
+            val lines =
+                Tasks
+                    .await(recognizer.process(image), TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                    .textBlocks
+                    .flatMap { block -> block.lines.map { it.text to it.boundingBox } }
+            signTextReading(image.width, image.height, lines)
         }
 
     internal fun inputImage(photo: String): InputImage {
@@ -54,4 +62,29 @@ internal class MlKitSignTextReader(
             initialized = true
         }
     }
+}
+
+/** ML Kit boxes are pixels of the input image; the gallery stores fractions so any display size can draw them. */
+internal fun signTextReading(
+    width: Int,
+    height: Int,
+    lines: List<Pair<String, Rect?>>,
+): SignTextReading {
+    val sized = width > 0 && height > 0
+
+    fun fraction(
+        value: Int,
+        size: Int,
+    ) = (value.coerceIn(0, size).toFloat() / size)
+    return SignTextReading(
+        lines.map { (text, rect) ->
+            val box =
+                rect?.takeIf { sized }?.let {
+                    TextBox(fraction(it.left, width), fraction(it.top, height), fraction(it.right, width), fraction(it.bottom, height))
+                }
+            SignTextLine(text, box)
+        },
+        if (sized) width else 0,
+        if (sized) height else 0,
+    )
 }

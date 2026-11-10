@@ -42,4 +42,9 @@
     <string name="gallery_translation_privacy">Google 翻訳のモデルをML Kit経由で使用します。必要なモデルは確認後にWi-Fiでダウンロードします。翻訳のために写真や文字を送信することはありません。ML Kitは端末や性能などの匿名の診断情報を送ることがあります。修正した文字と翻訳結果は一時的なもので、保存済みのOCR原文や学習カードは変更しません。日本語への翻訳は英語を経由します。詳しくは https://cloud.google.com/translate</string>
     <string name="gallery_translation_disclaimer">このサービスにはGoogleによる翻訳が含まれる場合があります。Googleは翻訳に関する明示または黙示の一切の保証を否認します。これには正確性、信頼性、商品性、特定の目的への適合性、および非侵害に関する保証が含まれます。</string>
     <string name="gallery_translation_close">閉じる</string>
+    <string name="gallery_line_label">行: %1$s</string>
+    <string name="gallery_sign_text_hint">大きな韓国語の文字を自動で選んでいます。写真の枠をタップすると、行を追加・解除できます。</string>
+    <string name="gallery_sign_text_none">看板の文字が選ばれていません。写真の枠か下の行をタップしてください。</string>
+    <string name="gallery_all_lines_show">読み取ったすべての行を表示</string>
+    <string name="gallery_all_lines_hide">行の一覧を閉じる</string>
 </resources>

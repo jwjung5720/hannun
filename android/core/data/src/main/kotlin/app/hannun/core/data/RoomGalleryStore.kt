@@ -7,10 +7,16 @@ import androidx.room.Insert
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import app.hannun.core.domain.model.GalleryPhoto
+import app.hannun.core.domain.model.SignTextLine
+import app.hannun.core.domain.model.SignTextReading
+import app.hannun.core.domain.model.TextBox
 import app.hannun.core.domain.port.GalleryStore
 import app.hannun.core.domain.port.Logger
 import app.hannun.core.domain.port.NoopLogger
 import kotlinx.coroutines.sync.withLock
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
 import java.time.Instant
 
 @Entity(tableName = "gallery_photo")
@@ -18,6 +24,8 @@ data class GalleryPhotoEntity(
     @PrimaryKey @ColumnInfo(name = "photo") val photo: String,
     @ColumnInfo(name = "captured_at") val capturedAt: Long,
     @ColumnInfo(name = "recognized_text") val recognizedText: String?,
+    /** JSON lines with boxes and the sign selection (v8); null for text read before v8 or saved as plain text. */
+    @ColumnInfo(name = "text_lines") val textLines: String? = null,
 )
 
 @Dao
@@ -33,10 +41,17 @@ interface GalleryDao {
 
     @Insert suspend fun insert(row: GalleryPhotoEntity)
 
-    @Query("UPDATE gallery_photo SET recognized_text = :text WHERE photo = :photo")
+    @Query("UPDATE gallery_photo SET recognized_text = :text, text_lines = NULL WHERE photo = :photo")
     suspend fun updateText(
         photo: String,
         text: String,
+    )
+
+    @Query("UPDATE gallery_photo SET recognized_text = :text, text_lines = :lines WHERE photo = :photo")
+    suspend fun updateReading(
+        photo: String,
+        text: String,
+        lines: String,
     )
 
     @Query("DELETE FROM gallery_photo WHERE photo = :photo")
@@ -55,7 +70,9 @@ class RoomGalleryStore(
 
     override suspend fun insert(photo: GalleryPhoto) =
         database.writeMutex.withLock {
-            database.galleryDao().insert(GalleryPhotoEntity(photo.photo, photo.capturedAt.toEpochMilli(), photo.recognizedText))
+            database.galleryDao().insert(
+                GalleryPhotoEntity(photo.photo, photo.capturedAt.toEpochMilli(), photo.recognizedText, photo.reading?.let(::encodeLines)),
+            )
         }
 
     override suspend fun updateText(
@@ -65,13 +82,70 @@ class RoomGalleryStore(
         database.galleryDao().updateText(photo, text)
     }
 
+    override suspend fun updateReading(
+        photo: String,
+        text: String,
+        reading: SignTextReading,
+    ) = database.writeMutex.withLock {
+        database.galleryDao().updateReading(photo, text, encodeLines(reading))
+    }
+
     override suspend fun delete(photo: String) = database.writeMutex.withLock { database.galleryDao().delete(photo) }
 
     private fun decode(row: GalleryPhotoEntity): GalleryPhoto? =
         try {
-            GalleryPhoto(row.photo, Instant.ofEpochMilli(row.capturedAt), row.recognizedText)
+            GalleryPhoto(row.photo, Instant.ofEpochMilli(row.capturedAt), row.recognizedText, row.textLines?.let(::decodeLines))
         } catch (_: IllegalArgumentException) {
             logger.warn("GalleryStore") { "Skipped invalid gallery row" }
             null
         }
+
+    /** A damaged selection only loses the boxes; the photo and its OCR text stay visible. */
+    private fun decodeLines(json: String): SignTextReading? =
+        try {
+            val root = JSONObject(json)
+            val lines = root.getJSONArray("lines")
+            SignTextReading(
+                (0 until lines.length()).map { index ->
+                    val line = lines.getJSONObject(index)
+                    val box =
+                        line.optJSONArray("b")?.let { b ->
+                            TextBox(b.getDouble(0).toFloat(), b.getDouble(1).toFloat(), b.getDouble(2).toFloat(), b.getDouble(3).toFloat())
+                        }
+                    SignTextLine(line.getString("t"), box, line.getBoolean("s"))
+                },
+                root.getInt("w"),
+                root.getInt("h"),
+            )
+        } catch (_: JSONException) {
+            logger.warn("GalleryStore") { "Dropped unreadable text lines" }
+            null
+        } catch (_: IllegalArgumentException) {
+            logger.warn("GalleryStore") { "Dropped invalid text lines" }
+            null
+        }
+
+    private fun encodeLines(reading: SignTextReading): String =
+        JSONObject()
+            .put("w", reading.width)
+            .put("h", reading.height)
+            .put(
+                "lines",
+                JSONArray().apply {
+                    reading.lines.forEach { line ->
+                        val item = JSONObject().put("t", line.text).put("s", line.selected)
+                        line.box?.let { b ->
+                            item.put(
+                                "b",
+                                JSONArray()
+                                    .put(b.left.toDouble())
+                                    .put(b.top.toDouble())
+                                    .put(b.right.toDouble())
+                                    .put(b.bottom.toDouble()),
+                            )
+                        }
+                        put(item)
+                    }
+                },
+            ).toString()
 }

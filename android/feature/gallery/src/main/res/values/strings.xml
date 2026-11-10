@@ -42,4 +42,9 @@
     <string name="gallery_translation_privacy">Google Translate powers translation through ML Kit. Required models download only after you confirm, over Wi-Fi. Text and photos are not sent for translation; ML Kit may send anonymous device and performance diagnostics. Edited text and translations are temporary and do not change saved OCR or learning cards. Japanese translation uses English as an intermediate language. More information: https://cloud.google.com/translate</string>
     <string name="gallery_translation_disclaimer">This service may contain translations powered by Google. Google disclaims all warranties related to the translations, express or implied, including any warranties of accuracy, reliability, and any implied warranties of merchantability, fitness for a particular purpose and noninfringement.</string>
     <string name="gallery_translation_close">Close</string>
+    <string name="gallery_line_label">Line: %1$s</string>
+    <string name="gallery_sign_text_hint">Large Korean lettering is chosen for you. Tap a box on the photo to add or remove a line.</string>
+    <string name="gallery_sign_text_none">No sign text is chosen. Tap a box on the photo or a line below.</string>
+    <string name="gallery_all_lines_show">Show all recognized lines</string>
+    <string name="gallery_all_lines_hide">Hide the line list</string>
 </resources>

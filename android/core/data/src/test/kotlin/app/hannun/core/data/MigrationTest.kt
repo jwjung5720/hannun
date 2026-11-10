@@ -61,6 +61,27 @@ class MigrationTest {
     }
 
     @Test
+    fun `MIG-10 v7 gallery keeps photos and OCR text and starts without line boxes`(): Unit =
+        runBlocking {
+            helper.createDatabase(name, 7).use { db ->
+                db.execSQL("INSERT INTO gallery_photo VALUES ('a.jpg',100,'출구')")
+                db.execSQL("INSERT INTO gallery_photo VALUES ('b.jpg',200,NULL)")
+                db.execSQL("INSERT INTO discovery VALUES ('d1','exit',100,'HELPED',NULL,'a.jpg',NULL)")
+            }
+            helper.runMigrationsAndValidate(name, 8, true, LearningDatabase.MIGRATION_7_8).close()
+            LearningDatabase.open(context, name).use { db ->
+                RoomGalleryStore(db).all() shouldBe
+                    listOf(
+                        app.hannun.core.domain.model
+                            .GalleryPhoto("b.jpg", java.time.Instant.ofEpochMilli(200)),
+                        app.hannun.core.domain.model
+                            .GalleryPhoto("a.jpg", java.time.Instant.ofEpochMilli(100), "출구"),
+                    )
+                RoomDiscoveryStore(db).all().size shouldBe 1
+            }
+        }
+
+    @Test
     fun `MIG-09 v6 gallery imports each passport photo once and preserves training`(): Unit =
         runBlocking {
             helper.createDatabase(name, 6).use { db ->
@@ -93,7 +114,7 @@ class MigrationTest {
                         LearningDatabase.MIGRATION_3_4,
                     ).close()
                 LearningDatabase.open(context, name).use { database ->
-                    database.openHelper.writableDatabase.version shouldBe 7
+                    database.openHelper.writableDatabase.version shouldBe 8
                     RoomLearningStore(database).transaction { it.progress(CardId("c1"))?.consecutiveKnown } shouldBe 2
                     RoomLearningStore(database).transaction { it.events(SessionId("s1")).size } shouldBe 1
                     RoomChallengeStore(database).transaction { it.attempts("missing") } shouldBe emptyList()
@@ -226,7 +247,7 @@ class MigrationTest {
                     it.events(SessionId("s1")).size shouldBe 1
                 }
                 val sql = db.openHelper.writableDatabase
-                sql.version shouldBe 7
+                sql.version shouldBe 8
                 sql.query("SELECT name FROM sqlite_master WHERE type='index' AND name IN ('ux_rating_active','ux_session_open')").use {
                     it.count shouldBe 2
                 }

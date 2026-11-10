@@ -30,4 +30,14 @@ interface DiscoveryPhotos {
  */
 interface SignTextReader {
     suspend fun read(photo: String): List<String>
+
+    /** Lines with their boxes when the reader knows them; the gallery uses this to find the sign lettering. */
+    suspend fun readSign(photo: String): app.hannun.core.domain.model.SignTextReading =
+        app.hannun.core.domain.model
+            .SignTextReading(
+                read(photo).map {
+                    app.hannun.core.domain.model
+                        .SignTextLine(it)
+                },
+            )
 }

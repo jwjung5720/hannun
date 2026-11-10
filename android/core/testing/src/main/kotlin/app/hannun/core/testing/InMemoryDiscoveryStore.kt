@@ -62,6 +62,16 @@ class FakeSignTextReader(
     var fail = false
     val requested = mutableListOf<String>()
 
+    /** When set, readSign returns these lines and boxes instead of [lines] without geometry. */
+    var reading: app.hannun.core.domain.model.SignTextReading? = null
+
+    override suspend fun readSign(photo: String): app.hannun.core.domain.model.SignTextReading {
+        val custom = reading ?: return super.readSign(photo)
+        requested += photo
+        check(!fail) { "recognizer unavailable" }
+        return custom
+    }
+
     override suspend fun read(photo: String): List<String> {
         requested += photo
         check(!fail) { "recognizer unavailable" }

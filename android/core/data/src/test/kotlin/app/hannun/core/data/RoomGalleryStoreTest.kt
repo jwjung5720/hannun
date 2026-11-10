@@ -37,6 +37,18 @@ class RoomGalleryStoreTest : GalleryStoreContract() {
             photos.stored shouldBe setOf("keep.jpg")
         }
 
+    @Test fun `corrupt line data keeps the photo and its text but drops the selection`(): Unit =
+        runBlocking {
+            val db = open()
+            db.galleryDao().insert(GalleryPhotoEntity("keep.jpg", 0, "출구", "{not json"))
+            db.galleryDao().insert(
+                GalleryPhotoEntity("box.jpg", 1, "출구", "{\"w\":10,\"h\":10,\"lines\":[{\"t\":\"출구\",\"s\":true,\"b\":[0.9,0,0.1,1]}]}"),
+            )
+            val store = RoomGalleryStore(db)
+            store.find("keep.jpg") shouldBe GalleryPhoto("keep.jpg", Instant.EPOCH, "출구")
+            store.find("box.jpg") shouldBe GalleryPhoto("box.jpg", Instant.ofEpochMilli(1), "출구")
+        }
+
     @Test fun `progress reset preserves gallery photos and recognized text`(): Unit =
         runBlocking {
             val db = open()
@@ -50,7 +62,9 @@ class RoomGalleryStoreTest : GalleryStoreContract() {
     @Test fun `corrupt rows are skipped without deleting them`(): Unit =
         runBlocking {
             val db = open()
-            db.openHelper.writableDatabase.execSQL("INSERT INTO gallery_photo VALUES ('../bad.jpg', 0, NULL)")
+            db.openHelper.writableDatabase.execSQL(
+                "INSERT INTO gallery_photo(photo, captured_at, recognized_text) VALUES ('../bad.jpg', 0, NULL)",
+            )
             RoomGalleryStore(db).all() shouldBe emptyList()
             db.openHelper.writableDatabase.query("SELECT COUNT(*) FROM gallery_photo").use {
                 it.moveToFirst()

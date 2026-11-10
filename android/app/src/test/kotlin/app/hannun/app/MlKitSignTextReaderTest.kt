@@ -34,4 +34,29 @@ class MlKitSignTextReaderTest {
         val passportReader = MlKitSignTextReader(context, { photo }, StandardTestDispatcher())
         passportReader.inputImage(photo.name).format shouldBe InputImage.IMAGE_FORMAT_BITMAP
     }
+
+    @Test
+    fun `line boxes become fractions of the photo and are clamped to its edges`() {
+        val reading =
+            signTextReading(
+                800,
+                400,
+                listOf(
+                    "버스정류장" to android.graphics.Rect(100, 100, 700, 200),
+                    "edge" to android.graphics.Rect(-20, 380, 900, 420),
+                    "nobox" to null,
+                ),
+            )
+        reading.width shouldBe 800
+        reading.height shouldBe 400
+        reading.lines.map { it.text } shouldBe listOf("버스정류장", "edge", "nobox")
+        reading.lines[0].box shouldBe
+            app.hannun.core.domain.model
+                .TextBox(0.125f, 0.25f, 0.875f, 0.5f)
+        reading.lines[1].box shouldBe
+            app.hannun.core.domain.model
+                .TextBox(0f, 0.95f, 1f, 1f)
+        reading.lines[2].box shouldBe null
+        signTextReading(0, 0, listOf("x" to android.graphics.Rect(0, 0, 1, 1))).lines.single().box shouldBe null
+    }
 }

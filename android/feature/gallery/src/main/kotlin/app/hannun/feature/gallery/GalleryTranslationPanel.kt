@@ -43,7 +43,7 @@ internal fun GalleryTranslationPanel(
     onIntent: (GalleryIntent) -> Unit,
 ) {
     val language = if (LocalConfiguration.current.locales[0].language == "ja") AppLanguage.JA else AppLanguage.EN
-    var text by rememberSaveable(photo.photo, photo.recognizedText) { mutableStateOf(photo.recognizedText.orEmpty()) }
+    var text by rememberSaveable(photo.photo, photo.signText) { mutableStateOf(photo.signText.orEmpty()) }
     var confirmDownload by rememberSaveable(photo.photo, language.tag) { mutableStateOf(false) }
     var about by rememberSaveable { mutableStateOf(false) }
     val current =

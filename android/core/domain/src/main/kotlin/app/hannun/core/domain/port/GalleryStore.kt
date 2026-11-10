@@ -20,6 +20,13 @@ interface GalleryStore {
         text: String,
     )
 
+    /** Stores the full OCR text with its lines and selection. Updates an existing row only. */
+    suspend fun updateReading(
+        photo: String,
+        text: String,
+        reading: app.hannun.core.domain.model.SignTextReading,
+    )
+
     suspend fun delete(photo: String)
 }
 

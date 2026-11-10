@@ -33,6 +33,57 @@ class GalleryViewModelTest {
         runCurrent()
     }
 
+    @Test fun `tapping a line box changes the sign text without blocking the screen and keeps it after reload`(): Unit =
+        runTest {
+            reader.reading =
+                app.hannun.core.domain.model.SignTextReading(
+                    listOf(
+                        app.hannun.core.domain.model
+                            .SignTextLine(
+                                "출구",
+                                app.hannun.core.domain.model
+                                    .TextBox(0f, 0f, 0.5f, 0.3f),
+                            ),
+                        app.hannun.core.domain.model
+                            .SignTextLine(
+                                "EXIT",
+                                app.hannun.core.domain.model
+                                    .TextBox(0f, 0.5f, 0.5f, 0.8f),
+                            ),
+                    ),
+                    100,
+                    100,
+                )
+            val model = model()
+            go(model, GalleryIntent.AddPhoto("camera"))
+            val photo =
+                model.state.value.photos
+                    .single()
+                    .photo
+            go(model, GalleryIntent.Read(photo))
+            model.state.value.photos
+                .single()
+                .signText shouldBe "출구"
+
+            model.accept(GalleryIntent.SelectLine(photo, 1, true))
+            model.state.value.busy shouldBe false
+            runCurrent()
+            model.state.value.photos
+                .single()
+                .signText shouldBe listOf("출구", "EXIT").joinToString("\n")
+            go(model, GalleryIntent.SelectLine(photo, 0, false))
+            go(model, GalleryIntent.Refresh)
+            model.state.value.photos
+                .single()
+                .signText shouldBe "EXIT"
+
+            go(model, GalleryIntent.SelectLine(photo, 7, true))
+            model.state.value.error shouldBe GalleryError.MISSING
+            model.state.value.photos
+                .single()
+                .signText shouldBe "EXIT"
+        }
+
     @Test fun `camera result received during initial loading is saved after loading`(): Unit =
         runTest {
             val gate = CompletableDeferred<Unit>()

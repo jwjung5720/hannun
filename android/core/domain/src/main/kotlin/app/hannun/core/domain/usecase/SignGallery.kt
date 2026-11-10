@@ -7,6 +7,7 @@ import app.hannun.core.domain.port.GalleryPhotos
 import app.hannun.core.domain.port.GalleryStore
 import app.hannun.core.domain.port.SignTextReader
 import app.hannun.core.domain.result.DomainResult
+import app.hannun.core.domain.rules.SignTextFocus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -80,17 +81,35 @@ class SignGallery(
             guardStorage(GalleryError.STORAGE) {
                 val existing = store.find(photo) ?: return@guardStorage DomainResult.Err(GalleryError.MISSING)
                 val active = reader ?: return@guardStorage DomainResult.Err(GalleryError.READING)
-                val lines =
+                val raw =
                     try {
-                        active.read(photo)
+                        active.readSign(photo)
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
                         return@guardStorage DomainResult.Err(GalleryError.READING)
                     }
-                val text = text(lines)
-                store.updateText(photo, text)
-                DomainResult.Ok(existing.copy(recognizedText = text))
+                val reading = SignTextFocus.preselect(raw.copy(lines = raw.lines.filter { it.text.isNotBlank() }))
+                val text = text(reading.lines.map { it.text })
+                store.updateReading(photo, text, reading)
+                DomainResult.Ok(existing.copy(recognizedText = text, reading = reading))
+            }
+        }
+
+    /** Adds a recognized line to the sign text or removes it; photos read before line boxes existed have none. */
+    suspend fun select(
+        photo: String,
+        line: Int,
+        selected: Boolean,
+    ): DomainResult<GalleryPhoto, GalleryError> =
+        mutex.withLock {
+            guardStorage(GalleryError.STORAGE) {
+                val existing = store.find(photo) ?: return@guardStorage DomainResult.Err(GalleryError.MISSING)
+                val reading = existing.reading
+                if (reading == null || line !in reading.lines.indices) return@guardStorage DomainResult.Err(GalleryError.MISSING)
+                val changed = SignTextFocus.toggle(reading, line, selected)
+                store.updateReading(photo, existing.recognizedText.orEmpty(), changed)
+                DomainResult.Ok(existing.copy(reading = changed))
             }
         }
 
