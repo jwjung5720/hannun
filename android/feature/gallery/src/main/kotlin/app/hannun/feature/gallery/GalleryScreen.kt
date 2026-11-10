@@ -157,6 +157,9 @@ fun GalleryScreen(
                             color = palette.muted,
                         )
                     }
+                    if (state.canTranslate && recognized != null) {
+                        GalleryTranslationPanel(item, state.translation, !state.busy, onIntent)
+                    }
                     HannunTextButton(stringResource(R.string.gallery_delete_photo), { deleting = item.photo }, enabled = !state.busy)
                 }
             } else {

@@ -46,6 +46,7 @@ internal fun GalleryRoute(
                     GalleryViewModel(
                         container.gallery,
                         CoroutineScope(SupervisorJob() + container.dispatchers.main),
+                        container.signTranslation,
                     )
                 }
             }

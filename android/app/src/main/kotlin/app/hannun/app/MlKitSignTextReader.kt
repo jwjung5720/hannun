@@ -42,7 +42,7 @@ internal class MlKitSignTextReader(
         return InputImage.fromFilePath(context, Uri.fromFile(file))
     }
 
-    private companion object {
+    companion object {
         const val TIMEOUT_SECONDS = 20L
         private var initialized = false
 

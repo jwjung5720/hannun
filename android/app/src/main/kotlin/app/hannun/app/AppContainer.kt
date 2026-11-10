@@ -98,6 +98,10 @@ class AppContainer(
         app.hannun.core.data
             .AndroidGalleryPhotos(requireNotNull(context), discoveryPhotos, dispatchers.io)
     }
+    val signTranslation by lazy {
+        app.hannun.core.domain.usecase
+            .TranslateSignText(MlKitSignTranslator(requireNotNull(context)))
+    }
     val gallery by lazy {
         app.hannun.core.domain.usecase.SignGallery(
             app.hannun.core.data

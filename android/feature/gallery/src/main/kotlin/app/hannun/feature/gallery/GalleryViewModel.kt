@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import app.hannun.core.domain.result.DomainResult
 import app.hannun.core.domain.usecase.GalleryError
 import app.hannun.core.domain.usecase.SignGallery
+import app.hannun.core.domain.usecase.TranslateSignText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -13,12 +15,15 @@ import kotlinx.coroutines.launch
 class GalleryViewModel(
     private val gallery: SignGallery,
     private val scope: CoroutineScope,
+    private val translateText: TranslateSignText? = null,
 ) : ViewModel(scope) {
-    private val mutableState = MutableStateFlow(GalleryState())
+    private val mutableState = MutableStateFlow(GalleryState(canTranslate = translateText != null))
     val state: StateFlow<GalleryState> = mutableState
     private var retry: (suspend () -> Unit)? = null
     private var pendingCapture: String? = null
     private var pendingSelection: String? = null
+    private var translationJob: Job? = null
+    private var translationAttempt = 0L
 
     init {
         launchAction { reload() }
@@ -33,6 +38,7 @@ class GalleryViewModel(
             is GalleryIntent.AddPhoto -> launchAction { capture(intent.source) }
             is GalleryIntent.Read -> launchAction { read(intent.photo) }
             is GalleryIntent.Delete -> launchAction { delete(intent.photo) }
+            is GalleryIntent.Translate -> translate(intent)
             GalleryIntent.Refresh -> launchAction { reload() }
             GalleryIntent.PhotoUnavailable -> fail(GalleryError.PHOTO)
             GalleryIntent.Retry -> retry?.let(::launchAction)
@@ -50,6 +56,7 @@ class GalleryViewModel(
     }
 
     private suspend fun read(photo: String) {
+        clearTranslation()
         when (val read = gallery.read(photo)) {
             is DomainResult.Ok -> reload()
             is DomainResult.Err -> fail(read.error) { read(photo) }
@@ -57,10 +64,36 @@ class GalleryViewModel(
     }
 
     private suspend fun delete(photo: String) {
+        clearTranslation()
         when (val deleted = gallery.delete(photo)) {
             is DomainResult.Ok -> reload()
             is DomainResult.Err -> fail(deleted.error) { delete(photo) }
         }
+    }
+
+    private fun clearTranslation() {
+        translationAttempt++
+        translationJob?.cancel()
+        translationJob = null
+        mutableState.value = state.value.copy(translation = GalleryTranslation())
+    }
+
+    private fun translate(request: GalleryIntent.Translate) {
+        val useCase = translateText ?: return
+        if (state.value.photos.none { it.photo == request.photo }) return
+        if (state.value.translation.busy && state.value.translation.request == request) return
+        clearTranslation()
+        val attempt = translationAttempt
+        mutableState.value = state.value.copy(translation = GalleryTranslation(request, busy = true))
+        translationJob =
+            scope.launch {
+                val result = useCase(request.text, request.language, request.allowDownload)
+                if (attempt != translationAttempt || state.value.photos.none { it.photo == request.photo }) return@launch
+                mutableState.value =
+                    state.value.copy(
+                        translation = GalleryTranslation(request, result = result.valueOrNull(), error = result.errorOrNull()),
+                    )
+            }
     }
 
     private suspend fun reload() {

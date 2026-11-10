@@ -1,7 +1,10 @@
 package app.hannun.feature.gallery
 
+import app.hannun.core.domain.model.AppLanguage
 import app.hannun.core.domain.model.GalleryPhoto
+import app.hannun.core.domain.model.SignTranslation
 import app.hannun.core.domain.usecase.GalleryError
+import app.hannun.core.domain.usecase.TranslationError
 
 data class GalleryState(
     val loading: Boolean = true,
@@ -11,9 +14,25 @@ data class GalleryState(
     val canRead: Boolean = false,
     val error: GalleryError? = null,
     val canRetry: Boolean = false,
+    val canTranslate: Boolean = false,
+    val translation: GalleryTranslation = GalleryTranslation(),
+)
+
+data class GalleryTranslation(
+    val request: GalleryIntent.Translate? = null,
+    val busy: Boolean = false,
+    val result: SignTranslation? = null,
+    val error: TranslationError? = null,
 )
 
 sealed interface GalleryIntent {
+    data class Translate(
+        val photo: String,
+        val text: String,
+        val language: AppLanguage,
+        val allowDownload: Boolean = false,
+    ) : GalleryIntent
+
     data class AddPhoto(
         val source: String,
     ) : GalleryIntent

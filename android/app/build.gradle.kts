@@ -92,6 +92,7 @@ dependencies {
     implementation(project(":feature:gallery"))
     implementation(libs.coil.compose)
     implementation(libs.mlkit.text.korean)
+    implementation(libs.mlkit.translate)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)

@@ -25,4 +25,21 @@
     <string name="gallery_zoom">写真の拡大率</string>
     <string name="gallery_zoom_level">拡大率 %1$.1f倍</string>
     <string name="gallery_reset_zoom">拡大率を戻す</string>
+    <string name="gallery_translation_title">自動翻訳</string>
+    <string name="gallery_translation_input">翻訳する韓国語</string>
+    <string name="gallery_translation_edit_hint">読み取り間違いはここで直せます。%1$d文字まで。</string>
+    <string name="gallery_translate">Google で翻訳</string>
+    <string name="gallery_translation_download">ダウンロードして翻訳</string>
+    <string name="gallery_translation_busy">翻訳を準備中… 初回はWi-Fiで数分かかる場合があります。</string>
+    <string name="gallery_translation_model_needed">翻訳モデルが必要です。Wi-Fiでダウンロードすると端末内で翻訳できます。</string>
+    <string name="gallery_translation_invalid">翻訳する韓国語を短くして入力してください。</string>
+    <string name="gallery_translation_error">翻訳できませんでした。初回はWi-Fi接続を確認して、もう一度お試しください。写真と読み取った文字は残っています。</string>
+    <string name="gallery_translation_attribution">Google 翻訳を使用</string>
+    <string name="gallery_translation_warning">自動翻訳には誤りがあります。特に店名や読み取り間違いにご注意ください。確認済みの辞書の意味ではありません。</string>
+    <string name="gallery_translation_about">翻訳について</string>
+    <string name="gallery_translation_download_info">Googleの翻訳モデルをWi-Fiでダウンロードしますか？1言語あたり約30 MBです。ダウンロード後は写真や文字を送信せず、端末内で翻訳します。翻訳には誤りが含まれる場合があります。</string>
+    <string name="gallery_translation_download_wifi">Wi-Fiでダウンロード</string>
+    <string name="gallery_translation_privacy">Google 翻訳のモデルをML Kit経由で使用します。必要なモデルは確認後にWi-Fiでダウンロードします。翻訳のために写真や文字を送信することはありません。ML Kitは端末や性能などの匿名の診断情報を送ることがあります。修正した文字と翻訳結果は一時的なもので、保存済みのOCR原文や学習カードは変更しません。日本語への翻訳は英語を経由します。詳しくは https://cloud.google.com/translate</string>
+    <string name="gallery_translation_disclaimer">このサービスにはGoogleによる翻訳が含まれる場合があります。Googleは翻訳に関する明示または黙示の一切の保証を否認します。これには正確性、信頼性、商品性、特定の目的への適合性、および非侵害に関する保証が含まれます。</string>
+    <string name="gallery_translation_close">閉じる</string>
 </resources>

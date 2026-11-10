@@ -25,4 +25,21 @@
     <string name="gallery_zoom">Photo zoom</string>
     <string name="gallery_zoom_level">Zoom ×%1$.1f</string>
     <string name="gallery_reset_zoom">Reset zoom</string>
+    <string name="gallery_translation_title">Automatic translation</string>
+    <string name="gallery_translation_input">Korean text to translate</string>
+    <string name="gallery_translation_edit_hint">Correct any reading errors first. Up to %1$d characters.</string>
+    <string name="gallery_translate">Translate with Google</string>
+    <string name="gallery_translation_download">Download and translate</string>
+    <string name="gallery_translation_busy">Preparing translation… First use may take a few minutes on Wi-Fi.</string>
+    <string name="gallery_translation_model_needed">A language model is needed. Download it over Wi-Fi to translate on this device.</string>
+    <string name="gallery_translation_invalid">Enter a shorter Korean text to translate.</string>
+    <string name="gallery_translation_error">Translation was unavailable. Check Wi-Fi if a model is needed, then try again. Your photo and recognized text are still saved.</string>
+    <string name="gallery_translation_attribution">Powered by Google Translate</string>
+    <string name="gallery_translation_warning">Automatic translations may be wrong, especially for names or misread text. They are not reviewed dictionary entries.</string>
+    <string name="gallery_translation_about">About translation</string>
+    <string name="gallery_translation_download_info">Download the required Google language models over Wi-Fi? Each model is about 30 MB. After downloading, translation works on this device without sending your text or photo. Translations may contain errors.</string>
+    <string name="gallery_translation_download_wifi">Download over Wi-Fi</string>
+    <string name="gallery_translation_privacy">Google Translate powers translation through ML Kit. Required models download only after you confirm, over Wi-Fi. Text and photos are not sent for translation; ML Kit may send anonymous device and performance diagnostics. Edited text and translations are temporary and do not change saved OCR or learning cards. Japanese translation uses English as an intermediate language. More information: https://cloud.google.com/translate</string>
+    <string name="gallery_translation_disclaimer">This service may contain translations powered by Google. Google disclaims all warranties related to the translations, express or implied, including any warranties of accuracy, reliability, and any implied warranties of merchantability, fitness for a particular purpose and noninfringement.</string>
+    <string name="gallery_translation_close">Close</string>
 </resources>
