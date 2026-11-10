@@ -12,12 +12,20 @@ data class TextBox(
     }
 }
 
-/** One recognized line. Selected lines are the sign text; the others stay available as "all text". */
+/**
+ * One recognized line. Selected lines are the sign text; the others stay available as "all text".
+ * [confidence] is the reader's 0..1 score when it gives one.
+ */
 data class SignTextLine(
     val text: String,
     val box: TextBox? = null,
     val selected: Boolean = true,
-)
+    val confidence: Float? = null,
+) {
+    init {
+        require(confidence == null || confidence in 0f..1f)
+    }
+}
 
 /** Reader output with the pixel size its boxes refer to; 0 when the reader gives no geometry. */
 data class SignTextReading(

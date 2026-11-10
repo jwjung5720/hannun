@@ -30,8 +30,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.hannun.core.designsystem.HannunButton
 import app.hannun.core.designsystem.HannunTextButton
+import app.hannun.core.designsystem.LocalHannunPalette
 import app.hannun.core.domain.model.AppLanguage
 import app.hannun.core.domain.model.GalleryPhoto
+import app.hannun.core.domain.rules.SignTextFocus
 import app.hannun.core.domain.usecase.TranslateSignText
 import app.hannun.core.domain.usecase.TranslationError
 
@@ -97,6 +99,15 @@ internal fun GalleryTranslationPanel(
                 ),
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
+        }
+        // Translating a line the reader was unsure about would present a misreading as a meaning.
+        if (text == photo.signText &&
+            photo.reading
+                ?.lines
+                .orEmpty()
+                .any { it.selected && SignTextFocus.isUncertain(it) }
+        ) {
+            Text(stringResource(R.string.gallery_translation_unsure), color = LocalHannunPalette.current.onStudyTag)
         }
         current?.result?.let { result ->
             Text(

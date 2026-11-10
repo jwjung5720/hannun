@@ -140,7 +140,7 @@ fun GalleryScreen(
                     when {
                         recognized == null -> Text(stringResource(R.string.gallery_not_read), color = palette.muted)
                         recognized.isBlank() -> Text(stringResource(R.string.gallery_no_text), color = palette.muted)
-                        else -> GallerySignText(item, !state.busy, onIntent)
+                        else -> GallerySignText(item, !state.busy, onIntent, onTakePhoto)
                     }
                     if (state.canRead) {
                         HannunButton(

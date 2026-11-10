@@ -42,9 +42,9 @@ class MlKitSignTextReaderTest {
                 800,
                 400,
                 listOf(
-                    "버스정류장" to android.graphics.Rect(100, 100, 700, 200),
-                    "edge" to android.graphics.Rect(-20, 380, 900, 420),
-                    "nobox" to null,
+                    OcrLine("버스정류장", android.graphics.Rect(100, 100, 700, 200), 0.75f),
+                    OcrLine("edge", android.graphics.Rect(-20, 380, 900, 420), 1.5f),
+                    OcrLine("nobox", null, Float.NaN),
                 ),
             )
         reading.width shouldBe 800
@@ -57,6 +57,7 @@ class MlKitSignTextReaderTest {
             app.hannun.core.domain.model
                 .TextBox(0f, 0.95f, 1f, 1f)
         reading.lines[2].box shouldBe null
-        signTextReading(0, 0, listOf("x" to android.graphics.Rect(0, 0, 1, 1))).lines.single().box shouldBe null
+        reading.lines.map { it.confidence } shouldBe listOf(0.75f, 1f, null)
+        signTextReading(0, 0, listOf(OcrLine("x", android.graphics.Rect(0, 0, 1, 1), 0.5f))).lines.single().box shouldBe null
     }
 }

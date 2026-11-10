@@ -49,6 +49,7 @@ class GallerySignTextScreenTest {
 
     private fun show(
         item: GalleryPhoto = photo,
+        retake: () -> Unit = {},
         action: (GalleryIntent) -> Unit = {},
     ) {
         compose.setContent {
@@ -57,7 +58,7 @@ class GallerySignTextScreenTest {
                     GalleryState(loading = false, photos = listOf(item), latestPhoto = item.photo, canRead = true, canTranslate = true),
                     action,
                     {},
-                    {},
+                    retake,
                     {},
                     { _, _, _, modifier -> Box(modifier) },
                 )
@@ -77,12 +78,46 @@ class GallerySignTextScreenTest {
 
     @Test fun `boxes on the photo toggle a line and report their state`() {
         var action: GalleryIntent? = null
-        show { action = it }
+        show(action = { action = it })
         compose.onNodeWithContentDescription("Line: 버스정류장").assertIsOn()
         compose.onNodeWithContentDescription("Line: BUS STOP").assertIsOff().performClick()
         action shouldBe GalleryIntent.SelectLine("a.jpg", 1, true)
         compose.onNodeWithContentDescription("Line: 버스정류장").performClick()
         action shouldBe GalleryIntent.SelectLine("a.jpg", 0, false)
+    }
+
+    @Test fun `an unsure line is marked and the learner is asked to retake instead of fixing Korean`() {
+        var retakes = 0
+        val unsure =
+            photo.copy(
+                reading =
+                    reading.copy(
+                        lines =
+                            reading.lines + SignTextLine("4골정 &그기", TextBox(0.2f, 0.75f, 0.7f, 0.85f), selected = false, confidence = 0.1f),
+                    ),
+            )
+        show(unsure, retake = { retakes++ })
+        compose.onNodeWithContentDescription("Line: 4골정 &그기, may be misread").assertIsOff()
+        compose
+            .onNodeWithText(
+                "Dashed boxes may be misread. A closer, straight-on photo often reads better.",
+            ).performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithText("Take a closer photo").performScrollTo().performClick()
+        retakes shouldBe 1
+        compose.onAllNodesWithText("Correct any reading errors", substring = true).fetchSemanticsNodes().size shouldBe 0
+    }
+
+    @Test fun `a translation of unsure text warns that the meaning may be wrong`() {
+        val chosen =
+            photo.copy(
+                reading =
+                    reading.copy(
+                        lines = listOf(SignTextLine("4골정", TextBox(0.2f, 0.2f, 0.7f, 0.5f), selected = true, confidence = 0.1f)),
+                    ),
+            )
+        show(chosen.copy(recognizedText = "4골정"))
+        compose.onNodeWithText("Part of this text may be misread, so the meaning may be wrong.").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun `nothing chosen explains how to add a line`() {

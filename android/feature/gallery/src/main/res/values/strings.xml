@@ -27,7 +27,7 @@
     <string name="gallery_reset_zoom">Reset zoom</string>
     <string name="gallery_translation_title">Automatic translation</string>
     <string name="gallery_translation_input">Korean text to translate</string>
-    <string name="gallery_translation_edit_hint">Correct any reading errors first. Up to %1$d characters.</string>
+    <string name="gallery_translation_edit_hint">You can also type Korean here. Up to %1$d characters.</string>
     <string name="gallery_translate">Translate with Google</string>
     <string name="gallery_translation_download">Download and translate</string>
     <string name="gallery_translation_busy">Preparing translation… First use may take a few minutes on Wi-Fi.</string>
@@ -47,4 +47,9 @@
     <string name="gallery_sign_text_none">No sign text is chosen. Tap a box on the photo or a line below.</string>
     <string name="gallery_all_lines_show">Show all recognized lines</string>
     <string name="gallery_all_lines_hide">Hide the line list</string>
+    <string name="gallery_line_label_unsure">Line: %1$s, may be misread</string>
+    <string name="gallery_line_unsure">May be misread</string>
+    <string name="gallery_unsure_note">Dashed boxes may be misread. A closer, straight-on photo often reads better.</string>
+    <string name="gallery_retake">Take a closer photo</string>
+    <string name="gallery_translation_unsure">Part of this text may be misread, so the meaning may be wrong.</string>
 </resources>

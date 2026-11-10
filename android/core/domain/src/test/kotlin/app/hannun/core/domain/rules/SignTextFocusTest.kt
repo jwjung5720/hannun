@@ -33,6 +33,41 @@ class SignTextFocusTest {
         focused.lines.map { it.selected } shouldBe listOf(true, false, false, false)
     }
 
+    @Test fun `a large line the reader is unsure about is shown but not chosen`() {
+        val unsure = line("4골정 &그기", 0.1f, 0.6f, 1200, 200).copy(confidence = 0.2f)
+        val sure = line("철판", 0.1f, 0.2f, 1200, 400).copy(confidence = 0.9f)
+        val unknown = line("곱창", 0.1f, 0.4f, 1200, 300)
+        val focused = SignTextFocus.preselect(reading(sure, unsure, unknown))
+        focused.lines.map { it.selected } shouldBe listOf(true, false, true)
+        SignTextFocus.isUncertain(focused.lines[1]) shouldBe true
+        SignTextFocus.isUncertain(focused.lines[2]) shouldBe false
+        SignTextFocus.hasUncertain(focused) shouldBe true
+        SignTextFocus.hasUncertain(reading(sure, unknown)) shouldBe false
+    }
+
+    @Test fun `exactly the confidence threshold counts as certain`() {
+        SignTextFocus.isUncertain(SignTextLine("출구", confidence = 0.3f)) shouldBe false
+        SignTextFocus.isUncertain(SignTextLine("출구", confidence = 0.29f)) shouldBe true
+    }
+
+    @Test fun `when every Korean line is unsure nothing is chosen and a retake is suggested`() {
+        val focused = SignTextFocus.preselect(reading(line("골정", 0.1f, 0.2f, 1200, 400).copy(confidence = 0.1f)))
+        focused.lines.single().selected shouldBe false
+        SignTextFocus.hasUncertain(focused) shouldBe true
+    }
+
+    @Test fun `unsure English or small print does not ask for a retake`() {
+        val focused =
+            SignTextFocus.preselect(
+                reading(
+                    line("철판", 0.1f, 0.2f, 1200, 400).copy(confidence = 0.9f),
+                    line("RESTAURANT", 0.1f, 0.6f, 800, 80).copy(confidence = 0.1f),
+                    line("서울시 중구", 0.1f, 0.9f, 600, 40).copy(confidence = 0.1f),
+                ),
+            )
+        SignTextFocus.hasUncertain(focused) shouldBe false
+    }
+
     @Test fun `a single large syllable such as a pharmacy sign is kept`() {
         SignTextFocus
             .preselect(reading(line("약", 0.4f, 0.1f, 300, 300)))

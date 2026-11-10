@@ -50,6 +50,7 @@ abstract class GalleryStoreContract {
                             app.hannun.core.domain.model
                                 .TextBox(0.125f, 0.25f, 0.875f, 0.5f),
                             true,
+                            0.625f,
                         ),
                         app.hannun.core.domain.model
                             .SignTextLine("BUS \"STOP\" 2", null, false),

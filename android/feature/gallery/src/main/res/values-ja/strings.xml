@@ -27,7 +27,7 @@
     <string name="gallery_reset_zoom">拡大率を戻す</string>
     <string name="gallery_translation_title">自動翻訳</string>
     <string name="gallery_translation_input">翻訳する韓国語</string>
-    <string name="gallery_translation_edit_hint">読み取り間違いはここで直せます。%1$d文字まで。</string>
+    <string name="gallery_translation_edit_hint">韓国語を入力することもできます。%1$d文字まで。</string>
     <string name="gallery_translate">Google で翻訳</string>
     <string name="gallery_translation_download">ダウンロードして翻訳</string>
     <string name="gallery_translation_busy">翻訳を準備中… 初回はWi-Fiで数分かかる場合があります。</string>
@@ -47,4 +47,9 @@
     <string name="gallery_sign_text_none">看板の文字が選ばれていません。写真の枠か下の行をタップしてください。</string>
     <string name="gallery_all_lines_show">読み取ったすべての行を表示</string>
     <string name="gallery_all_lines_hide">行の一覧を閉じる</string>
+    <string name="gallery_line_label_unsure">行: %1$s（読み間違いの可能性）</string>
+    <string name="gallery_line_unsure">読み間違いの可能性</string>
+    <string name="gallery_unsure_note">点線の枠は読み間違いの可能性があります。近くから正面に撮り直すと、正しく読めることがあります。</string>
+    <string name="gallery_retake">近くから撮り直す</string>
+    <string name="gallery_translation_unsure">文字の一部が読み間違いの可能性があるため、意味が違うことがあります。</string>
 </resources>

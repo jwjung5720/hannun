@@ -39,7 +39,7 @@ internal class MlKitSignTextReader(
                 Tasks
                     .await(recognizer.process(image), TIMEOUT_SECONDS, TimeUnit.SECONDS)
                     .textBlocks
-                    .flatMap { block -> block.lines.map { it.text to it.boundingBox } }
+                    .flatMap { block -> block.lines.map { OcrLine(it.text, it.boundingBox, it.confidence) } }
             signTextReading(image.width, image.height, lines)
         }
 
@@ -65,10 +65,16 @@ internal class MlKitSignTextReader(
 }
 
 /** ML Kit boxes are pixels of the input image; the gallery stores fractions so any display size can draw them. */
+internal data class OcrLine(
+    val text: String,
+    val box: Rect?,
+    val confidence: Float,
+)
+
 internal fun signTextReading(
     width: Int,
     height: Int,
-    lines: List<Pair<String, Rect?>>,
+    lines: List<OcrLine>,
 ): SignTextReading {
     val sized = width > 0 && height > 0
 
@@ -77,12 +83,13 @@ internal fun signTextReading(
         size: Int,
     ) = (value.coerceIn(0, size).toFloat() / size)
     return SignTextReading(
-        lines.map { (text, rect) ->
+        lines.map { (text, rect, confidence) ->
             val box =
                 rect?.takeIf { sized }?.let {
                     TextBox(fraction(it.left, width), fraction(it.top, height), fraction(it.right, width), fraction(it.bottom, height))
                 }
-            SignTextLine(text, box)
+            // ML Kit reports NaN when it has no score; never let an odd value reject the line.
+            SignTextLine(text, box, confidence = confidence.takeUnless { it.isNaN() }?.coerceIn(0f, 1f))
         },
         if (sized) width else 0,
         if (sized) height else 0,

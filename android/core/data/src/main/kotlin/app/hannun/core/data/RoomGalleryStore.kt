@@ -112,7 +112,8 @@ class RoomGalleryStore(
                         line.optJSONArray("b")?.let { b ->
                             TextBox(b.getDouble(0).toFloat(), b.getDouble(1).toFloat(), b.getDouble(2).toFloat(), b.getDouble(3).toFloat())
                         }
-                    SignTextLine(line.getString("t"), box, line.getBoolean("s"))
+                    val confidence = if (line.has("c")) line.getDouble("c").toFloat() else null
+                    SignTextLine(line.getString("t"), box, line.getBoolean("s"), confidence)
                 },
                 root.getInt("w"),
                 root.getInt("h"),
@@ -134,6 +135,7 @@ class RoomGalleryStore(
                 JSONArray().apply {
                     reading.lines.forEach { line ->
                         val item = JSONObject().put("t", line.text).put("s", line.selected)
+                        line.confidence?.let { item.put("c", it.toDouble()) }
                         line.box?.let { b ->
                             item.put(
                                 "b",
