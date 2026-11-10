@@ -36,6 +36,7 @@ class ChallengeNavigationTest {
                 clock =
                     app.hannun.core.testing
                         .FakeClock(),
+                showPausedFeatures = true,
             )
         runBlocking { root.settings.update { it.copy(onboarded = true) } }
         compose.setContent { HannunTheme { HannunApp(root) } }

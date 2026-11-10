@@ -38,6 +38,7 @@ class PassportNavigationTest {
                 clock =
                     app.hannun.core.testing
                         .FakeClock(),
+                showPausedFeatures = true,
                 contentDecorator = { production ->
                     DebugDraftContentRepository(
                         production,

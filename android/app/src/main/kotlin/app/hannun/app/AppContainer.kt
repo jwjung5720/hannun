@@ -56,6 +56,8 @@ class AppContainer(
     val supportEmail: String? = null,
     private val contentUpdateEndpoint: String? = null,
     private val contentDecorator: (ContentRepository) -> ContentRepository = { it },
+    // Sign challenges and the passport are paused (thin draft content, overlaps the gallery); tests can still reach them.
+    val showPausedFeatures: Boolean = false,
 ) {
     val currentTime: CurrentTime = CurrentTime(clock)
     val reportActions: ReportActions by lazy { AndroidReportActions(requireNotNull(context)) }

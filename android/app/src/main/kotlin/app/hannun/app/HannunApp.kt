@@ -525,8 +525,26 @@ private fun HomeRoute(
         model::accept,
         { nav.navigate("settings") },
         onGuide,
-        onChallenge = if (challengesReady) ({ nav.navigate("challenge") { launchSingleTop = true } }) else null,
-        onPassport = if (passportReady) ({ nav.navigate("passport") { launchSingleTop = true } }) else null,
+        onChallenge =
+            if (container.showPausedFeatures &&
+                challengesReady
+            ) {
+                ({ nav.navigate("challenge") { launchSingleTop = true } })
+            } else {
+                null
+            },
+        onPassport =
+            if (container.showPausedFeatures && passportReady) {
+                (
+                    {
+                        nav.navigate(
+                            "passport",
+                        ) { launchSingleTop = true }
+                    }
+                )
+            } else {
+                null
+            },
         onGlance = if (installedCards >= 4) ({ nav.navigate("glance") { launchSingleTop = true } }) else null,
         onGallery = { nav.navigate("gallery") { launchSingleTop = true } },
     )
