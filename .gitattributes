@@ -1,0 +1,24 @@
+* text=auto
+*.md text eol=lf
+*.json text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.mp3 binary
+*.wav binary
+*.webp binary
+*.ogg binary
+*.ttf binary
+# Generated standalone HTML includes base64 photographs. Review design/ sources.
+HANNUN.html -diff
+
+# Gradle wrapper must keep LF so it runs on Linux CI
+android/gradlew text eol=lf
+android/gradlew.bat text eol=crlf
+*.kts text eol=lf
+*.kt text eol=lf

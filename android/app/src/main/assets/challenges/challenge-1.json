@@ -1,0 +1,498 @@
+{
+  "schema_version": 1,
+  "version": "challenge-1",
+  "provenance": {
+    "kind": "editorial_draft",
+    "attribution": "HANNUN editorial drafts; not field-collected signs",
+    "rights_status": "pending_review"
+  },
+  "terms": [
+    {
+      "id": "allowed",
+      "korean": "가능"
+    },
+    {
+      "id": "unavailable",
+      "korean": "불가"
+    },
+    {
+      "id": "prohibited",
+      "korean": "금지"
+    },
+    {
+      "id": "exclusive",
+      "korean": "전용"
+    },
+    {
+      "id": "prepay",
+      "korean": "선불"
+    },
+    {
+      "id": "postpay",
+      "korean": "후불"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "parking_yes",
+      "korean": "주차 가능",
+      "fragments": [
+        {
+          "term_id": "allowed",
+          "start": 3,
+          "end": 5
+        }
+      ]
+    },
+    {
+      "id": "parking_no",
+      "korean": "주차 불가",
+      "fragments": [
+        {
+          "term_id": "unavailable",
+          "start": 3,
+          "end": 5
+        }
+      ]
+    },
+    {
+      "id": "no_photos",
+      "korean": "촬영 금지",
+      "fragments": [
+        {
+          "term_id": "prohibited",
+          "start": 3,
+          "end": 5
+        }
+      ]
+    },
+    {
+      "id": "customers",
+      "korean": "고객 전용",
+      "fragments": [
+        {
+          "term_id": "exclusive",
+          "start": 3,
+          "end": 5
+        }
+      ]
+    },
+    {
+      "id": "staff",
+      "korean": "직원 전용",
+      "fragments": [
+        {
+          "term_id": "exclusive",
+          "start": 3,
+          "end": 5
+        }
+      ]
+    },
+    {
+      "id": "takeout_only",
+      "korean": "포장 전용",
+      "fragments": [
+        {
+          "term_id": "exclusive",
+          "start": 3,
+          "end": 5
+        }
+      ]
+    },
+    {
+      "id": "pay_first",
+      "korean": "계산은 선불입니다",
+      "fragments": [
+        {
+          "term_id": "prepay",
+          "start": 4,
+          "end": 6
+        }
+      ]
+    },
+    {
+      "id": "pay_later",
+      "korean": "계산은 후불입니다",
+      "fragments": [
+        {
+          "term_id": "postpay",
+          "start": 4,
+          "end": 6
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "permission_intro",
+      "revision": 1,
+      "kind": "EXPLAIN",
+      "prompt_ids": [
+        "parking_yes",
+        "parking_no"
+      ],
+      "correct_choice_id": null,
+      "l10n": {
+        "en": {
+          "question": "Read the permission word",
+          "explanation": "Allowed, unavailable, and prohibited tell you different things about using a place.",
+          "choices": [],
+          "status": "draft"
+        },
+        "ja": {
+          "question": "利用できるかを読む",
+          "explanation": "「가능」は可能、「불가」は不可、「금지」は禁止を表します。",
+          "choices": [],
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "permission_compare",
+      "revision": 1,
+      "kind": "COMPARE",
+      "prompt_ids": [
+        "parking_yes",
+        "parking_no"
+      ],
+      "correct_choice_id": "yes",
+      "l10n": {
+        "en": {
+          "question": "Which sign says parking is allowed?",
+          "explanation": "가능 means parking is allowed. 불가 means it is unavailable.",
+          "choices": [
+            {
+              "id": "yes",
+              "text": "주차 가능",
+              "feedback": "Parking is allowed."
+            },
+            {
+              "id": "no",
+              "text": "주차 불가",
+              "feedback": "Parking is unavailable."
+            }
+          ],
+          "status": "draft"
+        },
+        "ja": {
+          "question": "駐車できるのはどちら？",
+          "explanation": "「주차 가능」は駐車可能。「주차 불가」は駐車不可です。",
+          "choices": [
+            {
+              "id": "yes",
+              "text": "주차 가능",
+              "feedback": "駐車できます。"
+            },
+            {
+              "id": "no",
+              "text": "주차 불가",
+              "feedback": "駐車できません。"
+            }
+          ],
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "permission_action",
+      "revision": 1,
+      "kind": "ACTION",
+      "prompt_ids": [
+        "no_photos"
+      ],
+      "correct_choice_id": "no_photo",
+      "l10n": {
+        "en": {
+          "question": "This notice is in an exhibition room. What should you do?",
+          "explanation": "촬영 금지 means photography is prohibited in this area.",
+          "choices": [
+            {
+              "id": "no_photo",
+              "text": "Keep your camera put away.",
+              "feedback": "Photography is prohibited here."
+            },
+            {
+              "id": "photo",
+              "text": "Take a photo without flash.",
+              "feedback": "Flash off does not remove the restriction."
+            }
+          ],
+          "status": "draft"
+        },
+        "ja": {
+          "question": "展示室にこの表示があります。どうしますか？",
+          "explanation": "「촬영 금지」は撮影禁止。この場所では写真を撮らないでください。",
+          "choices": [
+            {
+              "id": "no_photo",
+              "text": "写真を撮らない",
+              "feedback": "ここは撮影禁止です。"
+            },
+            {
+              "id": "photo",
+              "text": "フラッシュなしで撮る",
+              "feedback": "フラッシュを使わなくても撮影禁止です。"
+            }
+          ],
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "exclusive_intro",
+      "revision": 1,
+      "kind": "EXPLAIN",
+      "prompt_ids": [
+        "customers",
+        "staff"
+      ],
+      "correct_choice_id": null,
+      "l10n": {
+        "en": {
+          "question": "Look at who the sign is for",
+          "explanation": "전용 means reserved for the person or use named before it.",
+          "choices": [],
+          "status": "draft"
+        },
+        "ja": {
+          "question": "誰のための表示？",
+          "explanation": "「전용」は、前に書かれた人や用途のためだけに使うという意味です。",
+          "choices": [],
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "exclusive_compare",
+      "revision": 1,
+      "kind": "COMPARE",
+      "prompt_ids": [
+        "customers",
+        "staff"
+      ],
+      "correct_choice_id": "customer",
+      "l10n": {
+        "en": {
+          "question": "You are a customer. Which sign is intended for you?",
+          "explanation": "고객 means customer; 직원 means staff. 전용 limits who may use it.",
+          "choices": [
+            {
+              "id": "customer",
+              "text": "고객 전용",
+              "feedback": "This is for customers."
+            },
+            {
+              "id": "employee",
+              "text": "직원 전용",
+              "feedback": "This is for staff."
+            }
+          ],
+          "status": "draft"
+        },
+        "ja": {
+          "question": "あなたはお客さんです。どちらが対象？",
+          "explanation": "「고객」はお客さん、「직원」はスタッフ。「전용」は利用できる人を限定します。",
+          "choices": [
+            {
+              "id": "customer",
+              "text": "고객 전용",
+              "feedback": "お客さんのための表示です。"
+            },
+            {
+              "id": "employee",
+              "text": "직원 전용",
+              "feedback": "スタッフ専用です。"
+            }
+          ],
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "exclusive_action",
+      "revision": 1,
+      "kind": "ACTION",
+      "prompt_ids": [
+        "staff"
+      ],
+      "correct_choice_id": "other",
+      "l10n": {
+        "en": {
+          "question": "You are a visitor at a door with this notice. What should you do?",
+          "explanation": "직원 전용 means staff only. Find an entrance for visitors.",
+          "choices": [
+            {
+              "id": "other",
+              "text": "Look for a visitor entrance.",
+              "feedback": "This door is reserved for staff."
+            },
+            {
+              "id": "enter",
+              "text": "Use this door as a visitor.",
+              "feedback": "The notice limits use to staff."
+            }
+          ],
+          "status": "draft"
+        },
+        "ja": {
+          "question": "来客としてこの表示のあるドアの前にいます。どうしますか？",
+          "explanation": "「직원 전용」はスタッフ専用。来客用の入口を探しましょう。",
+          "choices": [
+            {
+              "id": "other",
+              "text": "来客用の入口を探す",
+              "feedback": "このドアはスタッフ専用です。"
+            },
+            {
+              "id": "enter",
+              "text": "そのままドアから入る",
+              "feedback": "このドアを使えるのはスタッフだけです。"
+            }
+          ],
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "payment_intro",
+      "revision": 1,
+      "kind": "EXPLAIN",
+      "prompt_ids": [
+        "pay_first",
+        "pay_later"
+      ],
+      "correct_choice_id": null,
+      "l10n": {
+        "en": {
+          "question": "Notice when to pay",
+          "explanation": "선불 means paying first. 후불 means paying afterward.",
+          "choices": [],
+          "status": "draft"
+        },
+        "ja": {
+          "question": "支払いのタイミングを読む",
+          "explanation": "「선불」は先払い、「후불」は後払いです。",
+          "choices": [],
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "payment_compare",
+      "revision": 1,
+      "kind": "COMPARE",
+      "prompt_ids": [
+        "pay_first",
+        "pay_later"
+      ],
+      "correct_choice_id": "first",
+      "l10n": {
+        "en": {
+          "question": "Which notice asks you to pay first?",
+          "explanation": "선불 is prepayment; 후불 is postpayment.",
+          "choices": [
+            {
+              "id": "first",
+              "text": "계산은 선불입니다",
+              "feedback": "Pay first."
+            },
+            {
+              "id": "later",
+              "text": "계산은 후불입니다",
+              "feedback": "Pay afterward."
+            }
+          ],
+          "status": "draft"
+        },
+        "ja": {
+          "question": "先に支払うのはどちら？",
+          "explanation": "「선불」は先払い、「후불」は後払いです。",
+          "choices": [
+            {
+              "id": "first",
+              "text": "계산은 선불입니다",
+              "feedback": "先に支払います。"
+            },
+            {
+              "id": "later",
+              "text": "계산은 후불입니다",
+              "feedback": "後で支払います。"
+            }
+          ],
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "payment_action",
+      "revision": 1,
+      "kind": "ACTION",
+      "prompt_ids": [
+        "pay_first"
+      ],
+      "correct_choice_id": "at_order",
+      "l10n": {
+        "en": {
+          "question": "This notice is at a café order counter. When do you pay?",
+          "explanation": "At this counter, 선불 asks you to pay when you order, before your meal.",
+          "choices": [
+            {
+              "id": "at_order",
+              "text": "When placing your order.",
+              "feedback": "Pay before your meal."
+            },
+            {
+              "id": "after_meal",
+              "text": "After finishing your meal.",
+              "feedback": "That would be 후불, not 선불."
+            }
+          ],
+          "status": "draft"
+        },
+        "ja": {
+          "question": "カフェの注文カウンターにこの表示があります。いつ払いますか？",
+          "explanation": "このカウンターの「선불」は、飲食前の注文時に支払うという案内です。",
+          "choices": [
+            {
+              "id": "at_order",
+              "text": "注文するとき",
+              "feedback": "飲食前に支払います。"
+            },
+            {
+              "id": "after_meal",
+              "text": "飲食を終えたあと",
+              "feedback": "それは「후불」（後払い）です。"
+            }
+          ],
+          "status": "draft"
+        }
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "id": "permission",
+      "activity_ids": [
+        "permission_intro",
+        "permission_compare",
+        "permission_action"
+      ]
+    },
+    {
+      "id": "exclusive",
+      "activity_ids": [
+        "exclusive_intro",
+        "exclusive_compare",
+        "exclusive_action"
+      ]
+    },
+    {
+      "id": "payment",
+      "activity_ids": [
+        "payment_intro",
+        "payment_compare",
+        "payment_action"
+      ]
+    }
+  ]
+}

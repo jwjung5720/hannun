@@ -1,0 +1,25 @@
+<resources>
+    <!-- Result screen: counts refer only to valid ratings; skipped cards are excluded. -->
+    <string name="result_complete">Practice complete</string>
+    <string name="result_today">TODAY’S PRACTICE</string>
+    <string name="result_count">%1$02d</string>
+    <string name="result_stat_count">%1$d</string>
+    <string name="result_reviewed">SIGNS REVIEWED</string>
+    <string name="result_title">Look out for\nthese signs.</string>
+    <string name="result_known">Got it</string>
+    <string name="result_again">Again</string>
+    <string name="result_scheduled">Your next reviews are scheduled.</string>
+    <string name="result_familiar">Familiar signs return later for review.</string>
+    <string name="result_missed">Practice missed signs (%1$d)</string>
+    <string name="result_next">Next session</string>
+    <string name="result_practice">Practice again</string>
+    <string name="result_home">Back to Home</string>
+    <string name="result_undo">Undo last swipe</string>
+    <string name="result_retry">Try again</string>
+    <string name="result_storage_error">Your result could not be updated. Your saved ratings are still here. Try again.</string>
+    <string name="result_content_error">Sign details could not be opened. Try again or return home.</string>
+    <string name="result_unavailable">This result is no longer available. Return home to continue.</string>
+    <plurals name="result_explored"><item quantity="one">You explored %1$d sign.</item><item quantity="other">You explored %1$d signs.</item></plurals>
+    <plurals name="result_revisit"><item quantity="one">%1$d sign to revisit tomorrow.</item><item quantity="other">%1$d signs to revisit tomorrow.</item></plurals>
+    <plurals name="result_skipped"><item quantity="one">%1$d sign was skipped and wasn’t counted.</item><item quantity="other">%1$d signs were skipped and weren’t counted.</item></plurals>
+</resources>

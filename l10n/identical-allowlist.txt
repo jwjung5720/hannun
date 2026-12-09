@@ -1,0 +1,7 @@
+# 번역할 문구가 없는 서식만 허용한다. 브랜드·언어 자칭·한국어 원문은 translatable=false다.
+# 일반 문구를 추가해 검증을 우회하지 않는다.
+result_count # 숫자 서식
+result_stat_count # 숫자 서식
+learn_position # 두 숫자의 위치 서식
+learn_answer_toast # 한국어·현지화된 뜻 인수만 연결
+home_progress_count # 두 숫자의 진도 서식

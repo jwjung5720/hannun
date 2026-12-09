@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HANNUN content card v1",
+  "type": "object",
+  "required": ["id", "revision", "category", "korean_text", "image", "audio", "focus", "l10n"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9_]{2,40}$"},
+    "revision": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+    "category": {"enum": ["DAILY", "TRANSPORT", "SHOPPING", "FOOD", "SIGHTS"]},
+    "korean_text": {"type": "string", "minLength": 1, "maxLength": 20},
+    "image": {"type": "string", "pattern": "^images/.+\\.webp$"},
+    "audio": {"type": "string", "pattern": "^audio/.+\\.ogg$"},
+    "focus": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number", "minimum": 0, "maximum": 1}},
+    "brief": {"type": "object", "description": "Editorial source only; removed from the distributed pack."},
+    "l10n": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["meaning", "context", "phrase", "alt", "status"],
+        "properties": {
+          "meaning": {"type": "string", "minLength": 1, "maxLength": 40},
+          "context": {"type": "string", "minLength": 1, "maxLength": 160},
+          "phrase": {
+            "type": "object", "required": ["ko", "text"],
+            "properties": {"ko": {"type": "string", "minLength": 1, "maxLength": 160}, "text": {"type": "string", "minLength": 1, "maxLength": 160}}
+          },
+          "alt": {"type": "string", "minLength": 1, "maxLength": 160},
+          "note": {"type": ["string", "null"], "maxLength": 120},
+          "reading": {"type": ["string", "null"], "maxLength": 40},
+          "status": {"enum": ["draft", "reviewed", "published"]},
+          "reviewed_by": {"type": "string", "minLength": 1, "maxLength": 100},
+          "reviewed_at": {"type": "string", "format": "date"}
+        },
+        "allOf": [{
+          "if": {"properties": {"status": {"enum": ["reviewed", "published"]}}},
+          "then": {"required": ["reviewed_by", "reviewed_at"]}
+        }]
+      }
+    }
+  },
+  "$comment": "PackValidator additionally enforces nonblank strings, focus bounds, safe paths, checksums, media constraints, locale publication coverage and revision monotonicity."
+}

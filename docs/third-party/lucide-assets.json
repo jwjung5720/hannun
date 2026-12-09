@@ -1,0 +1,52 @@
+{
+  "repository": "https://github.com/lucide-icons/lucide",
+  "revision": "c29c276f16590cf017126671535ad8c792be64d8",
+  "verification": "Downloaded bytes matched GitHub content API git blob SHA-1 before conversion; SHA-256 recorded.",
+  "files": [
+    {
+      "source": "LICENSE",
+      "git_blob_sha1": "718bb3f0e44153809972abed31839375804bf652",
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    },
+    {
+      "source": "icons/search.svg",
+      "git_blob_sha1": "03e442a5440cff92c219fe3a3c1f2b0788d30701",
+      "sha256": "283d371c2e433817bb9c0c8310caa6c77fa4177c0f4f1168d9c83b97af7389dc"
+    },
+    {
+      "source": "icons/compass.svg",
+      "git_blob_sha1": "1a4e8c7dc5558c600d69d679d2112db50112e1be",
+      "sha256": "c5a4d147bf48424f48b514712dd61c1b07cb689612a7baef87c88870092c1659"
+    },
+    {
+      "source": "icons/arrow-left.svg",
+      "git_blob_sha1": "b40bff851c85eff44f678eb7984fc6070d7ea721",
+      "sha256": "c5f4b88076108eb1a0d95336e1aa7e7bb1419a3a92af96f6247d88cd3456f933"
+    },
+    {
+      "source": "icons/volume-2.svg",
+      "git_blob_sha1": "519e6cbd4d2693a38f7db0e396354cc07b9f4e26",
+      "sha256": "fb404f9c128a0579de67b399177631e5edb3502fdc247ceb30e8b15754b46071"
+    },
+    {
+      "source": "icons/book-open.svg",
+      "git_blob_sha1": "9e0ace59b788e2b45fc35d9fbf68c2a80bd518bc",
+      "sha256": "9b9bed0ff057283d5c5c5a1c71f8d3e927db26a56639603a92fdf7b25961510e"
+    },
+    {
+      "source": "icons/settings-2.svg",
+      "git_blob_sha1": "0a9d29d77781e7d2f7f6db6a8fe4371ae6ff4f84",
+      "sha256": "06d06c191bd7eb28afaf9d40acb5c49ef69448fdeda91801d9823d7c440a4e10"
+    },
+    {
+      "source": "icons/x.svg",
+      "git_blob_sha1": "e31794349d3eecea1b3ae8e974b68bb8f4becda7",
+      "sha256": "4a9cdab38fbb96162e7dace28e33f4ca0e49d8963a6162abc3d4691b7d675117"
+    },
+    {
+      "source": "icons/arrow-up-right.svg",
+      "git_blob_sha1": "93bdeea23865b4b238dd3038414160949a10f925",
+      "sha256": "50b2503b9d11881142255466b7e3461d022b919735841c321d72003ac9959fe1"
+    }
+  ]
+}

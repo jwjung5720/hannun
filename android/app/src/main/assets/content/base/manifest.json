@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "pack_version": "base-1",
+  "min_app_version": 1,
+  "locales": [
+    "en"
+  ],
+  "withdrawn": [],
+  "development_only": true,
+  "files": {
+    "cards.json": {
+      "size": 10892,
+      "sha256": "7d71aa8ce83f98702eb97ed33b8e23c08e14af06b23ab703456437e5319a5017"
+    },
+    "audio/busstop.ogg": {
+      "size": 3477,
+      "sha256": "82fa2c5bad45ccc09da91cbab7aa3f347f3d68feb6a052105c672bc947c785b0"
+    },
+    "audio/checkout.ogg": {
+      "size": 3477,
+      "sha256": "82fa2c5bad45ccc09da91cbab7aa3f347f3d68feb6a052105c672bc947c785b0"
+    },
+    "audio/convenience.ogg": {
+      "size": 3477,
+      "sha256": "82fa2c5bad45ccc09da91cbab7aa3f347f3d68feb6a052105c672bc947c785b0"
+    },
+    "audio/entrance.ogg": {
+      "size": 3477,
+      "sha256": "82fa2c5bad45ccc09da91cbab7aa3f347f3d68feb6a052105c672bc947c785b0"
+    },
+    "audio/exit.ogg": {
+      "size": 3477,
+      "sha256": "82fa2c5bad45ccc09da91cbab7aa3f347f3d68feb6a052105c672bc947c785b0"
+    },
+    "audio/pharmacy.ogg": {
+      "size": 3477,
+      "sha256": "82fa2c5bad45ccc09da91cbab7aa3f347f3d68feb6a052105c672bc947c785b0"
+    },
+    "audio/restroom.ogg": {
+      "size": 3477,
+      "sha256": "82fa2c5bad45ccc09da91cbab7aa3f347f3d68feb6a052105c672bc947c785b0"
+    },
+    "audio/subway.ogg": {
+      "size": 3477,
+      "sha256": "82fa2c5bad45ccc09da91cbab7aa3f347f3d68feb6a052105c672bc947c785b0"
+    },
+    "audio/takeout.ogg": {
+      "size": 3477,
+      "sha256": "82fa2c5bad45ccc09da91cbab7aa3f347f3d68feb6a052105c672bc947c785b0"
+    },
+    "audio/transfer.ogg": {
+      "size": 3477,
+      "sha256": "82fa2c5bad45ccc09da91cbab7aa3f347f3d68feb6a052105c672bc947c785b0"
+    },
+    "images/busstop.webp": {
+      "size": 198554,
+      "sha256": "1abd314d862ffc6194de3bac417f1d21853d49119e45d86fd3390811b692515b"
+    },
+    "images/checkout.webp": {
+      "size": 137856,
+      "sha256": "43dc7c2f70da1fb66c50137cc61ab0dbfa4250c6b5f0cdb55a351c762f1988f4"
+    },
+    "images/convenience.webp": {
+      "size": 331092,
+      "sha256": "f5611b7312fc0476c6f0d260850f2bacc55f950e6fe609e39dd5876f2851af56"
+    },
+    "images/entrance.webp": {
+      "size": 407872,
+      "sha256": "a31c380094e971d1138c96cf4af3635d832596ce875a73d459ae9bb87a971927"
+    },
+    "images/exit.webp": {
+      "size": 234022,
+      "sha256": "9a453da7ed3266fd1413bb49c8e74d4a942e1ab19126f07f8ccad47f9dba9262"
+    },
+    "images/pharmacy.webp": {
+      "size": 280948,
+      "sha256": "e163d972bc9852ad74fb67c2ccabba43daf867a722d0eec3be569d447dce1adb"
+    },
+    "images/restroom.webp": {
+      "size": 125770,
+      "sha256": "a65518117947fa8c4eec9ba581ccf0cc917ef850aec27ca32558bc2e63cdfb70"
+    },
+    "images/subway.webp": {
+      "size": 258658,
+      "sha256": "e91be1b152bfa897a626126cd95913baa10112ed133d34f9592b86719aef9877"
+    },
+    "images/takeout.webp": {
+      "size": 176826,
+      "sha256": "b01aac2dc4940bf6c2c1b7a33dfde7244d38d1162aa10ba6fc60545fe7aed387"
+    },
+    "images/transfer.webp": {
+      "size": 216820,
+      "sha256": "eb6b9fda1d3e01ee27658432f496c87ef118e31096ac375d2dab1a3f1a98bc14"
+    }
+  }
+}

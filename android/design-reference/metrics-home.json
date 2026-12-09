@@ -1,0 +1,51 @@
+{
+  "viewport": [
+    360,
+    800
+  ],
+  "fonts": "Verified bundled fonts injected only in this isolated capture session; external font CSS removed.",
+  "fontHashes": {
+    "plus_jakarta_sans.ttf": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8",
+    "hannun_korean.ttf": "e8fa988e04a0e1a8ae0a7dc29154b442b67e6d98d1113877f334ddd980097e08"
+  },
+  "sources": {
+    "design/index.html": "c2da6eb709e3cc6301be472b3f4bdb40bb2c6c911eed79f88c8db595f022052c",
+    "design/styles.css": "8c941e697c58f9dc4c9f0feac85fec76debe4e4e93640a4eb50e970730f94430",
+    "design/app.js": "3e74e830f9a78790f7d2760c177f6f87478ef38f6de7e2128581bb0d104c035d",
+    "design/domain.js": "9191a1cab678b74a032154ac18ccf18c8f7dfc85f555aea5e8f2f418cf818b2c"
+  },
+  "screens": [
+    {
+      "title": {
+        "x": 20,
+        "y": 114,
+        "width": 320,
+        "height": 41.796875
+      },
+      "photo": {
+        "x": 21,
+        "y": 211.796875,
+        "width": 318,
+        "height": 170
+      },
+      "button": {
+        "x": 37,
+        "y": 500.296875,
+        "width": 286,
+        "height": 52
+      },
+      "cover": {
+        "x": 20,
+        "y": 210.796875,
+        "width": 320,
+        "height": 358.5
+      },
+      "collections": {
+        "x": 20,
+        "y": 595.296875,
+        "width": 320,
+        "height": 19.5
+      }
+    }
+  ]
+}

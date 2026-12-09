@@ -1,0 +1,3 @@
+[*.{kt,kts}]
+# Compose functions describe UI elements and follow the framework's PascalCase convention.
+ktlint_function_naming_ignore_when_annotated_with=Composable

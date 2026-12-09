@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editorial review status of the content, never the learner's progress. -->
+    <string name="content_draft_label">Draft content</string>
+    <!-- Brand artwork. These are identifiers, not translated interface copy. -->
+    <!-- brand_korean_mark / visual identifier / preserve the same artwork or ordered marker / do not translate. -->
+    <string name="brand_korean_mark" translatable="false">한</string>
+    <!-- brand_wordmark / visual identifier / preserve the same artwork or ordered marker / do not translate. -->
+    <string name="brand_wordmark" translatable="false">hannun.</string>
+</resources>

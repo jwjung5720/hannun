@@ -1,0 +1,16 @@
+<resources>
+    <string name="tools_draft_meaning">［未校閲］%1$s</string>
+    <!-- デバッグ専用。正式版には含めない。 -->
+    <string name="tools_title">開発用ツール</string>
+    <string name="tools_detail">テスト用の一時設定です。プレビューでは学習記録を変更しません。</string>
+    <string name="tools_date">学習日：%1$s（%2$d日）</string>
+    <string name="tools_next_day">1日進める</string>
+    <string name="tools_reset_date">端末の日付に戻す</string>
+    <string name="tools_photo_failure">写真エラーを再現</string>
+    <string name="tools_ink">インクテーマ</string>
+    <string name="tools_preview_sign">看板画面をプレビュー</string>
+    <string name="tools_preview_result">結果画面をプレビュー</string>
+    <string name="tools_preview_intro">使い方をプレビュー</string>
+    <string name="tools_close_preview">プレビューを閉じる</string>
+    <string name="tools_sample_meaning">トイレ</string>
+</resources>

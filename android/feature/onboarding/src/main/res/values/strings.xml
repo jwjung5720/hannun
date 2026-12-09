@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- S01–03 top action / skip introduction / short label. -->
+    <!-- onboarding_skip / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
+    <string name="onboarding_skip">Skip</string>
+    <!-- S02–03 icon description / previous introduction step. -->
+    <!-- onboarding_back / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
+    <string name="onboarding_back">Previous step</string>
+    <!-- S01–02 primary action / advance one saved step / max 14 chars. -->
+    <!-- onboarding_continue / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
+    <string name="onboarding_continue">Continue</string>
+    <!-- S03 primary action / complete introduction, then open Home. -->
+    <!-- onboarding_start / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
+    <string name="onboarding_start">Let’s start</string>
+    <!-- Screen reader page progress / current step and total / positional integers. -->
+    <!-- onboarding_step / S01–03 screen reader progress / preserve both numbered placeholders / no visual length budget. -->
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <!-- S01 small heading / brand welcome. -->
+    <!-- onboarding_welcome_overline / screen eyebrow / short contextual heading / wrap only when required. -->
+    <string name="onboarding_welcome_overline">WELCOME TO HANNUN</string>
+    <!-- S01 heading / deliberate English line break matches the HTML / 2 lines. -->
+    <!-- onboarding_welcome_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
+    <string name="onboarding_welcome_title">A little Korean\nfor the road.</string>
+    <!-- S01 audience description / assumes basic Hangul reading ability. -->
+    <!-- onboarding_welcome_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
+    <string name="onboarding_welcome_body">For learners who can already read a little Hangul. Discover what everyday Korean signs mean.</string>
+    <!-- S01 sample photograph / avoid giving the sign meaning away. -->
+    <!-- onboarding_photo_alt / screen reader image description / do not reveal the answer / up to 160 characters. -->
+    <string name="onboarding_photo_alt">Korean lettering on an example sign in a public corridor.</string>
+    <!-- S02 small heading / one card at a time. -->
+    <!-- onboarding_how_overline / screen eyebrow / short contextual heading / wrap only when required. -->
+    <string name="onboarding_how_overline">ONE SIGN AT A TIME</string>
+    <!-- S02 heading / same wording and line breaks as the HTML. -->
+    <!-- onboarding_how_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
+    <string name="onboarding_how_title">Read. Choose.\nSee the meaning.</string>
+    <!-- S02 instruction titles / parallel short actions. -->
+    <!-- onboarding_read_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
+    <string name="onboarding_read_title">Read the sign.</string>
+    <!-- onboarding_meaning_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
+    <string name="onboarding_meaning_title">Choose what you know.</string>
+    <!-- onboarding_swipe_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
+    <string name="onboarding_swipe_title">Check the meaning.</string>
+    <!-- S02 instruction details / physical right means known, left means again. -->
+    <!-- onboarding_read_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
+    <string name="onboarding_read_body">Look at the sign and recall its meaning.</string>
+    <!-- onboarding_meaning_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
+    <string name="onboarding_meaning_body">Swipe left or choose Again when unsure. Swipe right or choose Got it when you know.</string>
+    <!-- onboarding_swipe_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
+    <string name="onboarding_swipe_body">The answer appears after your choice. Tap it for a useful phrase.</string>
+    <!-- S02 ordered visual markers / numbers, not translatable words. -->
+    <!-- onboarding_number_one / visual identifier / preserve the same artwork or ordered marker / do not translate. -->
+    <string name="onboarding_number_one" translatable="false">01</string>
+    <!-- onboarding_number_two / visual identifier / preserve the same artwork or ordered marker / do not translate. -->
+    <string name="onboarding_number_two" translatable="false">02</string>
+    <!-- onboarding_number_three / visual identifier / preserve the same artwork or ordered marker / do not translate. -->
+    <string name="onboarding_number_three" translatable="false">03</string>
+    <!-- S03 small heading / next discovery. -->
+    <!-- onboarding_ready_overline / screen eyebrow / short contextual heading / wrap only when required. -->
+    <string name="onboarding_ready_overline">YOUR NEXT LITTLE DISCOVERY</string>
+    <!-- S03 heading / deliberate English line break matches the HTML. -->
+    <!-- onboarding_ready_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
+    <string name="onboarding_ready_title">Ready when\nyou need it.</string>
+    <!-- S03 account-free assurance. -->
+    <!-- onboarding_ready_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
+    <string name="onboarding_ready_body">No account needed. Learn at your own pace.</string>
+    <!-- S03 device storage explanation / native Android wording. -->
+    <!-- onboarding_storage_title / screen heading / preserve intent / 2–3 lines, wrap for large text. -->
+    <string name="onboarding_storage_title">Your progress stays here.</string>
+    <!-- onboarding_storage_body / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
+    <string name="onboarding_storage_body">Your learning record stays on this device. No analytics are collected.</string>
+    <!-- S03 privacy action / opens information without finishing introduction. -->
+    <!-- onboarding_privacy / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
+    <string name="onboarding_privacy">Privacy information</string>
+    <!-- Loading and save failure / persistent steps must not advance on failure. -->
+    <!-- onboarding_loading / S00 loading status / local preparation / up to 2 lines. -->
+    <string name="onboarding_loading">Opening your introduction…</string>
+    <!-- onboarding_save_error / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
+    <string name="onboarding_save_error">Your progress wasn’t saved. Please try again.</string>
+    <!-- S01–03 blocking preference read error / preserve saved step / up to 2 lines. -->
+    <!-- onboarding_load_error / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
+    <string name="onboarding_load_error">Your introduction couldn’t be opened.</string>
+    <!-- Retry the preference read / max 14 characters / never resets data. -->
+    <!-- onboarding_retry / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
+    <string name="onboarding_retry">Try again</string>
+</resources>

@@ -1,0 +1,44 @@
+<resources>
+    <string name="challenge_title">看板チャレンジ</string>
+    <string name="challenge_intro">看板によく出る言葉を、短い問題で確かめます。</string>
+    <string name="challenge_back">戻る</string>
+    <string name="challenge_lesson_permission">できる・できない</string>
+    <string name="challenge_lesson_exclusive">だれのための表示か</string>
+    <string name="challenge_lesson_payment">支払うタイミング</string>
+    <string name="challenge_lesson_transit">駅の表示</string>
+    <string name="challenge_lesson_restroom">トイレの案内</string>
+    <string name="challenge_lesson_other">チャレンジ</string>
+    <string name="challenge_start_label">%1$sを始める</string>
+    <plurals name="challenge_lesson_questions">
+        <item quantity="other">%1$d問</item>
+    </plurals>
+    <string name="challenge_start">始める</string>
+    <string name="challenge_resume_title">前回の続きから</string>
+    <string name="challenge_resume_detail">%1$s・全%3$d中%2$d番目</string>
+    <string name="challenge_continue">続ける</string>
+    <string name="challenge_empty">利用できるチャレンジはまだありません。</string>
+    <string name="challenge_loading">チャレンジを読み込み中…</string>
+    <string name="challenge_step">全%2$d中%1$d番目</string>
+    <string name="challenge_kind_explain">読み方</string>
+    <string name="challenge_kind_compare">見比べる</string>
+    <string name="challenge_kind_action">どうする</string>
+    <string name="challenge_sign">看板</string>
+    <string name="challenge_acknowledge">読みました</string>
+    <string name="challenge_next">次へ</string>
+    <string name="challenge_finish">結果を見る</string>
+    <string name="challenge_correct">正解</string>
+    <string name="challenge_incorrect">不正解</string>
+    <string name="challenge_right_answer">正しい答え</string>
+    <string name="challenge_your_choice">選んだ答え</string>
+    <string name="challenge_fallback">英語で表示しています</string>
+    <string name="challenge_complete_title">チャレンジ完了</string>
+    <string name="challenge_complete_score">%2$d問中%1$d問正解</string>
+    <string name="challenge_complete_note">カードの復習予定には影響しません。</string>
+    <string name="challenge_more">ほかのチャレンジを選ぶ</string>
+    <string name="challenge_home">ホームへ戻る</string>
+    <string name="challenge_retry">再試行</string>
+    <string name="challenge_storage_error">答えを保存できませんでした。記録は失われていません。もう一度お試しください。</string>
+    <string name="challenge_content_error">このチャレンジを開けませんでした。保存済みの答えは残っています。</string>
+    <string name="challenge_unavailable">このチャレンジは現在利用できません。</string>
+    <string name="challenge_missing">このチャレンジの記録はありません。設定で学習記録をリセットした可能性があります。</string>
+</resources>

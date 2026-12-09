@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Clipboard description for a sign report. -->
+    <string name="report_clip_label">Hannun の情報</string>
+    <!-- Japanese UI localization draft / human review remains a release gate. -->
+    <!-- startup_loading / S00 loading status / local preparation / up to 2 lines. -->
+    <string name="startup_loading">看板を準備しています…</string>
+    <!-- startup_storage_error / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
+    <string name="startup_storage_error">学習記録を開けませんでした。</string>
+    <!-- startup_content_error / screen explanation or recoverable error / preserve intent / wrap, never truncate. -->
+    <string name="startup_content_error">保存された看板を読み込めませんでした。</string>
+    <!-- action_retry / navigation or recovery action / short label / 14 Latin or 12 Japanese characters preferred. -->
+    <string name="action_retry">もう一度試す</string>
+    <string name="startup_contact">サポートに問い合わせる</string>
+</resources>

@@ -1,0 +1,17 @@
+<resources>
+    <string name="tools_draft_meaning">[Draft] %1$s</string>
+    <!-- Debug-only tools. These resources and screens must never enter a release artifact. -->
+    <string name="tools_title">Development tools</string>
+    <string name="tools_detail">Temporary controls for testing. Previews do not change learning progress.</string>
+    <string name="tools_date">Learning date: %1$s (%2$d days)</string>
+    <string name="tools_next_day">Advance one day</string>
+    <string name="tools_reset_date">Use device date</string>
+    <string name="tools_photo_failure">Simulate photo errors</string>
+    <string name="tools_ink">Ink theme</string>
+    <string name="tools_preview_sign">Preview sign screen</string>
+    <string name="tools_preview_result">Preview result screen</string>
+    <string name="tools_preview_intro">Preview introduction</string>
+    <string name="tools_close_preview">Close preview</string>
+    <string name="tools_sample_korean" translatable="false">화장실</string>
+    <string name="tools_sample_meaning">Restroom</string>
+</resources>
